@@ -2,12 +2,34 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
-Desktop testing is in progress; no playable build has been established.
+The unchanged Steam SWF failed the desktop startup probe on October 24, 2026.
+No playable build has been established, and nothing was installed on the Brick.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license. It contains no game SWF, game assets,
 decompiled game code, Adobe AIR libraries, Steam libraries, or save files.
 It does not patch the game or replace its subscription checks.
+
+## Recorded startup result
+
+Ruffle nightly-2026-10-24 on Windows x64, with `--player-runtime air`, reported:
+
+```text
+VerifyError: Error #1014: Class mx.core::BitmapAsset could not be found.
+ReferenceError: Error #1065: Variable MainDesktop is not defined.
+```
+
+The first failure occurred while loading the game's ActionScript classes;
+hundreds of unresolved symbol errors followed. The probe closed its process
+after 15 seconds. The resulting exit code was zero, which is not a successful
+game startup. The Steam native extension was not reached in this run, so its
+missing support below is a separate source-inspection finding.
+
+The input SWF's SHA-256 was
+`595142a1136f286e1d76913722b46bf7dd207a5a326fe174170feab90325b4e0`
+and was identical afterward. Raw logs and game inspection files remain private
+and are excluded from the package. Combat, audio, save/load, rendered gameplay
+and Brick controls have not been validated. No game content was modified.
 
 ## Desktop compatibility probe
 
@@ -38,13 +60,20 @@ access. Those settings are recorded in each result and may affect compatibility.
 
 The Steam build uses AIR 3.8, Starling/Stage3D and an AIR native Steamworks
 extension. Its startup checks a Steam subscription. A standalone SWF player
-does not automatically supply that integration.
+does not automatically supply that integration. In the pinned Ruffle release,
+`ExtensionContext.call()` is a stub that returns null; it does not execute the
+Steam native extension. Progress requires runtime integration that preserves
+the game's real entitlement checks.
 
 [Ruffle Handheld](https://github.com/SilverPsychoo/Ruffle-Handheld) reports tests
 on NextUI/Brick, but that does not establish compatibility with this game or
 NX Redux. Its cited ruffle4consoles renderer has unfinished Stage3D operations.
 Further work must preserve the game's entitlement checks and establish a
 functioning runtime before a Brick launcher is offered as playable.
+
+HARMAN documents Linux ARM64 support for AIR, but requires a commercial SDK
+license. That is a separate route to investigate; it does not establish that
+this game's Steam extension, graphics and packaging work on the Brick.
 
 ## Build a source-only archive
 
@@ -62,8 +91,10 @@ build. `manifest.json` records the archive entries and their hashes.
 ## Sources
 
 - [Ruffle nightly-2026-10-24](https://github.com/ruffle-rs/ruffle/releases/tag/nightly-2026-10-24)
-- [Ruffle Handheld](https://github.com/SilverPsychoo/Ruffle-Handheld)
-- [ruffle4consoles renderer](https://github.com/Hexadecinull/ruffle4consoles/blob/master/ruffle_render_glow/src/context3d/mod.rs)
+- [Ruffle native extension stub in that release](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/avm2/globals/flash/external/ExtensionContext.as)
+- [Ruffle Handheld inspected revision](https://github.com/SilverPsychoo/Ruffle-Handheld/tree/961a0de06847ff7db3bc5bf2d52d0fd32f52014b)
+- [ruffle4consoles renderer inspected revision](https://github.com/Hexadecinull/ruffle4consoles/blob/d88628ff545cdacdc7c3e0f5bf1d13fce370693f/ruffle_render_glow/src/context3d/mod.rs)
+- [HARMAN AIR on Linux](https://airsdk.dev/docs/basics/install/linux)
 - [Buy the game on Steam](https://store.steampowered.com/app/325090/Deep_Dungeons_of_Doom/)
 
 This is an unofficial compatibility project. The game and its trademarks belong
