@@ -4,9 +4,10 @@ This opt-in candidate targets the rendering cost measured in the
 [native frame probe](../ruffle-input/README.md#starling-frame-cost-probe--october-25-2026-1529-edt).
 Source review, an ARM64 integration check, the full build and its dependency
 audit have passed. An initial native trial rendered correctly and recorded one
-menu move from a short Down tap. Its timings are promising, but a CPU-clock
-difference requires a further controlled comparison before attributing the
-whole observed reduction to caching. The ordinary runtime remains selected.
+menu move from a short Down tap. A follow-up with the same binary and caching
+disabled reproduced long render times, while clock limits varied during the
+run. The evidence supports further button validation of this candidate without
+claiming a precise speedup. The ordinary runtime remains selected.
 
 ## Source and application
 
@@ -87,8 +88,8 @@ render means of 668.500 ms and 526.063 ms. However, the new trial sampled a
 2.0 GHz by default; no global or per-entry CPU overrides were present when
 inspected. The earlier lower reading remains unexplained. Clock samples are
 not continuous measurements, and the windows differ in length and animation
-phase. A same-binary cache-off comparison with matching clock observations is
-needed before making a causal speedup claim.
+phase. The same-binary follow-up below retains this limit rather than claiming
+the whole observed difference as a measured cache speedup.
 
 The Down press lasted 160.694 ms and produced exactly one fresh move, `0 -> 1`,
 with zero repeat rows in the complete log. The captured frame highlighted
@@ -102,3 +103,28 @@ ordinary runtime, movie, launcher and manifest; all 461 manifest entries passed,
 owned display resources were released and NX returned. Timings remain
 instrumented wall times, not GPU completion or presented FPS. Broader button
 checks, physical input feel and ordinary-runtime selection remain outstanding.
+
+### Same-binary cache-off follow-up
+
+Run `run-20261025-160456-11126` used the same `b381ea22...` runtime and private
+movie. Its sole game-launcher change was replacing the cache export with
+`unset RUFFLE_DDD_STAGE3D_PIPELINE_CACHE`. In matched complete report intervals,
+68 sewer frames averaged 23.044 ms in advanceTime and 686.706 ms in render;
+16 Pause frames averaged 5.125 ms and 535.500 ms. The reviewer inspected both
+states. Only the Escape press/release reached the log. The later Down helper
+did not report success as the deadline arrived, and no raw Down or ButtonMenu
+row was recorded; this run establishes no Down-tap result.
+
+A separate read-only sampler recorded CPU policy and temperatures every five
+seconds. Twenty samples during the logged game included six at 1.608 GHz, nine
+at 1.8 GHz and five at 2.0 GHz. The minimum and maximum bounds changed with the
+reported current frequency despite the performance governor. No settings were
+changed by this test. These observations do not establish the cause of the
+policy changes or continuously fixed operation between samples.
+
+The slower render path returned with caching disabled, but these runs do not
+support a precise speedup ratio. Further benchmark repetition is not required
+for the next practical step: broader button checks using the cache candidate
+and the separately prepared Up-wrap correction. The control run again ended
+130, restored the exact ordinary four-file set, passed all 461 manifest entries,
+released its owned display resources and returned to NX.
