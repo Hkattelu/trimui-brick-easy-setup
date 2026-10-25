@@ -4,16 +4,23 @@ The prepared launcher uses keyboard mappings and the game's existing button
 navigation. Analog sticks are not required by this approach. Full menu coverage
 and the physical face-button labels still need testing on the Brick.
 
-| Ruffle control name | Keyboard input | Action |
+| Ruffle logical control | Keyboard input | Action |
 | --- | --- | --- |
 | Left trigger / L shoulder | Left | Defend; previous choice where applicable |
 | Right trigger / R shoulder | Right | Attack / pick up loot; next choice where applicable |
 | D-pad | Arrow keys | Navigate menus, map links and character choices |
-| South face button | Return | Confirm / enter dungeon |
-| East face button | Escape | Back / main menu |
-| West face button | Space | Use item; return focus to map / close map entry panel |
-| North face button | C | Character information; focus map's stash/extras buttons |
+| South | Return | Confirm / enter dungeon |
+| East | Escape | Back / main menu |
+| West | Space | Use item; return focus to map / close map entry panel |
+| North | C | Character information; focus map's stash/extras buttons |
 | Start + Select held together | Separate exit watcher | Quit to NX Redux after 800 ms |
+
+These face-button names are Ruffle's logical controls, not verified physical
+positions. NX's active Nintendo mapping swaps the logical face pairs relative
+to raw Linux button names. In the October 25 ordinary run, raw button 304 mapped
+to Escape and opened Pause; raw 305 mapped to Return. The automated input helper
+is being corrected to respect that mapping. Printed button labels and feel still
+need a physical check.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
 between those buttons and Return selects one. Space restores map focus. Options
