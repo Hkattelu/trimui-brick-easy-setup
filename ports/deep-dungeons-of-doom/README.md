@@ -14,15 +14,19 @@ On the Brick, an isolated ARM64 Ruffle runtime displays an original cyan marker
 and returns to NX Redux. A separate Stage3D fixture completed its context,
 configuration and present calls and cleaned up, but a capture after first present
 was black. The pinned Ruffle backend appears to discard this clear-only fixture's
-pending color unless a triangle draw creates a render pass. DDD itself has not
-yet run on the device. The chosen next
-direction is a lightweight offline compatibility layer for a locally supplied
-purchased copy, without installing the Steam client on the Brick. A
+pending color unless a triangle draw creates a render pass. The private DDD
+offline probe now reaches the actual DDD title screen and click-anywhere prompt
+on the Brick. Startup logos had horizontal color bands; a later title capture
+showed no such bands. Gameplay remains untested. The chosen direction is a
+lightweight offline compatibility layer for a locally supplied purchased copy,
+without installing the Steam client on the Brick. A
 [private offline startup preparer](diagnostics/offline/README.md) now enables the
 game's existing local-service selection when native initialization is unavailable.
-Its exact four-byte adaptation passed integrity checks. A bounded desktop Ruffle
-run reached Starling initialization with Steam unavailable; that offline window
-was not visually inspected, and device/gameplay validation remains pending.
+Its exact four-byte adaptation passed integrity checks. Desktop and Brick Ruffle
+runs reached Starling initialization with Steam unavailable. The Brick launch
+also needed a stable local save origin because Ruffle rejects the `.ports`
+component of the real SWF path. Startup rendering defects remain unresolved;
+input, audio, gameplay and save/load reliability remain untested.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license, plus identified Lightspark source patches
@@ -63,11 +67,36 @@ not used in this run. No gameplay or title-screen input was exercised. Audio was
 disabled through the dummy driver; combat, sound, save/load, achievements and
 Brick controls remain unvalidated. Profile files on disk do not prove saves work.
 
-The latest private SWF contains the reviewed three-byte window-hint adaptation
+The Windows title-screen SWF contains the reviewed three-byte window-hint adaptation
 and an inserted original-source enum. Removing that insertion restores the entire
 window-hint input byte-for-byte. The installed SWF remains byte-identical, and the
 native Steam interface and ownership result were preserved. Raw logs, game
 inspection files and generated test content are excluded from the source package.
+
+### Brick offline startup result
+
+Private run `graphics-20261024-231233-27915` used the pinned ARM64 Ruffle nightly,
+the existing PortMaster Weston runtime and the offline SWF with SHA256
+`f50cc4a7e2539b661dc0243377dd8e73617248dde9a4026a550b5be4655bc7d5`.
+The log reported Steam unavailable, local-bank loading and Starling initialization.
+The coordinating agent inspected a 23:12:40 device capture showing the actual
+Bossa and Miniboss logos with horizontal color bands. This is startup rendering
+with visible artifacts. A later run, `graphics-20261024-231430-29380`, continued
+to the actual DDD title and click-anywhere prompt. The coordinating agent inspected
+the 1024x768 capture at 23:15:00, about 25 seconds after Starling initialized;
+the horizontal bands were absent in that frame. The title screen is visually
+confirmed, while the startup defect remains unresolved.
+
+The launch uses `--spoof-url file:///ddd-offline/ddd-offline.swf` and an explicit
+`--base` pointing at the actual private game directory. This avoids Ruffle's
+rejection of dot-prefixed save-path components while retaining the real resource
+base. Saves stay in the diagnostic run's private directory. The initial run used a
+20-second owned timer; the later run used 45 seconds within a 60-second parent
+deadline. Both ended with exit code `143` and released their private Weston mount.
+The coordinating agent verified NX Redux and USB keep-awake still at `0`
+after the initial run.
+No input was sent and audio was muted. See [the offline probe](diagnostics/offline/README.md)
+for the exact save-path behavior and evidence limits.
 
 ### Earlier Ruffle class-loading result
 
@@ -234,9 +263,10 @@ temporary USB keep-awake setting was restored. Reproducible source and exact
 dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
 The separate Stage3D diagnostic now also logs context creation, configuration and
 first present on the Brick, with mount release verified; the observed black frame
-is being investigated as a clear-only fixture issue. Further work must validate the
-offline startup adaptation and actual DDD gameplay before a Brick launcher is offered
-as playable.
+is being investigated as a clear-only fixture issue. The actual DDD offline probe
+subsequently rendered startup logos with artifacts and reached a clean title
+frame. Further work must resolve the startup artifacts and validate controls,
+gameplay, audio and save/load before a Brick launcher is offered as playable.
 
 HARMAN documents Linux ARM64 support for AIR, but requires a commercial SDK
 license. That is a separate route to investigate; it does not establish that
