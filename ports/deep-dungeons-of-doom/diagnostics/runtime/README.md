@@ -1,0 +1,107 @@
+# Lightspark compatibility experiments
+
+These source files prepare private diagnostic copies. They contain no purchased
+game, Steam binary or modified runtime binary. Generated game SWFs must remain
+private. The scripts preserve the original inputs and reject unrecognized hashes
+and existing outputs.
+
+## Interpreter failure
+
+Lightspark 0.10.0 win64 crashed at `libspark.dll+0x21f6a7` after the game's genuine
+Steam subscription check returned true. The same fault occurred with rendering
+enabled. Its opcode table identifies
+`abc_callpropvoidBorrowedSlot_constant_local` (opcode `0x3d6`). A bounded debugger
+read identified method 550, borrowed slot 3, and a variable pointer containing the
+Windows heap guard pattern. The method calls a static event dispatcher whose name
+also belongs to an overridden instance method.
+
+`borrowed-slot-fallback.patch` disables that borrowed-slot optimization and keeps
+ordinary property dispatch. `Prepare-BorrowedSlotFallback.ps1` makes the equivalent
+six-byte change in one exact unpacked runtime DLL. The private headless test then
+completed Starling initialization. `static-receiver-guard.patch` is a separate, narrower
+proposed source fix; it has not been built or validated by that binary test.
+These two interpreter patches are alternatives; do not apply both.
+
+The official packed DLL SHA256 is
+`88fa4fe0761a332d062901be2f3870e01fecd35f7cbe85901e327df8151620fc`.
+UPX 5.2.1 decompression to a separate file produces
+`7e954372ae39143cb1b87f16a66a9343f99374bae13316d3413974083bd1c832`.
+The script verifies that full hash and the surrounding machine instructions.
+It changes the conditional branch at RVA `0x177f9e` to six NOPs. The preceding
+instruction retains `UINT32_MAX`; the fall-through at RVA `0x177fa4` clears the
+cached function and uses the existing fallback. The resulting DLL hash is
+`314019cab3a42b265708f23404dc39f594bbc32359d8ddb318eae33e69992fcf`.
+
+## Desktop audio category
+
+`AudioPlaybackMode.as` implements the three public AIR constants. The
+[AIR documentation](https://airsdk.dev/reference/actionscript/3.0/flash/media/SoundMixer.html#audioPlaybackMode)
+states that these modes have no functional difference on desktop or TV. An
+original-source probe confirmed that Lightspark can store and read the category
+on its existing `SoundMixer` class. The existing mixer and playback methods remain
+in use.
+
+`audio-playback-mode-class.patch` provides the same three constants as a native
+Lightspark class for a source build. It adds class registration and leaves the
+existing mixer implementation unchanged. This patch has passed an apply check;
+the native build and runtime test are separate pending checks.
+
+Use PowerShell 7, an installed JDK, FFDec 26.3.0, and the caller's existing
+`playerglobal32_0.swc` to build the enum library. Those dependencies are not
+included. Set the variables to local paths, then run from this directory:
+
+```powershell
+./New-EmptyProbe.ps1 -OutputFile $emptySwf
+& $java -Xmx512m -cp $ffdecJar ./BuildAudioProbe.java `
+    $emptySwf $PWD $enumLibrary $playerglobal --library-only
+./Prepare-AudioModeProbe.ps1 -GameFile $windowHintProbe `
+    -EnumLibraryFile $enumLibrary -OutputFile $privateOutput
+```
+
+The enum library's expected SHA256 is
+`c6ea5e877c562fb5b2ea89229484c93455902b9f55d4da8845efeaa9326633d2`.
+Builds from two different source directories produced that same hash. Omitting
+`--library-only` builds `AudioRepro`, which verifies category assignment and
+prints `AUDIO_DONE`. Neither generated fixture is included in the source package.
+
+The private game preparer inserts only the enum's 387-byte ABC tag before the
+game's ABC. Removing it and restoring the header reproduces the entire input
+file exactly. Its sidecar records this check and the output hash. This removed
+the missing `AudioPlaybackMode` exception in the purchased game test.
+
+## Scissor render queue
+
+After the enum addition, the headless run reached a new native fault at
+`libspark.dll+0x397c36`. `Context3D.setScissorRectangle` reads the last queued
+render action without first checking that the queue has an entry.
+`scissor-empty-queue-guard.patch` adds the missing source check.
+Rendered runs survived 25- and 60-second limits without this fault, but did not
+print the Starling initialization marker. Inspection of the actual window at
+startup and roughly 30 seconds showed a black screen. No title screen or gameplay
+was reached. Keep this scissor experiment separate from
+the rendered test's borrowed-slot runtime variant.
+
+`Prepare-ScissorQueueFallback.ps1` is a separate, conservative binary experiment:
+it disables consecutive-scissor coalescing and always queues the same rectangle.
+It removes the unchecked comparison and branch at RVA `0x397c36`, then enters
+the existing add-action path at `0x397c43`. This preserves scissoring; it does not
+drop render commands. Its input is the exact borrowed-slot variant and its output
+is a new file. Runtime validation of this second fallback is pending.
+`scissor-queue-fallback.patch` records its exact source equivalent. It and the
+narrow empty-queue guard are alternatives, not cumulative patches.
+
+## Source licenses and validation limits
+
+The `.patch` files modify Lightspark source and are covered by
+**LGPL-3.0-or-later**, retaining its upstream authorship. Their base is the official
+[Lightspark 0.10.0 source](https://github.com/lightspark/lightspark/tree/0.10.0).
+See upstream [COPYING.LESSER](https://github.com/lightspark/lightspark/blob/0.10.0/COPYING.LESSER)
+and [COPYING](https://github.com/lightspark/lightspark/blob/0.10.0/COPYING).
+The standalone helper scripts, Java compiler driver and ActionScript enum/probe
+are original project source.
+
+The full-game tests kept the original Steam call and result. These experiments
+establish specific compatibility progress, not complete gameplay, correct
+rendering, working sound output or an ARM64 port. A small independent static and
+instance dispatch control passed in both runtimes; it did not reproduce the
+game's original crash and is not a regression test for that crash.

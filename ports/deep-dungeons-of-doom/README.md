@@ -2,17 +2,19 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
-On October 24, 2026, a Windows64 Lightspark test loaded the AIR libraries,
-initialized the real Steam API, observed a true ownership result for app 325090,
-and initialized OpenGL 4.6. It then crashed before gameplay at the same runtime
-instruction as the headless test. The installed game and the native Steam call's
-arguments and return value remained unchanged. An isolated ARM64 Ruffle runtime
+On October 24, 2026, the private Windows64 Lightspark experiment loaded the AIR
+libraries, passed the real Steam ownership check for app 325090, and initialized
+OpenGL 4.6. A runtime dispatch fallback and a small AIR enum resolved two startup
+failures. The latest rendered test remains black before the title screen; it is
+not playable. The installed game and the native Steam call's arguments and return
+value remained unchanged. An isolated ARM64 Ruffle runtime
 now displays an original synthetic color marker on the Brick's PowerVR GPU and
 returns to NX Redux. That establishes basic screen output; DDD and Stage3D on the
 device remain untested.
 
 The package contains original launcher code, input mappings and documentation
-under the repository's MIT license. It contains no game SWF, game assets,
+under the repository's MIT license, plus identified Lightspark source patches
+under LGPL-3.0-or-later with their license texts. It contains no game SWF, game assets,
 decompiled game code, Adobe AIR libraries, Steam libraries, or save files.
 It does not modify the installed game or replace its subscription checks.
 
@@ -24,15 +26,24 @@ observer calls the original ownership function once and returns the same object.
 It read app ID `325090` and Boolean `true`, with both FRE decodes succeeding.
 Steam initialization alone would not have established that result.
 
-The rendered comparison initialized OpenGL 4.6, then exited with an access
-violation at `libspark.dll+0x21f6a7`, matching the headless crash. Inspection maps
-that instruction to an optimized AVM2 borrowed-slot property call. This identifies
-the runtime area to debug; it does not yet establish the underlying cause.
+The official runtime exited with an access violation at `libspark.dll+0x21f6a7`
+in both rendered and headless tests. The private runtime fallback uses ordinary
+property dispatch for the affected static call. An original compatibility enum
+then resolves the missing AIR `AudioPlaybackMode` class while keeping the existing
+mixer. See [the runtime experiments](diagnostics/runtime/README.md) for source,
+provenance and precise limits.
+
+The resulting rendered test survives its 60-second limit and reaches new-user
+and save-loading events, but visual inspection at startup and roughly 30 seconds
+shows a black window. It does not print Starling's initialization marker. A
+separate headless scissor-queue fault is documented; its experimental fallback
+is not part of that rendered run.
 No gameplay was reached. Combat, audio, save/load, achievements and Brick controls
 remain unvalidated. Runtime profile files appearing on disk do not prove saves work.
 
-The private test SWF contains only the separately reviewed three-byte window-hint
-adaptation described below. The installed SWF remains byte-identical, and the
+The latest private SWF contains the reviewed three-byte window-hint adaptation
+and an inserted original-source enum. Removing that insertion restores the entire
+window-hint input byte-for-byte. The installed SWF remains byte-identical, and the
 native Steam interface and ownership result were preserved. Raw logs, game
 inspection files and generated test content are excluded from the source package.
 
@@ -98,8 +109,9 @@ no other bytecode changes. It refuses unknown revisions and existing output.
 The installed game is unchanged; the generated SWF is private game content.
 
 The helper removed the minimum-size exception in a runtime test. It is the only
-game-bytecode adaptation in the successful Steam ownership probe. Both rendered
-and headless launches then reach the runtime crash described above.
+game-bytecode adaptation in the initial successful Steam ownership probe. Both
+rendered and headless launches of the official runtime then reached the interpreter
+crash described above. The separate runtime fallback addresses that failure.
 The old 0.9 Windows 32-bit runtime also crashes on an empty synthetic movie, so
 its failure does not establish a DDD-specific incompatibility.
 

@@ -86,13 +86,16 @@ runtime FRE operations are still incomplete.
 The combined Windows64 rendered test on October 24, 2026 reached real Steam
 initialization, a true ownership result for app 325090 and OpenGL 4.6 initialization.
 It then crashed at `libspark.dll+0x21f6a7`, the same location as the headless run.
-That instruction maps to an optimized AVM2 borrowed-slot property call; the root
-cause is still under investigation. No gameplay was reached. The native ABI and
+That instruction maps to an optimized AVM2 borrowed-slot property call. The
+[subsequent runtime experiments](runtime/README.md) resolve that crash and a
+missing AIR enum, but the rendered game still shows a black window before its
+title screen. No gameplay was reached. The native ABI and
 original callback result were preserved, and both the installed SWF and private
 adapted SWF retained their respective hashes across the run.
 
-An isolated ARM64 Ruffle runtime executes `--help` on the Brick, but its graphical
-startup remains untested. None of these checks establish working gameplay, saves,
+An isolated ARM64 Ruffle runtime now displays an original synthetic color marker
+on the Brick; see [the device diagnostic](brick/README.md). DDD and Stage3D remain
+untested on the device. None of these checks establish working gameplay, saves,
 achievements or a complete Brick runtime.
 Steam must remain available through its real client and owned license. The
 diagnostic directory is a desktop compatibility probe, not a finished PortMaster

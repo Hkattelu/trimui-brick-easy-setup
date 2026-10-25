@@ -19,9 +19,13 @@ $ErrorActionPreference='Stop'
 $original=(Get-Item -LiteralPath $OriginalGameFile).FullName
 $game=(Get-Item -LiteralPath (Join-Path $GameDirectory 'ddd-0.1-SNAPSHOT.swf')).FullName
 $exe=(Get-Item -LiteralPath (Join-Path $RuntimeDirectory 'lightspark.exe')).FullName
+$runtimeDll=(Get-Item -LiteralPath (Join-Path $RuntimeDirectory 'libspark.dll')).FullName
+$runtimeDllBefore=(Get-FileHash -LiteralPath $runtimeDll -Algorithm SHA256).Hash.ToLowerInvariant()
 if([String]::Equals($game,$original,[StringComparison]::OrdinalIgnoreCase)){throw 'Use an isolated game directory; never run this probe in the original installation.'}
 $expectedOriginal='595142a1136f286e1d76913722b46bf7dd207a5a326fe174170feab90325b4e0'
 $expectedAdapted='309bd8f8a9512444d5786437a4746b81ac0b28b8f2c6c9e2bb8ed2094e5397cf'
+$expectedAudio='ca16437f19fd7451e4090f05861e999d77d269f9f3e78dfbfddde15f2237ff14'
+$expectedEnum='c6ea5e877c562fb5b2ea89229484c93455902b9f55d4da8845efeaa9326633d2'
 $originalBefore=(Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash.ToLowerInvariant()
 $gameBefore=(Get-FileHash -LiteralPath $game -Algorithm SHA256).Hash.ToLowerInvariant()
 if($originalBefore -ne $expectedOriginal){throw 'Original game revision is not recognized.'}
@@ -39,7 +43,21 @@ if($gameBefore -eq $expectedAdapted){
         throw 'The adapted input lacks the expected window-hint provenance.'
     }
     $provenance=[ordered]@{file=$reportPath;sha256=(Get-FileHash -LiteralPath $reportPath -Algorithm SHA256).Hash.ToLowerInvariant();changedBodyBytes=3}
-} elseif($gameBefore -ne $expectedOriginal){throw 'Private SWF must match the verified original or the exact known window-hint adaptation.'}
+} elseif($gameBefore -eq $expectedAudio){
+    $inputKind='verified-window-hint-and-audio-mode-enum'
+    if(!$AdaptationReport){$AdaptationReport=$game+'.json'}
+    $reportPath=(Get-Item -LiteralPath $AdaptationReport).FullName
+    $report=Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+    if($report.inputSha256 -ine $expectedAdapted -or $report.outputSha256 -ine $expectedAudio -or
+       $report.enumLibrarySha256 -ine $expectedEnum -or $report.insertedTagFileOffset -ne 27719358 -or
+       $report.insertedTagBytes -ne 387 -or $report.originalBodyPreserved -ne $true -or
+       $report.removingInsertionRestoresInputExactly -ne $true -or $report.inputUnchanged -ne $true -or
+       $report.steamAndEntitlementInstructionsUnchanged -ne $true -or
+       @($report.compatibilityClasses).Count -ne 1 -or $report.compatibilityClasses[0] -ne 'flash.media.AudioPlaybackMode'){
+        throw 'The adapted input lacks the expected audio-mode enum provenance.'
+    }
+    $provenance=[ordered]@{file=$reportPath;sha256=(Get-FileHash -LiteralPath $reportPath -Algorithm SHA256).Hash.ToLowerInvariant();baseInputSha256=$expectedAdapted;insertedTagBytes=387}
+} elseif($gameBefore -ne $expectedOriginal){throw 'Private SWF must match the verified original or an exact known compatibility adaptation.'}
 $work=[IO.Path]::GetFullPath($WorkDirectory)
 $run=Join-Path $work (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 foreach($relative in @('','profile/data/lightspark','profile/cache/lightspark','profile/config')){
@@ -50,6 +68,7 @@ if(!$Render){$arguments+='--disable-rendering'}
 $arguments+=$game
 $record=[ordered]@{
     runtime=$exe;runtimeSha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+    runtimeLibrary=$runtimeDll;runtimeLibrarySha256=$runtimeDllBefore
     originalGame=$original;originalGameSha256=$originalBefore;privateGame=$game;privateGameSha256=$gameBefore
     inputKind=$inputKind;adaptationProvenance=$provenance;arguments=$arguments;rendering=[bool]$Render
     audioDriver='dummy';smokeSeconds=$SmokeSeconds;status='prepared'
@@ -94,6 +113,8 @@ try {
     $record.privateGameSha256After=(Get-FileHash -LiteralPath $game -Algorithm SHA256).Hash.ToLowerInvariant()
     $record.originalUnchanged=$record.originalGameSha256After -eq $originalBefore
     $record.copyUnchanged=$record.privateGameSha256After -eq $gameBefore
+    $record.runtimeLibrarySha256After=(Get-FileHash -LiteralPath $runtimeDll -Algorithm SHA256).Hash.ToLowerInvariant()
+    $record.runtimeLibraryUnchanged=$record.runtimeLibrarySha256After -eq $runtimeDllBefore
     $record|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $run 'result.json')
 }
 Write-Output "Lightspark probe finished: $run"
