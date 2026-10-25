@@ -89,6 +89,32 @@ The October 25 staging attempt found no ADB device and transferred no runtime.
 The original runtime and profiles on the Brick remain the previous diagnostic
 versions. Hardware validation waits for the Brick to reconnect.
 
+## Additional `dist` build
+
+The same AMF-only source checkpoint also compiled with upstream's official
+`dist` profile: release optimization, fat LTO (`lto = true`), and one codegen
+unit. The separate private executable is 34,099,704 bytes, SHA-256
+`7add99d7b3aa20b364ba090aa781d7bd33436bebde1e1e07f0ecf5fc46dd162f`.
+Its command was `cargo build --locked --profile dist -p ruffle_desktop
+--features jpegxr,fontconfig-dlopen --target aarch64-unknown-linux-gnu`, using
+the same isolated Rust/compiler/sysroot and two build jobs.
+
+Compilation finished in 9 minutes 29 seconds. The guard sampled approximately
+5.42 GiB peak RSS across its owned process group; host free disk stayed above
+6.31 GiB. No memory, disk or time stop condition fired. These are build resource
+observations, not game performance measurements. Rebuilding needs substantial
+memory and disk headroom even with only two jobs.
+
+The dist executable passed the same 16-object ELF architecture, dependency and
+symbol-version audit against the existing portable runtime, with no additional
+libraries. It still requires the isolated glibc 2.39 loader. The prior AMF-only
+and input-candidate release artifacts retained their original hashes, and the
+temporary source checkout was restored to the input-candidate branch.
+
+This artifact is preserved separately in private `arm64-dist-verified` evidence.
+It has not been executed or selected as the launcher default. Hardware save,
+rendering and performance validation are still required.
+
 ## Required runtime check
 
 Use a new isolated profile with a stable movie URL; never point this fixture at
