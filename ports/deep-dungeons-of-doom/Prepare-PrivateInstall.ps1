@@ -1,0 +1,181 @@
+#Requires -Version 7.0
+<# Prepare a new private installation tree. Does not contact or modify a device. #>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$PrivateGameFile,
+    [Parameter(Mandatory)][string]$RuntimeFile,
+    [Parameter(Mandatory)][string]$RuntimeDependencyReport,
+    [Parameter(Mandatory)][string]$PortableDirectory,
+    [Parameter(Mandatory)][string]$ExitWatcherFile,
+    [Parameter(Mandatory)][string]$LogDrainFile,
+    [Parameter(Mandatory)][string]$AudioRecoveryFile,
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [string]$ProfileDirectory
+)
+$ErrorActionPreference='Stop'
+function Assert-OrdinaryPath([string]$Path) {
+    for($p=[IO.Path]::GetFullPath($Path);$p;$p=Split-Path -Parent $p){
+        if((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){
+            throw "Use ordinary paths without links or junctions: $p"
+        }
+    }
+}
+function Read-File([string]$Path) {
+    Assert-OrdinaryPath $Path
+    $f=Get-Item -LiteralPath $Path
+    if($f.PSIsContainer){throw "Expected file: $Path"}
+    return $f.FullName
+}
+function Get-Digest([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Assert-Arm64([string]$Path) {
+    $s=[IO.File]::OpenRead($Path)
+    try {
+        $header=[byte[]]::new(20)
+        if($s.Read($header,0,20) -ne 20 -or $header[0] -ne 127 -or $header[1] -ne 69 -or $header[2] -ne 76 -or $header[3] -ne 70 -or $header[4] -ne 2 -or $header[5] -ne 1 -or [BitConverter]::ToUInt16($header,18) -ne 183){
+            throw "Expected little-endian ELF64 AArch64 binary: $Path"
+        }
+    } finally { $s.Dispose() }
+}
+$output=[IO.Path]::GetFullPath($OutputDirectory).TrimEnd('\','/')
+Assert-OrdinaryPath $output
+$protected=[IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\','/')
+for($p=$protected;$p;$p=Split-Path -Parent $p){
+    if(Test-Path -LiteralPath (Join-Path $p '.git')){$protected=$p;break}
+}
+if($output -ieq $protected -or $output.StartsWith($protected+'\',[StringComparison]::OrdinalIgnoreCase)){
+    throw 'Keep the private installation outside the source checkout/package.'
+}
+if(Test-Path -LiteralPath $output){throw 'Output already exists; choose a new private directory.'}
+if(!(Test-Path -LiteralPath (Split-Path -Parent $output) -PathType Container)){throw 'Create the output parent directory first.'}
+$profile=$null
+if($ProfileDirectory){
+    Assert-OrdinaryPath $ProfileDirectory
+    $profile=(Get-Item -LiteralPath $ProfileDirectory).FullName.TrimEnd('\','/')
+    if(!(Test-Path -LiteralPath $profile -PathType Container)){throw 'Expected profile directory.'}
+    if($output -ieq $profile -or $output.StartsWith($profile+'\',[StringComparison]::OrdinalIgnoreCase)){
+        throw 'Output cannot be inside the input profile.'
+    }
+}
+
+$game=Read-File $PrivateGameFile
+$gameHash=Get-Digest $game
+$variant=switch($gameHash){
+    '28ebdbb520af0613eec692e38c6778b56ce214eaa29ee79187f05bbb461268b5' {'world-map-buttons'}
+    'c6b670ddb1d31daefe092fdeba04fb3e6eaa1be6f09aa0a3bd6d692ba12de23c' {'world-map-buttons-silent-logo'}
+    default {throw 'Use a recognized private WorldMap button probe; no original game file is overwritten.'}
+}
+$runtime=Read-File $RuntimeFile
+$watcher=Read-File $ExitWatcherFile
+$logger=Read-File $LogDrainFile
+$audio=Read-File $AudioRecoveryFile
+foreach($binary in @($runtime,$watcher,$logger,$audio)){Assert-Arm64 $binary}
+$reportPath=Read-File $RuntimeDependencyReport
+$dependency=Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+if($dependency.target -ne 'aarch64-unknown-linux-gnu' -or @($dependency.missing).Count -ne 0){throw 'Runtime dependency report is not a passing ARM64 report.'}
+$runtimeHash=Get-Digest $runtime
+$runtimeRows=@($dependency.files | Where-Object { $_.alreadyInPortableRuntime -eq $false })
+if($runtimeRows.Count -ne 1 -or $runtimeRows[0].sha256 -cne $runtimeHash){throw 'Dependency report does not identify the supplied runtime.'}
+# Require a closed, unambiguous dependency graph as well as matching file hashes.
+# The report is build evidence, not a replacement for a new ELF symbol audit.
+$providers=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+foreach($row in @($dependency.files)){
+    if($row.name -notmatch '^[A-Za-z0-9_.+\-]+$' -or $row.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $row.alreadyInPortableRuntime -isnot [bool] -or $null -eq $row.needed){
+        throw 'Malformed dependency report entry.'
+    }
+    if(!$providers.TryAdd($row.name,$row)){throw "Duplicate dependency provider: $($row.name)"}
+}
+foreach($row in @($dependency.files)){
+    foreach($needed in @($row.needed)){
+        if(!$providers.ContainsKey($needed) -or !$providers[$needed].alreadyInPortableRuntime){
+            throw "Missing checked dependency provider: $needed"
+        }
+    }
+    foreach($requirement in $row.versionRequirementsByLibrary.PSObject.Properties){
+        if($row.needed -cnotcontains $requirement.Name){throw 'Version requirement has no declared dependency.'}
+    }
+}
+
+Assert-OrdinaryPath $PortableDirectory
+$portable=(Get-Item -LiteralPath $PortableDirectory).FullName.TrimEnd('\','/')
+if(!(Test-Path -LiteralPath $portable -PathType Container)){throw 'Expected portable runtime directory.'}
+if($output.StartsWith($portable+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Output cannot be inside the portable input.'}
+$portableFiles=@(Get-ChildItem -LiteralPath $portable -Recurse -Force -File)
+if(!$portableFiles.Count){throw 'Portable runtime is empty.'}
+$copyPlan=[Collections.Generic.List[object]]::new()
+foreach($f in $portableFiles){
+    Assert-OrdinaryPath $f.FullName
+    $relative=[IO.Path]::GetRelativePath($portable,$f.FullName).Replace('\','/')
+    if($relative -notmatch '^[A-Za-z0-9_./+\-]+$' -or $relative -match '(^|/)\.\.(/|$)'){throw "Unsupported portable path: $relative"}
+    $copyPlan.Add([pscustomobject]@{source=$f.FullName;target="portable/$relative";sha256=(Get-Digest $f.FullName);shell=$false})
+}
+foreach($row in @($dependency.files | Where-Object { $_.alreadyInPortableRuntime -eq $true })){
+    if($row.name -notmatch '^[A-Za-z0-9_.+\-]+$'){throw 'Invalid dependency basename.'}
+    $lib=Join-Path $portable "lib/$($row.name)"
+    if((Get-Digest $lib) -cne $row.sha256){throw "Portable dependency differs from the checked build: $($row.name)"}
+}
+foreach($required in @('lib/ld-linux-aarch64.so.1','usr/share/alsa/alsa.conf','usr/share/X11/xkb/rules/evdev')){
+    if(!(Test-Path -LiteralPath (Join-Path $portable $required) -PathType Leaf)){throw "Missing runtime data: $required"}
+}
+Assert-Arm64 (Join-Path $portable 'lib/ld-linux-aarch64.so.1')
+$fixed=[ordered]@{
+    'ddd.swf'=$game; 'ruffle'=$runtime; 'ddd-exit-watch'=$watcher
+    'ddd-log-drain'=$logger; 'libddd_alsa_poll_recovery.so'=$audio
+    'launch.sh'=(Join-Path $PSScriptRoot 'launcher/launch.sh')
+    'run-game.sh'=(Join-Path $PSScriptRoot 'launcher/run-game.sh')
+    'launcher-common.sh'=(Join-Path $PSScriptRoot 'launcher/launcher-common.sh')
+}
+foreach($name in $fixed.Keys){
+    $source=Read-File $fixed[$name]
+    $copyPlan.Add([pscustomobject]@{source=$source;target=$name;sha256=(Get-Digest $source);shell=$name.EndsWith('.sh')})
+}
+$menu=Read-File (Join-Path $PSScriptRoot 'launcher/Deep Dungeons of Doom.sh')
+$menuHash=Get-Digest $menu
+$savePlan=@()
+if($ProfileDirectory){
+    $savePlan=@(Get-ChildItem -LiteralPath $profile -Recurse -Force -File | ForEach-Object {
+        Assert-OrdinaryPath $_.FullName
+        $relative=[IO.Path]::GetRelativePath($profile,$_.FullName).Replace('\','/')
+        if($relative -notmatch '^localhost/ddd-offline/ddd-offline\.swf/(userdata[01]|saveSlotData)\.sol$'){throw "Unexpected profile file: $relative"}
+        [pscustomobject]@{source=$_.FullName;target="profile/$relative";sha256=(Get-Digest $_.FullName);shell=$false}
+    })
+    if(!($savePlan.target -match '/saveSlotData\.sol$') -or !($savePlan.target -match '/userdata[01]\.sol$')){throw 'Profile must include its bank selector and a complete userdata bank.'}
+}
+
+# Everything above is read-only. Failed preparation below leaves a new private
+# folder for inspection; it never deletes or replaces an existing installation.
+$payload=Join-Path $output 'payload'
+New-Item -ItemType Directory -Path $output | Out-Null
+New-Item -ItemType Directory -Path $payload | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $payload 'profile'),(Join-Path $output 'menu') | Out-Null
+$manifest=[Collections.Generic.List[string]]::new()
+foreach($entry in @($copyPlan.ToArray())+$savePlan){
+    if((Get-Digest $entry.source) -cne $entry.sha256){throw "Input changed before copying: $($entry.source)"}
+    $dest=Join-Path $payload $entry.target
+    New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
+    if($entry.shell){
+        $body=[IO.File]::ReadAllText($entry.source).Replace("`r`n","`n")
+        [IO.File]::WriteAllText($dest,$body,[Text.UTF8Encoding]::new($false))
+    } else { Copy-Item -LiteralPath $entry.source -Destination $dest }
+    $hash=Get-Digest $dest
+    if(!$entry.shell -and $hash -cne $entry.sha256){throw 'Copied file digest differs.'}
+    if((Get-Digest $entry.source) -cne $entry.sha256){throw 'Input changed during preparation.'}
+    if(!$entry.target.StartsWith('profile/')){$manifest.Add("$hash  $($entry.target)")}
+}
+if((Get-Digest $menu) -cne $menuHash){throw 'Menu source changed during preparation.'}
+[IO.File]::WriteAllText((Join-Path $output 'menu/Deep Dungeons of Doom.sh'),[IO.File]::ReadAllText($menu).Replace("`r`n","`n"),[Text.UTF8Encoding]::new($false))
+if((Get-Digest $menu) -cne $menuHash){throw 'Menu source changed while copying.'}
+foreach($entry in $savePlan){if((Get-Digest $entry.source) -cne $entry.sha256){throw 'Profile changed during preparation; use an inactive complete profile.'}}
+[IO.File]::WriteAllText((Join-Path $payload 'manifest.sha256'),(($manifest | Sort-Object)+'' -join "`n"),[Text.UTF8Encoding]::new($false))
+$result=[ordered]@{
+    preparedAt=[DateTimeOffset]::Now.ToString('o');gameVariant=$variant;gameSha256=$gameHash;runtimeSha256=$runtimeHash
+    upstreamCommit=$dependency.upstreamCommit;runtimeSourceCommit=$dependency.sourceCommit
+    payloadFiles=$manifest.Count;copiedProfileFiles=$savePlan.Count
+    deviceRoot='/mnt/SDCARD/.ports/deep-dungeons-of-doom'
+    menuPath='/mnt/SDCARD/Roms/Ports (PORTS)/Deep Dungeons of Doom.sh'
+    saveOrigin='file:///ddd-offline/ddd-offline.swf'
+    installed=$false;hardwareValidated=$false;redistributable=$false
+    note='Private purchased game content. Preparation does not establish device compatibility. Keep the entire output private.'
+}
+$result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $output 'preparation.json')
+Write-Output "Prepared private candidate: $output"
+Write-Output 'No device was contacted. Hardware and ordinary-menu validation are still required.'
