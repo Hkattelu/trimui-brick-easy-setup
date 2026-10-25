@@ -1,14 +1,17 @@
 # Stash discard diagnostic candidate
 
 `Prepare-StashDiscardProbe.ps1` adds an optional controller route to the game's
-existing discard confirmation. It accepts only the exact normal or silent-logo
-stash-focus candidate and writes a new private movie. Generated movies contain
+existing discard confirmation. It accepts the exact normal or silent-logo
+stash-focus candidate, or the later silent startup-save candidate, and writes a
+new private movie. Generated movies contain
 purchased game content and must remain outside this source checkout or extracted
 package. Existing movies and reports are never overwritten.
 
-This is a mechanically checked diagnostic candidate. It has not been run or
-visually inspected on the Brick and is not the selected device-test movie.
-`Prepare-PrivateInstall.ps1` recognizes it only when explicitly supplied.
+The combined startup-save/discard movie has rendered ordinary dungeon play on
+the Brick and is prepared for human testing. Its discard action has not yet been
+reached on hardware. The earlier two discard variants remain mechanically checked
+diagnostics. `Prepare-PrivateInstall.ps1` recognizes those earlier variants when
+explicitly supplied; it does not yet recognize the combined startup-save variant.
 
 ## Controls and guards
 
@@ -38,19 +41,23 @@ Discoverability still needs rendered review.
 
 ## Preparation and validation
 
-Run with PowerShell 7 and a new output path in a private directory:
+Run with PowerShell 7.2 or later and a new output path in a private directory:
 
 ```powershell
 ./Prepare-StashDiscardProbe.ps1 -FocusGameFile /private/ddd-stash-focus.swf -OutputFile /private/ddd-stash-discard.swf
 ```
 
-The JSON report records the predecessor, result and guard conditions. Both
-outputs are 28,620,840 bytes, 218 bytes larger than their predecessors.
+To add discard to the output of `Prepare-StartupSaveProbe.ps1`, pass that private
+movie as `-FocusGameFile` instead. No donor movie or decompiler is required.
+The JSON report records the predecessor, result and guard conditions. Every
+output adds 218 bytes: the first two variants are 28,620,840 bytes; the combined
+startup-save variant is 28,620,963 bytes.
 
 | Variant | Input SHA-256 | Output SHA-256 |
 | --- | --- | --- |
 | Normal | `aaca5f5967b41348e116036764a93152921b1c0c321098ef14fc047672631b98` | `cff4cd4454ea3836ffccea924c74102321f8daa2e6e0bdc946b4d16bed3c4718` |
 | Silent logo | `0d252a37c40967eb02ec4e4c62354b37214134c45f48e77793ef61c418af7c47` | `5759109c2b8d287d8d99cd29c1afd8a3811fd43684f4ca4fcecb50937dba7262` |
+| Silent startup-save | `c06c703c96cb1a3af5f006f2cb68a11f0d2d31118e5bb4cbd71d6b2951409f8e` | `7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05` |
 
 Only `Stash.step` (2610), `StashInventory.step` (4903) and `StashChest.step`
 (4931) change. The parent gains an appended context guard reached through its
@@ -65,6 +72,13 @@ context guard covered held/simultaneous inputs, scrolling, fading, nested and
 pointer panels, absent focus and fresh presses. The panel action paths covered
 empty and occupied slots. Independent review inspected actual decompilation
 and repeated the mechanical checks.
+
+The combined variant preserves the startup-save correction and all other changes
+in its predecessor. Its three emitted method bodies match the earlier normal
+discard variant exactly. Whole-file reversal recovers the startup-save input,
+and the output matches the privately composed movie used on the Brick. The
+existing bytecode checks therefore cover these unchanged discard bodies; this
+preparation change does not establish a new hardware result.
 
 These results do not establish playable behavior or save safety on the Brick.
 The remaining device gate includes both stash panels, cancellation without a

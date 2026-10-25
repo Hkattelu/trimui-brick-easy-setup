@@ -12,17 +12,19 @@ It requires no Steam client on the Brick.
 | Area | Evidence and remaining work |
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
-| Combat and exit | The earlier diagnostic runtime accepted shoulder-button attacks and floor navigation. Holding Start+Select for 800 ms stopped that owned runtime and returned to NX Redux. Physical input feel remains untested. |
-| Button-only menus | The separate pipeline-cache/Up-wrap candidate passed six short direction taps, wraparound and hold-release checks on Pause and the main menu. A subsequent Encyclopedia Back correction returned to the existing Pause menu and resumed the dungeon; Exit Dungeon cancellation also passed. These candidates remain unselected. Adapted map, shop, extras and stash controls still need their native checks. Discard remains mouse-only in the selected movie. |
-| Saves | The ARM64 runtime passed the save-reference regression. A separate startup-save candidate then preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The trial used a separate profile and restored the earlier ordinary installation; this fix remains unselected there. Nonempty inventory and later progression remain unverified. |
+| Combat and exit | The latest combined candidate defeated the practice dummy, accepted the priest's healing choice and displayed BLOCKED feedback. The character then died while tool-driven inspection left combat unattended. Human play is now the next check. Holding Start+Select for 800 ms quit an earlier owned run and returned to NX Redux; physical input feel remains untested. |
+| Button-only menus | The pipeline-cache/Up-wrap candidate passed six short direction taps, wraparound and hold-release checks on Pause and the main menu. The Encyclopedia Back correction returned to Pause and resumed the dungeon; Exit Dungeon cancellation also passed. The latest combined candidate includes these changes and the discard route. Adapted map, shop, extras, stash and discard controls still need their native checks. |
+| Saves | The ARM64 runtime passed the save-reference regression. The startup-save correction preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The combined candidate later recorded a normal death and retained completed tutorial flags. These trials used separate profiles and preserved the ordinary save. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed the focused short-tap checks; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The cache remains an unselected experiment; physical feel and broader gameplay remain outstanding. |
+| Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed the focused short-tap checks; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate; physical feel and broader gameplay remain outstanding. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
-The next device pass must extend ordinary gameplay checkpoint/relaunch coverage
-and reach the remaining adapted menus, then inspect the result again
-after any cleanup. Screenshots and clean logs cannot
+The combined startup-save/discard build has been prepared for a human play
+session with a separate retained profile and no session timer. Feedback must
+guide the next gameplay and menu checks; further timed combat automation is
+stopped. Earned-item persistence and remaining adapted menus still need review.
+Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 
 ## Where to continue
@@ -58,9 +60,12 @@ recorded purpose; none overwrites the original installed movie.
 For the combined candidate, follow WorldMap preparation with the shop/extras,
 stash, guarded DungeonShop and stash-focus helpers, in that order. Each accepts
 only the recorded outputs of its predecessor. Preserve the intermediate files
-for comparison. The combined movie has rendered the dungeon on hardware, but
-its adapted menus still need their device checks. The optional discard helper
-produces a separate, unselected candidate with its own validation requirements.
+for comparison. Later Back, Up-wrap, Encyclopedia and startup-save corrections
+have their own exact input requirements, documented in the links above. The
+discard helper also accepts the startup-save output and reproduces the final
+combined movie used for human play. Its adapted menus still need device checks.
+The full preparation chain and installer support are still being consolidated;
+this is not yet a single-step player installation.
 
 The offline adaptation permits the game's existing local achievement/score
 fallback when native initialization fails. Its separate ownership-failure branch

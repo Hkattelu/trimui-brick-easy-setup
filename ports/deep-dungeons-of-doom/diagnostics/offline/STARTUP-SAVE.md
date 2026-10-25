@@ -35,6 +35,10 @@ This helper does not prepare the normal-logo variant, install files, run the
 game, or distribute game content. It refuses an existing output/report,
 unrecognized input, reparse paths and outputs inside the source package.
 
+The [discard preparer](STASH-DISCARD.md) accepts this output and adds the existing
+button route to stash discard confirmation. Its combined result retains this
+startup correction; the discard interaction still needs hardware validation.
+
 Only methods 260 and 320, one appended private static slot and its appended
 string/QName metadata change. Existing instance layouts and pool indices stay
 intact. The output adds 67 bytes. Whole-file reversal recovers the exact input.
@@ -73,8 +77,8 @@ combat mastery.
 Both owned stops returned 143, released their Weston mounts/display paths and
 returned to the inspected NX Tools menu. Automatic restoration verified all 461
 ordinary installation entries. The ordinary save remained unchanged throughout;
-the private test profile was retained separately. The ordinary installed movie
-and runtime remain the earlier versions. No audio check was attempted.
+the private test profile was retained separately. These runs restored the earlier
+ordinary installed movie and runtime. No audio check was attempted.
 
 Remaining validation includes nonempty inventory, earned-item persistence,
 later progression, fresh/revenge gameplay paths and physical controls. The

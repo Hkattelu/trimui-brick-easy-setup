@@ -53,7 +53,7 @@ The combined candidate additionally enables these context-specific controls:
 | --- | --- |
 | Map shop | Left/Right selects; Return opens the purchase panel; Escape leaves. Purchase confirmation uses Return/Escape. |
 | Extras | Left/Right selects enabled buttons; Return activates; Escape closes. Online services remain unavailable. |
-| Stash | Arrows select; Space switches inventory/chest; Return transfers; C inspects; Escape closes/back. Discard remains mouse-only. |
+| Stash | Arrows select; Space switches inventory/chest; Return transfers; C inspects; Escape closes/back. The latest candidate adds the discard request described below. |
 | Dungeon shop | Left skips an offer and spends finite stock; Return requests purchase; Return/Escape confirms/cancels. Input waits for arrival and is blocked during level-up/fade-out. |
 
 Skipping a dungeon-shop offer is not reversible browsing. These new mappings and
@@ -68,12 +68,12 @@ behavior. The focused [routing correction](diagnostics/offline/LOCAL-BACK.md) is
 installed and has rendered the dungeon, but its targeted submenus have not yet
 been reached in the hardware checks.
 
-The separate, unvalidated [discard candidate](diagnostics/offline/STASH-DISCARD.md)
+The [discard adaptation](diagnostics/offline/STASH-DISCARD.md)
 adds one contextual action: after C opens item information, release C and press
 Space to request the existing discard confirmation. Return confirms and Escape
-cancels. Normal stash paging remains on Space. This optional candidate has not
-been selected for the current device test and requires its own rendered and
-save/reload checks.
+cancels. Normal stash paging remains on Space. The latest human-play candidate
+includes this action, but it has not yet been exercised on hardware. Rendered
+interaction and save/reload checks remain outstanding.
 
 Start and Select are omitted from the launcher's game mapping so that the quit
 chord does not also confirm or back out of a game screen. In the pinned Ruffle
