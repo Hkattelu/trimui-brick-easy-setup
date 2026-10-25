@@ -31,6 +31,7 @@ establish physical control feel, sound quality or full-game compatibility.
 
 - [Controls and their validation limits](CONTROLS.md)
 - [Path to a PortMaster package](PORTMASTER-PLAN.md)
+- [Prepare the current game candidate from an owned copy](PREPARE-GAME.md)
 - [Private installation preparation](PRIVATE-INSTALL.md)
 - [Ordinary launcher and focused checks](launcher/README.md)
 - [Verified gameplay milestone](diagnostics/offline/GAMEPLAY-MILESTONE.md)
@@ -50,7 +51,12 @@ establish physical control feel, sound quality or full-game compatibility.
 
 ## Local preparation and source package
 
-Start with the [AIR-library preparer](Prepare-AirLibraryProbe.ps1), which reads
+The [current candidate preparer](PREPARE-GAME.md) runs the full movie-preparation
+chain on Windows with one command, checks every intermediate result and retains
+the private outputs. It does not install a runtime or prepare the Brick.
+
+The individual steps remain available for diagnosis. Start with the
+[AIR-library preparer](Prepare-AirLibraryProbe.ps1), which reads
 the installed manifest and extension libraries from the purchased game. The
 [offline startup preparer](diagnostics/offline/README.md),
 [ButtonMenu preparer](diagnostics/offline/KEYBOARD-MENU.md) and WorldMap preparer
@@ -64,8 +70,8 @@ for comparison. Later Back, Up-wrap, Encyclopedia and startup-save corrections
 have their own exact input requirements, documented in the links above. The
 discard helper also accepts the startup-save output and reproduces the final
 combined movie used for human play. Its adapted menus still need device checks.
-The full preparation chain and installer support are still being consolidated;
-this is not yet a single-step player installation.
+Installer support is still being consolidated; preparing the movie is not yet
+a complete player installation.
 
 The offline adaptation permits the game's existing local achievement/score
 fallback when native initialization fails. Its separate ownership-failure branch

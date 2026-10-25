@@ -14,12 +14,21 @@ toggles a glitch image according to sound position. Those effects have a source
 explanation; their appearance alone does not establish a rendering defect. Exact
 rendered fidelity still needs comparison.
 
-`Prepare-SilentLogoProbe.ps1` accepts only the private keyboard-menu probe with
-SHA-256 `c92867d7cdf6e86652562889d46641b4ff228feae042ce4b6cb8ca57161d4ce7`:
+Use PowerShell 7.2 or later. `Prepare-SilentLogoProbe.ps1` accepts the private
+keyboard-menu probe or the later normal LocalBack/Up-wrap candidate:
 
 ```powershell
 ./Prepare-SilentLogoProbe.ps1 -KeyboardMenuGameFile C:/private/ddd-keyboard-menu.swf -OutputFile C:/private/ddd-silent-logo.swf
 ```
+
+| Variant | Input SHA-256 | Output SHA-256 |
+| --- | --- | --- |
+| Keyboard menu | `c92867d7cdf6e86652562889d46641b4ff228feae042ce4b6cb8ca57161d4ce7` | `242fc26d5253c2bb91d3919bb9b0fc77788e1505917b912a6f1ba4719160f392` |
+| LocalBack/Up-wrap | `dfe37c79e17dc386cba90c7047b208d9a761b8ea173f7a59a4948934d52f1907` | `27a38d47c908fa03c384f448e8807a9bc75e4f69e731898d4e749a13e394c824` |
+
+The second output is the input expected by the silent
+[Encyclopedia Back correction](ENCYCLOPEDIA-BACK.md). The
+[complete candidate preparer](../../PREPARE-GAME.md) performs these steps in order.
 
 It makes two same-width instruction changes:
 
@@ -27,6 +36,10 @@ It makes two same-width instruction changes:
 | --- | ---: | ---: | --- | --- |
 | LogosScreen.onAdded (790) | 204 | 28270610 | `25 f4 03` | `25 e4 14` |
 | LogosScreen.step (792) | 30 | 28271107 | `5d 84 03` | `27 48 02` |
+
+The table shows the keyboard-menu layout. In the LocalBack/Up-wrap layout, both
+file offsets are 21 bytes later: 28270631 and 28271128. The instructions, method
+headers and relative instruction offsets are checked in both variants.
 
 The first changes the deadline from 500ms to 2660ms, retaining the initial delay
 plus the original 2.16-second completion threshold as a wall-clock interval.
@@ -52,14 +65,21 @@ package output locations, and reparse-point paths. It checks both instruction
 contexts and the exact changed-byte count, then restores those bytes in memory
 to recover the entire input hash. It writes a private SWF and a provenance report.
 
-The generated candidate has SHA-256
-`242fc26d5253c2bb91d3919bb9b0fc77788e1505917b912a6f1ba4719160f392`.
-PowerShell parsing, refusal checks for existing output, unknown input, source
+For the original keyboard-menu candidate, PowerShell parsing, refusal checks for
+existing output, unknown input, source
 output and wrong extension, and FFDec reparsing passed. Independent review
 confirmed all five changed byte positions, the 2660ms value, the early-return
 stack, and the preserved branch to the pre-deadline true return.
 
-A rendered startup check is still pending. Menu controls and gameplay require
-their own tests. No audio repair or playable-port completion is claimed. Keep
+The extended helper reproduces both frozen private outputs byte for byte. The
+keyboard-menu movie remains 28,620,575 bytes and the LocalBack/Up-wrap movie
+remains 28,620,670 bytes. Independent whole-file reversal restores both inputs;
+six focused refusal cases leave their inputs and existing outputs unchanged.
+Both output hashes are checked before creating a new file. The same five
+instruction-byte changes apply, so this preparation extension requires no new
+gameplay test and adds no new rendered evidence.
+
+Menu controls and gameplay require their own tests. No audio repair or
+playable-port completion is claimed. Keep
 the generated game private; only the original helper and these functional notes
 belong in the source package.
