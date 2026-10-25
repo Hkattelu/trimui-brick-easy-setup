@@ -1,8 +1,9 @@
 # Ruffle shared-object reference experiment
 
 Status: the original headless write/restart regression fails on unpatched Ruffle
-and passes with the runtime patch. ARM64 build and actual game save validation
-remain pending. The fix is not installed on the Brick.
+and passes with the runtime patch. The ARM64 build and declared dependency
+checks also pass; ARM execution and actual game save validation remain pending.
+The fix is not installed on the Brick.
 
 The pinned Ruffle nightly 2026-10-24 source creates a fresh object-reference map
 for each top-level property in `deserialize_lso`. An AMF3 shared object can refer
@@ -62,6 +63,31 @@ value checks and both identity checks fail with missing ObjectId errors, while
 the within-root control passes. With `retain-lso-reference-map.patch`, all five
 checks pass. These results were observed using isolated Rust 1.99.1 on x86-64
 Linux on October 25, 2026. No game save was loaded by this test.
+
+## ARM64 build
+
+The private ARM64 executable is 44,116,416 bytes, SHA-256
+`4ee28e9bfd0c28a696dd955c6b52ceafffe045db43ae6189d9441de44d69d9a3`.
+It was built from private source checkpoint
+`c0b4f51e5494cac1262181327e045779f86177e2`, consisting of the pinned upstream
+revision, this AMF patch, and the original headless regression integration.
+No input or audio runtime changes are included.
+
+Build flags were `--locked --release -p ruffle_desktop --features
+jpegxr,fontconfig-dlopen --target aarch64-unknown-linux-gnu`, using isolated
+Rust 1.99.1 and Arm GNU 13.2.Rel1. This uses release optimization rather than
+upstream's full-LTO `dist` profile; equal performance is not claimed.
+
+Architecture, direct/transitive ELF dependencies, absence of RPATH/RUNPATH, and
+symbol-version requirements passed against 16 objects in the existing private
+portable runtime. No additional runtime libraries were needed. The executable
+requires GLIBC 2.39 and must use the isolated loader; firmware GLIBC 2.33 is
+insufficient. These checks do not validate runtime-loaded graphics libraries,
+game saves, or performance on the device.
+
+The October 25 staging attempt found no ADB device and transferred no runtime.
+The original runtime and profiles on the Brick remain the previous diagnostic
+versions. Hardware validation waits for the Brick to reconnect.
 
 ## Required runtime check
 
