@@ -1,21 +1,32 @@
-# Intended controls
+# Brick controls
 
-These are mappings to the game's keyboard inputs. They have not been validated
-in playable combat under Ruffle or on the Brick.
+The prepared launcher uses keyboard mappings and the game's existing button
+navigation. Analog sticks are not required by this approach. Full menu coverage
+and the physical face-button labels still need testing on the Brick.
 
-| Control | Keyboard input | Game action |
+| Ruffle control name | Keyboard input | Action |
 | --- | --- | --- |
-| L1 | Left | Defend |
-| R1 | Right | Attack / pick up loot |
-| D-pad | Arrow keys | Navigate / choose upgrades |
-| Start | Enter | Confirm / continue |
-| Select | Escape | Back / menu |
-| West face button | Space | Use item |
-| North face button | C | Character information |
-| South face button | Enter | Confirm |
-| East face button | Escape | Back |
+| Left trigger / L shoulder | Left | Defend; previous choice where applicable |
+| Right trigger / R shoulder | Right | Attack / pick up loot; next choice where applicable |
+| D-pad | Arrow keys | Navigate menus, map links and character choices |
+| South face button | Return | Confirm / enter dungeon |
+| East face button | Escape | Back / main menu |
+| West face button | Space | Use item; return focus to map / close map entry panel |
+| North face button | C | Character information; focus map's stash/extras buttons |
+| Start + Select held together | Separate exit watcher | Quit to NX Redux after 800 ms |
 
-The desktop probe uses Ruffle's built-in gamepad mapping. Physical face-button
-labels can differ between controller layouts. The existing Brick handheld
-Ruffle frontend uses a different input configuration and does not accept the
-desktop command line unchanged.
+On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
+between those buttons and Return selects one. Space restores map focus. Options
+already uses the game's ButtonMenu path with Up/Down, Return and Escape. Further
+nested screens must be checked in play before claiming every option is reachable.
+
+Start and Select are omitted from the launcher's game mapping so that the quit
+chord does not also confirm or back out of a game screen. In the pinned Ruffle
+source, a nonempty custom map replaces the default mapping. The separate watcher
+requires both buttons held, guards its runtime identity and handles controller
+resynchronization; it does not exclusively grab the controller.
+
+Controlled Brick tests established attack, floor navigation and the quit chord
+with an earlier diagnostic launcher. These do not validate physical input feel,
+the new normal launcher or the new WorldMap adaptation. The separate input-queue
+candidate is experimental and is not the prepared installation's default.
