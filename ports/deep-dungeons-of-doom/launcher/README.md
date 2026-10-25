@@ -74,10 +74,13 @@ Focused local checks (Linux with a C compiler and Python 3):
 ```sh
 python3 tests/test-log-drain.py
 python3 tests/test-launcher.py
+python3 tests/test-game-exit.py
 ```
 
 These compile and exercise the log consumer, validate manifest refusal cases,
-and use disposable processes and paths to test ownership. They do not mount the
+and use disposable processes and paths to test ownership and exit-status races.
+The shutdown check reproduces the old false failure and verifies that genuine
+monitor failures still stop the owned runtime. They do not mount the
 display runtime, touch controller devices or launch DDD. Brick validation still
 must cover ordinary menu startup, rendered play, button behavior, quit/return,
 save reload and cleanup. Audio audibility remains a separate hardware check.

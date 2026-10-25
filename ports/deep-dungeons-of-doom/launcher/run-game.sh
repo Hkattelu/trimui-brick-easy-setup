@@ -73,14 +73,18 @@ ddd_live "$exit_watch_pid" "$exit_watch_token" && ddd_logs_live "$work" || exit 
 printf 'ready\n' > "$run/game-ready.txt"
 while ddd_live "$ruffle_pid" "$ruffle_token"; do
     ddd_live "$parent_pid" "$parent_token" || exit 5
-    if ! ddd_live "$exit_watch_pid" "$exit_watch_token"; then
-        # A successful chord also ends the watcher. Let the runtime complete its
-        # SIGTERM path, then cleanup any stalled runtime just as on watch failure.
-        sleep 0.3
+    if ! ddd_live "$exit_watch_pid" "$exit_watch_token" || ! ddd_logs_live "$work"; then
+        # Ruffle can close its log pipe or end the watcher while its process is
+        # still exiting. Preserve wait's actual status after that bounded race.
+        # A failed monitor with a surviving runtime remains an error.
+        settle=0
+        while ddd_live "$ruffle_pid" "$ruffle_token" && [ "$settle" -lt 10 ]; do
+            sleep 0.1
+            settle=$((settle + 1))
+        done
         if ddd_live "$ruffle_pid" "$ruffle_token"; then exit 5; fi
         break
     fi
-    ddd_logs_live "$work" || exit 5
     sleep 0.2
 done
 set +e

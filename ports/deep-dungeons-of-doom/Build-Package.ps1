@@ -23,6 +23,7 @@ $entries = [ordered]@{
     'launcher/ddd-log-drain.c' = (Join-Path $PSScriptRoot 'launcher/ddd-log-drain.c')
     'launcher/tests/test-log-drain.py' = (Join-Path $PSScriptRoot 'launcher/tests/test-log-drain.py')
     'launcher/tests/test-launcher.py' = (Join-Path $PSScriptRoot 'launcher/tests/test-launcher.py')
+    'launcher/tests/test-game-exit.py' = (Join-Path $PSScriptRoot 'launcher/tests/test-game-exit.py')
     'Test-Desktop.ps1' = (Join-Path $PSScriptRoot 'Test-Desktop.ps1')
     'Prepare-AirLibraryProbe.ps1' = (Join-Path $PSScriptRoot 'Prepare-AirLibraryProbe.ps1')
     'Prepare-WindowHintProbe.ps1' = (Join-Path $PSScriptRoot 'Prepare-WindowHintProbe.ps1')
