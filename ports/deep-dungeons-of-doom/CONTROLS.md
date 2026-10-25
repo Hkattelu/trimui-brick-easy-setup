@@ -25,9 +25,19 @@ Exit Dungeon. A later same-binary runtime A/B comparison recorded five moves wit
 ordinary polling and three with bounded draining (`0 → 1 → 2 → 0`). The release
 had not yet occurred when the drain run read the press, so a single queue drain
 could not prevent the following catch-up repeats. That runtime remains unselected.
-Menu navigation remains unreliable; the separate Up-wrap correction still needs
-its hardware check. See the [input measurements](diagnostics/runtime/ruffle-input/README.md).
-Printed button labels and feel still need a physical check.
+Those slower runtimes still have unreliable menu navigation. A subsequent
+pipeline-cache candidate with the Up-wrap correction passed six short direction
+taps on the Brick's Pause and main menus: each moved once without repeats. A
+one-second hold produced one fresh move and three repeats, with none after
+release. Up wrapped correctly on both three- and four-option menus. This was
+an instrumented candidate, and the ordinary installation was restored afterward.
+See the [native button results](diagnostics/runtime/ruffle-stage3d/README.md#button-navigation-trial).
+Printed button labels, physical feel and broader menu coverage still need review.
+
+The same trial opened Encyclopedia with Return, changed Careers to Monsters
+with Right, and opened and left Options. Escape from Encyclopedia returned to
+the main menu instead of the preceding Pause menu; that routing remains under
+investigation. No Options setting was changed.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
 between those buttons and Return selects one. Space restores map focus. Options

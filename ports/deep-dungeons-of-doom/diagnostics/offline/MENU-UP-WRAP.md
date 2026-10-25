@@ -7,13 +7,17 @@ adds the option count before subtracting one, so Up wraps to the last option.
 Down, simultaneous direction ordering, Continue callbacks and empty-menu behavior
 remain unchanged.
 
-Both variants are mechanically checked, uninstalled diagnostic candidates.
-Native validation of the Up-wrap change remains pending. A separate instrumented
-Brick test measured a 161 ms Down tap producing one fresh move and four repeat
-moves: the release was processed about 1.13 seconds after the press while the
-game ran catch-up updates. This Up-wrap change does not fix that release delay
-or its extra repeats. Recognition by the private installer permits explicit
-preparation; it does not select or install either candidate.
+Both ordinary variants are mechanically checked diagnostic candidates, not the
+selected installation. A private composition of the normal variant with existing
+menu/frame traces has now passed a bounded Brick test: Up wrapped `0 -> 2` on
+Pause and `0 -> 3` on the main menu. Down wrapped `2 -> 0` on Pause. Six short
+direction taps each moved once; a deliberate hold repeated and stopped on release.
+The trial used the separate pipeline-cache runtime and bounded input draining.
+It does not establish that this arithmetic change fixes delayed releases: the
+earlier slow renderer produced extra repeats that require separate treatment.
+See the [native results](../runtime/ruffle-stage3d/README.md#button-navigation-trial).
+Recognition by the private installer permits explicit preparation; it does not
+select or install either candidate.
 
 Use PowerShell 7 and a new `.swf` path in an existing private directory:
 
@@ -40,7 +44,8 @@ bytecode passed 992 cases per variant: option counts zero through six and larger
 counts, boundary/interior selections, and every combination of fresh/repeating
 Up, Down and Continue. The normal output was decompiled and inspected.
 
-Before selecting either candidate, inspect ordinary rendered Up and Down
-navigation, wrap in both directions, and a confirmation cancellation. Existing
-LocalBack and discard validation requirements still apply. Mechanical checks do
-not establish physical input feel or complete menu compatibility.
+Before selecting either ordinary candidate, check the uninstrumented composition
+and a confirmation cancellation. The traced normal composition has rendered
+navigation evidence; the discard composition has not. Existing LocalBack and
+discard validation requirements still apply. These checks do not establish
+physical input feel or complete menu compatibility.

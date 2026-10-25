@@ -128,3 +128,43 @@ for the next practical step: broader button checks using the cache candidate
 and the separately prepared Up-wrap correction. The control run again ended
 130, restored the exact ordinary four-file set, passed all 461 manifest entries,
 released its owned display resources and returned to NX.
+
+### Button-navigation trial
+
+Run `run-20261025-162607-6622` retained the cache-on `b381ea22...` runtime and
+launcher. Its private movie, SHA-256
+`38e639c326becbaf5168f185afd6857a9f43e56b3ab7c6235c2eb7252dc0f619`, adds the
+reviewed eight-byte Up-wrap correction to method 4538 of the existing traced
+movie. Whole-file reversal, unchanged frame/menu traces, branch/stack checks and
+independent review passed before launch. The owned deadline was 240 seconds.
+
+| Menu | Input | Actual hold | Observed selection |
+| --- | --- | ---: | --- |
+| Pause | Up | 169.560 ms | `0 -> 2` |
+| Pause | Down | 61.748 ms | `2 -> 0` |
+| Pause | Down | 159.792 ms | `0 -> 1` |
+| Pause | Up | 63.676 ms | `1 -> 0` |
+| Pause | Down held | 1,010.740 ms | `0 -> 1 -> 2 -> 0 -> 1` |
+| Main | Up | 160.594 ms | `0 -> 3` |
+| Main | Up | 59.589 ms | `3 -> 2` |
+
+Each of the six short direction taps produced one fresh selection change and
+zero repeats. The hold produced one fresh move and three repeats, all before
+release; no later menu row occurred until the next direction press. All 26 raw
+edges paired, with no parser warnings. The reviewer inspected every resulting
+selection in the captured game frames, including both wrap directions.
+
+Return opened Encyclopedia, Right changed Careers to Monsters, and Return
+opened Options from the main menu. Escape left both screens without changing
+an Options setting. Encyclopedia returned to the main menu rather than the
+preceding Pause menu; that routing is a separate unresolved finding. Reading
+the Right release in Encyclopedia took 458.355 ms after its raw event, so these
+menu results do not certify uniformly low latency or physical input feel.
+
+The game and parent ended 130. The exact ordinary four-file set was restored,
+all 461 manifest entries passed, the owned display resources were absent and
+the reviewer inspected NX afterward. The ordinary installation still uses the
+earlier runtime and movie. This trial supports the next uninstrumented candidate
+check, not complete menu coverage, later-game save validation or PortMaster
+catalog readiness. The final private log is SHA-256
+`e31a19b04ebcb212fc62baeaa2900a8cb984e5cebd2ccfb6f56b2bdb8e350b93`.
