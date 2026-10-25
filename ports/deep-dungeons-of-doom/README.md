@@ -14,13 +14,13 @@ It requires no Steam client on the Brick.
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
 | Combat and exit | Controlled shoulder-button attack and floor navigation worked. Holding Start+Select for 800 ms stopped the owned runtime and returned to NX Redux. Physical input feel remains untested. |
 | Button-only menus | A combined private candidate covers map, map shop, extras, stash selection/transfer/information and guarded dungeon-shop actions. It also corrects an inherited stash focus bug. Discard remains mouse-only. All new paths need a rendered device check. |
-| Saves | A Ruffle fix preserves AMF references across top-level save fields. An original regression fixture fails before the fix and passes afterward. ARM64 release and official dist-profile builds passed dependency audits; real Brick save/reload is pending. |
-| Normal launcher | Source and local ownership/manifest/logging checks passed. A private candidate has been prepared. Ordinary Ports-menu startup has not been tested or installed. |
+| Saves | The ARM64 dist runtime passed the five-phase save-reference regression on the Brick: expected baseline failure, patched reading of the preserved baseline fixture, and a fresh patched write/reload. Actual DDD progression save/reload remains pending. |
+| Normal launcher | Source and local ownership/manifest/logging checks passed. The private payload is staged and its manifest and native loader verified on the Brick. The ordinary Ports-menu entry is not installed or tested yet. |
 | Input performance | A separate bounded gamepad-queue candidate and original timing fixture are built. No on-device latency improvement is claimed. The initial prepared installation uses the save-fix-only runtime. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
-USB disconnected before the new runtime could be staged. The next device pass
-must validate the save fix, map/options controls and ordinary launcher, then
+USB reconnected and the isolated ARM save regression passed on October 25.
+The next device pass must validate actual game saves, map/options controls and the ordinary launcher, then
 inspect the result again after any cleanup. Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 

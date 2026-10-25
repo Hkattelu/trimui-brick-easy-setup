@@ -85,9 +85,9 @@ requires GLIBC 2.39 and must use the isolated loader; firmware GLIBC 2.33 is
 insufficient. These checks do not validate runtime-loaded graphics libraries,
 game saves, or performance on the device.
 
-The October 25 staging attempt found no ADB device and transferred no runtime.
-The original runtime and profiles on the Brick remain the previous diagnostic
-versions. Hardware validation waits for the Brick to reconnect.
+The initial October 25 staging attempt found no ADB device. After reconnection,
+the separate dist build below was staged without replacing the original runtime
+or game profiles.
 
 ## Additional `dist` build
 
@@ -113,9 +113,38 @@ temporary source checkout was restored to the input-candidate branch.
 
 This artifact is preserved separately in private `arm64-dist-verified` evidence.
 The later combined-menu installation candidate selects it for the next device
-pass, while retaining the earlier release candidate for comparison. It has not
-been executed on the Brick. Hardware save, rendering and performance validation
-are still required.
+pass, while retaining the earlier release candidate for comparison. It has now
+executed on the Brick and passed the isolated reference regression below.
+Actual DDD saves, rendering and performance still need their own device checks.
+
+## ARM hardware regression — October 25, 2026
+
+The original TrimUI Brick ran the dist binary through the isolated loader and
+the existing PortMaster Weston display runtime. The synthetic fixture SHA-256
+was `e75096703bd9c55b70d4d549c8e3e48147a091f3fab700d1f506ac5704871f31`.
+The preserved baseline runtime was
+`6814582ba9bbf9a3cdd062b3e7cf1a37043e75d6c752e665aee4edf7c5dec121`;
+the patched runtime was the dist artifact `7add99d7...` identified above.
+
+All five phases passed their expected assertions: baseline write, baseline read
+(four cross-field failures and the within-root control passing), patched read
+of a byte-identical baseline-profile copy (all five checks passing), patched
+fresh write, and patched restart/read (all five checks passing). The baseline,
+copied and fresh profiles retained identical bytes across their read phases.
+The movie origin remained `file:///ddd-amf-reference/reference-probe.swf`.
+No game profile was used or altered by this fixture.
+
+The parent returned exit 0 with `AMF_PARENT_PASS`, the child emitted
+`AMF_SUITE_PASS`, and the read-only Weston mount was released. NX Redux returned;
+no owned Ruffle/display process or shared display socket remained. The bundled
+seatd reported a linked-list assertion during client-disconnect cleanup; this
+did not prevent those cleanup checks and remains a diagnostic observation.
+Audio was deliberately unavailable to this soundless fixture. Ruffle also
+downloaded its optional OpenH264 codec into each isolated cache; movie network
+denial does not prevent that runtime dependency fetch.
+
+These checks establish the reference fix on ARM hardware. They do not establish
+DDD progression safety, physical controls, game performance or audible sound.
 
 ## Required runtime check
 
@@ -134,5 +163,6 @@ as a substitute for repairing deserialization.
 
 The default WSL Rust 1.80.1 cannot build this edition-2024 workspace. Testing used
 a private Rust 1.99.1 toolchain without changing the global installation. The
-headless result establishes this regression's behavior, not full save
-compatibility, ARM64 execution, or game progression safety.
+headless result establishes this regression's behavior; the separate device
+result above establishes ARM execution. Full save compatibility and game
+progression safety still require the actual game checks.
