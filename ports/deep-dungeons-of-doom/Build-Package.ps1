@@ -26,6 +26,7 @@ $entries = [ordered]@{
     'diagnostics/offline/CONTROLLER-AUDIO.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/CONTROLLER-AUDIO.md')
     'diagnostics/offline/Prepare-SilentLogoProbe.ps1' = (Join-Path $PSScriptRoot 'diagnostics/offline/Prepare-SilentLogoProbe.ps1')
     'diagnostics/offline/SILENT-LOGO.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/SILENT-LOGO.md')
+    'diagnostics/offline/GAMEPLAY-MILESTONE.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/GAMEPLAY-MILESTONE.md')
     'diagnostics/runtime/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/README.md')
     'diagnostics/runtime/COPYING' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING')
     'diagnostics/runtime/COPYING.LESSER' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING.LESSER')

@@ -2,6 +2,10 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
+The private experiment has now reached the first dungeon and a successful attack
+on the Brick. See [the controlled gameplay milestone](diagnostics/offline/GAMEPLAY-MILESTONE.md).
+Sound, reliable progress saves, later navigation and a normal player launcher
+still need validation or fixes.
 On October 24, 2026, the private Windows64 Lightspark experiment displayed the
 actual DDD title screen and its click-anywhere prompt. The run used a runtime
 dispatch fallback, a small AIR enum, the reviewed window hint adaptation and
