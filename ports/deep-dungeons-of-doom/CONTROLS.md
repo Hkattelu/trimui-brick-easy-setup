@@ -33,6 +33,13 @@ Skipping a dungeon-shop offer is not reversible browsing. These new mappings and
 the stash selection correction have structural and control-flow checks only;
 they still require rendered play, save/reload and physical-button review.
 
+The separate, unvalidated [discard candidate](diagnostics/offline/STASH-DISCARD.md)
+adds one contextual action: after C opens item information, release C and press
+Space to request the existing discard confirmation. Return confirms and Escape
+cancels. Normal stash paging remains on Space. This optional candidate has not
+been selected for the current device test and requires its own rendered and
+save/reload checks.
+
 Start and Select are omitted from the launcher's game mapping so that the quit
 chord does not also confirm or back out of a game screen. In the pinned Ruffle
 source, a nonempty custom map replaces the default mapping. The separate watcher
