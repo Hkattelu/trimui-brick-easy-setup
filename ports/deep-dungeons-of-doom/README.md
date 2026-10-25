@@ -14,7 +14,7 @@ It requires no Steam client on the Brick.
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
 | Combat and exit | The earlier diagnostic runtime accepted shoulder-button attacks and floor navigation. Holding Start+Select for 800 ms stopped that owned runtime and returned to NX Redux. Physical input feel remains untested. |
 | Button-only menus | The separate pipeline-cache/Up-wrap candidate passed six short direction taps, wraparound and hold-release checks on Pause and the main menu. A subsequent Encyclopedia Back correction returned to the existing Pause menu and resumed the dungeon; Exit Dungeon cancellation also passed. These candidates remain unselected. Adapted map, shop, extras and stash controls still need their native checks. Discard remains mouse-only in the selected movie. |
-| Saves | The ARM64 runtime passed the save-reference regression. A later native floor checkpoint/reload retained player values and all 32 reference targets; the next normal floor move saved 92.45 seconds, including the previous 39.65 seconds. Startup still writes an initial snapshot before restoring runtime state. Repeated quit/relaunch without a new move, nonempty inventory and later progression remain unverified. |
+| Saves | The ARM64 runtime passed the save-reference regression. A separate startup-save candidate then preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The trial used a separate profile and restored the earlier ordinary installation; this fix remains unselected there. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
 | Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed the focused short-tap checks; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The cache remains an unselected experiment; physical feel and broader gameplay remain outstanding. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
@@ -33,6 +33,7 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Ordinary launcher and focused checks](launcher/README.md)
 - [Verified gameplay milestone](diagnostics/offline/GAMEPLAY-MILESTONE.md)
 - [Early checkpoint and reload evidence](diagnostics/offline/CHECKPOINT-RELOAD.md)
+- [Startup checkpoint correction and repeated reload checks](diagnostics/offline/STARTUP-SAVE.md)
 - [WorldMap button adaptation](diagnostics/offline/WORLD-MAP-BUTTONS.md)
 - [Separate shop and extras button candidate](diagnostics/offline/SHOP-EXTRAS-BUTTONS.md)
 - [Separate stash button candidate](diagnostics/offline/STASH-BUTTONS.md)
