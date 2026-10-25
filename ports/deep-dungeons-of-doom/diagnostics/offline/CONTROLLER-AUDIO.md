@@ -7,6 +7,15 @@ Its locked dependencies include Gilrs 0.11.2, gilrs-core 0.6.8, CPAL 0.16.0 and
 alsa-rs 0.9.1. The isolated ALSA library is Ubuntu's `1.2.11-1ubuntu0.3`.
 No game content, logs or generated binaries are included here.
 
+This page preserves the initial troubleshooting sequence. Subsequent
+[gameplay tests](GAMEPLAY-MILESTONE.md) delivered attack and floor-navigation
+inputs, and the [owned quit watcher](../brick/DDD-EXIT.md) returned to NX Redux.
+The [process-local ALSA recovery experiment](../brick/ALSA-RECOVERY.md) avoided
+the observed error flood, but sound was still inaudible to the user. A firmware
+test tone was also inaudible; the cause is unknown, and the user deferred audio
+work. The [current status](../../README.md) separates these later results from
+the historical limitations below.
+
 ## Controller discovery confirmed; control behavior unverified
 
 Ruffle initially had no open handle to `/dev/input/event3`, despite Crusty's SDL

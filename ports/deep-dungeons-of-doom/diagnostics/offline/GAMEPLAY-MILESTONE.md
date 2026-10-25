@@ -5,6 +5,12 @@ On October 24, 2026, private Ruffle run
 dungeon, attack tutorial, and a successful attack against the practice target on
 the TrimUI Brick. This is a bounded gameplay milestone, not a completed port.
 
+The remaining-gate statements below describe that run. Later work verified the
+[owned quit chord](../brick/DDD-EXIT.md) and prepared an
+[AMF save-reference fix](../runtime/ruffle-amf/README.md); the fix still needs a
+Brick save/reload check. See the [current status](../../README.md) for the latest
+launcher, controls and deferred-audio boundaries.
+
 The run used the silent diagnostic SWF with SHA-256
 `242fc26d5253c2bb91d3919bb9b0fc77788e1505917b912a6f1ba4719160f392`.
 It includes the private offline startup change, existing keyboard-menu support,
@@ -56,7 +62,7 @@ Associated private records are `ddd-gameplay-visual-run.txt`,
 ending in `game-runs/graphics-20261024-234445-16615`; the launch log records the
 same movie hash above.
 
-## Remaining gates
+## Remaining gates at the end of the first run
 
 Audio was deliberately unavailable in this diagnostic and remains unfixed.
 Save/reload behavior and the controller quit shortcut were not validated.

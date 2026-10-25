@@ -31,6 +31,8 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Ordinary launcher and focused checks](launcher/README.md)
 - [Verified gameplay milestone](diagnostics/offline/GAMEPLAY-MILESTONE.md)
 - [WorldMap button adaptation](diagnostics/offline/WORLD-MAP-BUTTONS.md)
+- [Separate shop and extras button candidate](diagnostics/offline/SHOP-EXTRAS-BUTTONS.md)
+- [Separate stash button candidate](diagnostics/offline/STASH-BUTTONS.md)
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
 - [Controller and deferred audio findings](diagnostics/offline/CONTROLLER-AUDIO.md)
