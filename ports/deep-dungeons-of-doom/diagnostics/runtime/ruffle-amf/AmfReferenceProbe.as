@@ -23,8 +23,8 @@ package {
 
                 var firstVector:* = store.data.vector;
                 var secondVector:* = store.data.vectorAlias;
-                var vectors:Boolean = firstVector is Vector.<String> &&
-                    secondVector is Vector.<String> &&
+                var vectors:Boolean = firstVector is Vector.<Object> &&
+                    secondVector is Vector.<Object> &&
                     firstVector.length === 1 && secondVector.length === 1 &&
                     firstVector[0] === "reference-probe" &&
                     secondVector[0] === "reference-probe";
@@ -33,7 +33,8 @@ package {
 
                 var nested:* = store.data.withinRoot;
                 var withinRoot:Boolean = nested != null && nested.first != null &&
-                    nested.second != null && nested.first[0] === 19 &&
+                    nested.second != null && nested.first["sentinel"] === 19 &&
+                    nested.second["sentinel"] === 19 &&
                     nested.first === nested.second;
                 check("withinRootControl", withinRoot);
                 trace("AMF_REFS_READ_DONE");
@@ -42,9 +43,10 @@ package {
 
             var dictionary:Dictionary = new Dictionary();
             dictionary["sentinel"] = 73;
-            var vector:Vector.<String> = new Vector.<String>();
+            var vector:Vector.<Object> = new Vector.<Object>();
             vector.push("reference-probe");
-            var inside:Array = [19];
+            var inside:Dictionary = new Dictionary();
+            inside["sentinel"] = 19;
             store.data.dictionary = dictionary;
             store.data.dictionaryAlias = dictionary;
             store.data.vector = vector;

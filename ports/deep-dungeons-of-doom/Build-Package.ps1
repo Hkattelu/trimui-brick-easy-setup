@@ -32,6 +32,7 @@ $entries = [ordered]@{
     'diagnostics/runtime/ruffle-amf/AmfReferenceProbe.as' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/AmfReferenceProbe.as')
     'diagnostics/runtime/ruffle-amf/BuildAmfReferenceProbe.java' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/BuildAmfReferenceProbe.java')
     'diagnostics/runtime/ruffle-amf/retain-lso-reference-map.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/retain-lso-reference-map.patch')
+    'diagnostics/runtime/ruffle-amf/headless-reference-test.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/headless-reference-test.patch')
     'diagnostics/runtime/ruffle-amf/RUFFLE-LICENSE.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/RUFFLE-LICENSE.md')
     'diagnostics/runtime/COPYING' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING')
     'diagnostics/runtime/COPYING.LESSER' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING.LESSER')

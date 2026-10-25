@@ -1,8 +1,8 @@
 # Ruffle shared-object reference experiment
 
-Status: source patch reviewed and applicable; original regression movie builds.
-The patched runtime has not been compiled or exercised. This is not a verified
-save fix and is not installed on the Brick.
+Status: the original headless write/restart regression fails on unpatched Ruffle
+and passes with the runtime patch. ARM64 build and actual game save validation
+remain pending. The fix is not installed on the Brick.
 
 The pinned Ruffle nightly 2026-10-24 source creates a fresh object-reference map
 for each top-level property in `deserialize_lso`. An AMF3 shared object can refer
@@ -16,15 +16,15 @@ collections. The audited collections were empty at that checkpoint.
 the existing recursive deserializer for every body element. The map still ends
 at the file boundary. No game save, original game file, or serialization format
 is changed. The original source file is
-[`core/src/avm2/amf.rs`](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/avm2/amf.rs),
+[`core/src/avm2/amf.rs`](https://github.com/ruffle-rs/ruffle/blob/159d7dbbca40bd475c8693df011b3dbf66213844/core/src/avm2/amf.rs),
 SHA-256 `d3c4e9a0ca6f20aad112c65153eff8238df4270598ce3943a8c5d87cf61ead9b`.
 The upstream license is retained in `RUFFLE-LICENSE.md`.
 
 ## Original regression movie
 
 `AmfReferenceProbe.as` contains no game assets or game code. On its first run it
-writes nonempty Dictionary and Vector values under two top-level aliases, plus
-an array alias within a single root as a control. On restart it checks both
+writes nonempty Dictionary and object-Vector values under two top-level aliases,
+plus a Dictionary alias within one root as a control. On restart it checks both
 values and object identity, without overwriting the saved fixture.
 
 Compile the Java builder with JDK 17 or later and the existing FFDec distribution
@@ -32,10 +32,36 @@ on its classpath (`ffdec.jar` plus `lib/*`). Run `BuildAmfReferenceProbe` with
 three arguments: this source directory, a new output SWF path outside the source
 checkout, and `playerglobal32_0.swc`. It refuses an existing output file and
 rejects output inside the source checkout. JDK 22.0.2 and the installed FFDec
-produced 1,890 bytes with SHA-256
-`0aef493f91b7ae766626c2151783cb5233e801f73bf5148614107e5320814c8e`.
-Rebuilding reproduced this hash on October 25, 2026. Generated movies and Java
-class files stay outside this package.
+produced 1,908 bytes with SHA-256
+`e75096703bd9c55b70d4d549c8e3e48147a091f3fab700d1f506ac5704871f31`
+on October 25, 2026. Generated movies and Java class files stay outside this package.
+
+The first fixture also tested String-vector type preservation and nested array
+identity. Runtime testing exposed separate serializer limitations: the vector
+returned as an object Vector, and the nested arrays retained their values but
+became separate objects. The focused fixture uses an object Vector and nested
+Dictionary to isolate cross-field reference lifetime. This patch does not claim
+to fix those separate serialization limitations.
+
+## Headless regression result
+
+Apply `headless-reference-test.patch` to the pinned source checkout. Build the
+original fixture outside this package and copy it to
+`tests/tests/swfs/avm2/original_amf_reference_probe/test.swf` in that private
+runtime checkout. The test writes to an in-memory storage backend, swaps that
+backend into a fresh player, and compares the second run's trace results.
+Run from the runtime checkout:
+
+```sh
+cargo test --locked -p tests --test tests shared_object_reference_probe -- --exact
+```
+
+Do not enable `imgtests`; this check needs no renderer or audio device. On
+unpatched commit `159d7dbbca40bd475c8693df011b3dbf66213844`, both cross-field
+value checks and both identity checks fail with missing ObjectId errors, while
+the within-root control passes. With `retain-lso-reference-map.patch`, all five
+checks pass. These results were observed using isolated Rust 1.99.1 on x86-64
+Linux on October 25, 2026. No game save was loaded by this test.
 
 ## Required runtime check
 
@@ -52,7 +78,7 @@ using a disposable copy of the existing private game profile, including nonempty
 progression collections. Do not normalize or rewrite the user's original save
 as a substitute for repairing deserialization.
 
-The installed WSL Rust 1.80.1 cannot build this edition-2024 workspace. A newer,
-isolated toolchain and a pinned full Ruffle source checkout are still needed.
-`git apply --check` and a successful fixture compilation establish source
-applicability and fixture construction only, not runtime correctness.
+The default WSL Rust 1.80.1 cannot build this edition-2024 workspace. Testing used
+a private Rust 1.99.1 toolchain without changing the global installation. The
+headless result establishes this regression's behavior, not full save
+compatibility, ARM64 execution, or game progression safety.
