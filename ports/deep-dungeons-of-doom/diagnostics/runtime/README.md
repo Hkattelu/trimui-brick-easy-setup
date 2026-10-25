@@ -11,8 +11,9 @@ window-hint adaptation and audio enum. Gameplay, input and audio remain untested
 DDD has not yet run on the Brick. The selected Brick direction is a lightweight
 offline compatibility layer for a locally supplied purchased copy, with no Steam
 client on the device. The [offline preparer](../offline/README.md) now supplies a
-private startup adaptation for Ruffle; runtime validation is pending. These native
-Steam PC experiments remain diagnostic evidence.
+private startup adaptation for Ruffle. A bounded desktop run reached Starling
+initialization with Steam unavailable; offline visual and device validation are
+pending. These native Steam PC experiments remain diagnostic evidence.
 
 ## Interpreter failure
 
@@ -152,9 +153,10 @@ and [COPYING](https://github.com/lightspark/lightspark/blob/0.10.0/COPYING).
 The standalone helper scripts, Java compiler driver and ActionScript enum/probe
 are original project source.
 
-The recorded PC game tests kept the original Steam call and result. The inspected
+The Lightspark PC title test kept the original Steam call and result. The inspected
 title establishes startup rendering for that exact configuration; it does not
 establish gameplay, working sound output or an ARM64 game port. The intended
-offline Brick startup adaptation remains separately untested at runtime. A small
+offline startup adaptation has a separate desktop API progression check, with
+device/gameplay testing pending. A small
 independent static and instance dispatch control passed in both runtimes; it did not reproduce the
 game's original crash and is not a regression test for that crash.

@@ -37,4 +37,20 @@ Preparation checks verified that preloading preserves every original movie-body
 byte and that only offsets 28219152 through 28219155 differ from the preloaded
 movie. The resulting private probe SHA256 is
 `f50cc4a7e2539b661dc0243377dd8e73617248dde9a4026a550b5be4655bc7d5`.
-The original installed file retained its hash. Runtime validation is pending.
+The original installed file retained its hash.
+
+## Desktop startup check
+
+Private run `20261024-230617-562` used official Ruffle nightly-2026-10-24,
+OpenGL and AIR mode with an isolated profile and muted audio. It reported
+`STEAMWORKS API is NOT available!`, reached new-user/save-loading events and
+`[Starling] Initialization complete.`, and did not report a call to the native
+application exit stub. The owned 40-second test closed with exit code 0; the
+private SWF retained the hash above. These observations establish startup
+progression with unavailable Steam, not a successful gameplay test.
+
+The Ruffle window was not visually inspected because its app-access prompt had
+timed out during the preceding fixture test. No input was sent. Brick execution,
+visible offline rendering, gameplay, sound and local-save reliability remain
+unverified. The analytics trace still mentions Flurry events; its native extension
+is unavailable in this runtime, and these logs do not establish delivery.

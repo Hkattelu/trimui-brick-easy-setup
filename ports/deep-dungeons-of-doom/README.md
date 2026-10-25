@@ -20,7 +20,9 @@ direction is a lightweight offline compatibility layer for a locally supplied
 purchased copy, without installing the Steam client on the Brick. A
 [private offline startup preparer](diagnostics/offline/README.md) now enables the
 game's existing local-service selection when native initialization is unavailable.
-Its exact four-byte adaptation passed integrity checks; runtime validation is pending.
+Its exact four-byte adaptation passed integrity checks. A bounded desktop Ruffle
+run reached Starling initialization with Steam unavailable; that offline window
+was not visually inspected, and device/gameplay validation remains pending.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license, plus identified Lightspark source patches
