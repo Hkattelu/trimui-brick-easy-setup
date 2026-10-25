@@ -36,8 +36,11 @@ Printed button labels, physical feel and broader menu coverage still need review
 
 The same trial opened Encyclopedia with Return, changed Careers to Monsters
 with Right, and opened and left Options. Escape from Encyclopedia returned to
-the main menu instead of the preceding Pause menu; that routing remains under
-investigation. No Options setting was changed.
+the main menu instead of the preceding Pause menu. The separate
+[Encyclopedia Back correction](diagnostics/offline/ENCYCLOPEDIA-BACK.md) subsequently
+returned to Pause correctly in a native test; a fresh Resume returned to the
+dungeon. Exit Dungeon confirmation cancellation also passed. That candidate is
+not the ordinary installation. No Options setting was changed.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
 between those buttons and Return selects one. Space restores map focus. Options

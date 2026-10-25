@@ -70,6 +70,8 @@ $variant=switch($gameHash){
     '776f7569add97f1507e47e593a415e174334d1976a52e54ce8c7208cc1873b79' {'combined-buttons-discard-local-back-unvalidated-candidate'}
     'dfe37c79e17dc386cba90c7047b208d9a761b8ea173f7a59a4948934d52f1907' {'combined-buttons-local-back-up-wrap-unvalidated-candidate'}
     '1cee961e1aee97345a9547ac0e55d03ad4ba6a6033b594e76ec1bfb5d24301da' {'combined-buttons-discard-local-back-up-wrap-unvalidated-candidate'}
+    '1c69ba3ab597452348ab44ee5d372c1ba7689dd91d8aff8091364703f6e07233' {'combined-buttons-up-wrap-encyclopedia-back-candidate'}
+    'a308ea6466305b6e9a553387f67c8f8b317edf0d0fa57f09bb47a1e0b537f3f7' {'combined-buttons-up-wrap-encyclopedia-back-silent-logo-candidate'}
     default {throw 'Use a recognized private WorldMap or combined button candidate; no original game file is overwritten.'}
 }
 $runtime=Read-File $RuntimeFile
