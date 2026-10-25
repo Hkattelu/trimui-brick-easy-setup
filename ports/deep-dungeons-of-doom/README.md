@@ -2,18 +2,39 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
-The initial class-loading failure was resolved on October 24, 2026 by including
-the purchased game's AIR extension libraries. Native Steam integration remains
-unimplemented in Ruffle. A separate Lightspark test now initializes the real
-Steam API, but crashes afterward in headless mode. No playable Brick build has
-been established.
+On October 24, 2026, a Windows64 Lightspark test loaded the AIR libraries,
+initialized the real Steam API, observed a true ownership result for app 325090,
+and initialized OpenGL 4.6. It then crashed before gameplay at the same runtime
+instruction as the headless test. The installed game and the native Steam call's
+arguments and return value remained unchanged. An isolated ARM64 Ruffle runtime
+can execute `--help` on the Brick; its graphical startup has not been tested.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license. It contains no game SWF, game assets,
 decompiled game code, Adobe AIR libraries, Steam libraries, or save files.
 It does not modify the installed game or replace its subscription checks.
 
-## Recorded startup result
+## Current compatibility results
+
+The reproduced Lightspark 0.10 Windows64 probe uses the public FRESteamWorks
+Windows64 extension with the game's original ActionScript libraries. An optional
+observer calls the original ownership function once and returns the same object.
+It read app ID `325090` and Boolean `true`, with both FRE decodes succeeding.
+Steam initialization alone would not have established that result.
+
+The rendered comparison initialized OpenGL 4.6, then exited with an access
+violation at `libspark.dll+0x21f6a7`, matching the headless crash. Inspection maps
+that instruction to an optimized AVM2 borrowed-slot property call. This identifies
+the runtime area to debug; it does not yet establish the underlying cause.
+No gameplay was reached. Combat, audio, save/load, achievements and Brick controls
+remain unvalidated. Runtime profile files appearing on disk do not prove saves work.
+
+The private test SWF contains only the separately reviewed three-byte window-hint
+adaptation described below. The installed SWF remains byte-identical, and the
+native Steam interface and ownership result were preserved. Raw logs, game
+inspection files and generated test content are excluded from the source package.
+
+### Earlier Ruffle class-loading result
 
 Ruffle nightly-2026-10-24 on Windows x64, with `--player-runtime air`, reported:
 
@@ -74,12 +95,51 @@ preserving instruction lengths. An independent instruction comparison confirmed
 no other bytecode changes. It refuses unknown revisions and existing output.
 The installed game is unchanged; the generated SWF is private game content.
 
-The helper removed the minimum-size exception in a runtime test. With a genuine
-64-bit FRESteamWorks extension and Steam running, a subsequent private test
-reported that the Steam API was available. It then crashed in headless mode;
-rendering, the ownership-check result, combat and saves remain unverified.
+The helper removed the minimum-size exception in a runtime test. It is the only
+game-bytecode adaptation in the successful Steam ownership probe. Both rendered
+and headless launches then reach the runtime crash described above.
 The old 0.9 Windows 32-bit runtime also crashes on an empty synthetic movie, so
 its failure does not establish a DDD-specific incompatibility.
+
+## Reproduce the native Steam probe
+
+Use PowerShell 7, an extracted Lightspark 0.10 Windows64 runtime, your purchased
+game installation, the pinned public FRESteamWorks ANE and the verified local
+Steam API DLL. Exact versions, hashes, known API gaps and the optional observer's
+build command are in [diagnostics/README.md](diagnostics/README.md). The preparer
+does not download these files, and the source archive includes none of them.
+
+For the observed probe, first generate `ddd-window-hint.swf` using the command
+above and build the observer in your private test directory. Then run:
+
+```powershell
+pwsh -File ./Prepare-NativeSteamProbe.ps1 `
+  -OriginalGameDirectory 'C:/path/to/deepdungeonsofdoom' `
+  -OutputDirectory 'C:/private-tests/ddd-native' `
+  -FreSteamWorksAne 'C:/downloads/FRESteamWorks.ane' `
+  -SteamApi64File 'C:/path/to/Aseprite/steam_api64.dll' `
+  -WindowHintFile 'C:/private-tests/ddd-window-hint.swf' `
+  -ObserverDll 'C:/private-tests/FRESteamWorks-observer-64.dll'
+
+pwsh -File ./Test-Lightspark.ps1 `
+  -GameDirectory 'C:/private-tests/ddd-native' `
+  -RuntimeDirectory 'C:/tools/lightspark-win64' `
+  -OriginalGameFile 'C:/path/to/deepdungeonsofdoom/ddd-0.1-SNAPSHOT.swf' `
+  -AdaptationReport 'C:/private-tests/ddd-window-hint.swf.json' `
+  -WorkDirectory 'C:/private-tests/lightspark-runs' `
+  -SmokeSeconds 15
+```
+
+The native preparer copies the adapted SWF, not its report. Pass the explicit
+`-AdaptationReport` path shown above so the runner can verify its provenance.
+The observer is optional; omit `-ObserverDll` to use the public native extension
+directly, without ownership-result logging.
+
+Steam must be running under the same user with the game owned. The runner is
+muted and headless by default, isolates its profile, and stops only its own
+process. Add `-Render` for a coordinated rendered comparison; it requests a hidden,
+nonactivating window, but a runtime may still create a visible window. These runs
+currently reproduce a crash, not a playable build.
 
 ## Desktop compatibility probe
 
@@ -118,6 +178,8 @@ the game's real entitlement checks.
 [Ruffle Handheld](https://github.com/SilverPsychoo/Ruffle-Handheld) reports tests
 on NextUI/Brick, but that does not establish compatibility with this game or
 NX Redux. Its cited ruffle4consoles renderer has unfinished Stage3D operations.
+The separate isolated ARM64 runtime's successful `--help` invocation establishes
+only that its loader and command-line startup work on the connected Brick.
 Further work must preserve the game's entitlement checks and establish a
 functioning runtime before a Brick launcher is offered as playable.
 
@@ -143,6 +205,8 @@ build. `manifest.json` records the archive entries and their hashes.
 - [Ruffle nightly-2026-10-24](https://github.com/ruffle-rs/ruffle/releases/tag/nightly-2026-10-24)
 - [Ruffle native extension stub in that release](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/avm2/globals/flash/external/ExtensionContext.as)
 - [Ruffle Handheld inspected revision](https://github.com/SilverPsychoo/Ruffle-Handheld/tree/961a0de06847ff7db3bc5bf2d52d0fd32f52014b)
+- [Lightspark releases](https://github.com/lightspark/lightspark/releases)
+- [Tested FRESteamWorks release](https://github.com/RossD20Studios/FRESteamWorks/releases/tag/ANE_03_17_2025)
 - [ruffle4consoles renderer inspected revision](https://github.com/Hexadecinull/ruffle4consoles/blob/d88628ff545cdacdc7c3e0f5bf1d13fce370693f/ruffle_render_glow/src/context3d/mod.rs)
 - [HARMAN AIR on Linux](https://airsdk.dev/docs/basics/install/linux)
 - [Buy the game on Steam](https://store.steampowered.com/app/325090/Deep_Dungeons_of_Doom/)
