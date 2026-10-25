@@ -10,8 +10,9 @@ The latest private PC run reached the actual DDD title screen using the existing
 window-hint adaptation and audio enum. Gameplay, input and audio remain untested;
 DDD has not yet run on the Brick. The selected Brick direction is a lightweight
 offline compatibility layer for a locally supplied purchased copy, with no Steam
-client on the device. That layer is pending implementation; these native Steam
-PC experiments remain diagnostic evidence.
+client on the device. The [offline preparer](../offline/README.md) now supplies a
+private startup adaptation for Ruffle; runtime validation is pending. These native
+Steam PC experiments remain diagnostic evidence.
 
 ## Interpreter failure
 
@@ -113,7 +114,8 @@ its frame while SDL applies the mode and resize on its event-loop thread. The
 callback captures only the requested fullscreen boolean; the existing Stage
 property remains unchanged. Window size and resize events consequently update
 asynchronously. This patch passed source application checks and an independent
-review; it has not yet been built or tested at runtime.
+review. It also compiled and linked in the private ARM64 build alongside the
+borrowed-slot fallback and native audio enum; that build has not run on the device.
 
 The runner's optional `-StartFullscreen` switch adds Lightspark's existing `-fs`
 argument and records it in the run report. That initializes fullscreen on the
@@ -153,6 +155,6 @@ are original project source.
 The recorded PC game tests kept the original Steam call and result. The inspected
 title establishes startup rendering for that exact configuration; it does not
 establish gameplay, working sound output or an ARM64 game port. The intended
-offline Brick compatibility layer remains separate, unimplemented work. A small
+offline Brick startup adaptation remains separately untested at runtime. A small
 independent static and instance dispatch control passed in both runtimes; it did not reproduce the
 game's original crash and is not a regression test for that crash.

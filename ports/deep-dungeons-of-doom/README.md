@@ -17,8 +17,10 @@ was black. The pinned Ruffle backend appears to discard this clear-only fixture'
 pending color unless a triangle draw creates a render pass. DDD itself has not
 yet run on the device. The chosen next
 direction is a lightweight offline compatibility layer for a locally supplied
-purchased copy, without installing the Steam client on the Brick. That layer is
-pending implementation.
+purchased copy, without installing the Steam client on the Brick. A
+[private offline startup preparer](diagnostics/offline/README.md) now enables the
+game's existing local-service selection when native initialization is unavailable.
+Its exact four-byte adaptation passed integrity checks; runtime validation is pending.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license, plus identified Lightspark source patches
@@ -211,8 +213,11 @@ native extension.
 
 The user's selected Brick route is a lightweight offline compatibility layer for
 their purchased copy. The target should run without the Steam client on the
-Brick. The layer's API behavior, local data handling and runtime integration still
-need implementation and validation. The earlier native Steam tests establish
+Brick. The offline preparer retains failed initialization and a null Steam object,
+letting the game's own dummy achievement and score services be selected. It omits
+only the exit on that failed-initialization branch; the separate ownership-failure
+branch is unchanged. Runtime behavior and local saves still need validation.
+The earlier native Steam tests establish
 desktop compatibility evidence; they are not the planned on-device architecture.
 Only original compatibility source belongs in a shared package. This direction
 does not establish legal clearance or PortMaster acceptance.
@@ -227,8 +232,8 @@ temporary USB keep-awake setting was restored. Reproducible source and exact
 dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
 The separate Stage3D diagnostic now also logs context creation, configuration and
 first present on the Brick, with mount release verified; the observed black frame
-is being investigated as a clear-only fixture issue. Further work must implement the selected
-offline layer and validate actual DDD gameplay before a Brick launcher is offered
+is being investigated as a clear-only fixture issue. Further work must validate the
+offline startup adaptation and actual DDD gameplay before a Brick launcher is offered
 as playable.
 
 HARMAN documents Linux ARM64 support for AIR, but requires a commercial SDK
