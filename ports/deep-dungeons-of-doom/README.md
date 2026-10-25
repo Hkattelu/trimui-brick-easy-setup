@@ -2,15 +2,21 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
-On October 24, 2026, the private Windows64 Lightspark experiment loaded the AIR
-libraries, passed the real Steam ownership check for app 325090, and initialized
-OpenGL 4.6. A runtime dispatch fallback and a small AIR enum resolved two startup
-failures. The latest rendered test remains black before the title screen; it is
-not playable. The installed game and the native Steam call's arguments and return
-value remained unchanged. An isolated ARM64 Ruffle runtime
-now displays an original synthetic color marker on the Brick's PowerVR GPU and
-returns to NX Redux. That establishes basic screen output; DDD and Stage3D on the
-device remain untested.
+On October 24, 2026, the private Windows64 Lightspark experiment displayed the
+actual DDD title screen and its click-anywhere prompt. The run used a runtime
+dispatch fallback, a small AIR enum, the reviewed window hint adaptation and
+Lightspark's existing startup-fullscreen option. Starling initialized, and the
+60-second owned test closed gracefully with exit code 0. Gameplay, input and
+audio remain untested. The original game, private adapted SWF and runtime DLL
+were unchanged across the run.
+
+On the Brick, an isolated ARM64 Ruffle runtime displays an original cyan marker
+and returns to NX Redux. A separate Stage3D fixture completed its context,
+configuration and present calls and cleaned up; its green frame still awaits
+visual confirmation. DDD itself has not yet run on the device. The chosen next
+direction is a lightweight offline compatibility layer for a locally supplied
+purchased copy, without installing the Steam client on the Brick. That layer is
+pending implementation.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license, plus identified Lightspark source patches
@@ -33,13 +39,23 @@ then resolves the missing AIR `AudioPlaybackMode` class while keeping the existi
 mixer. See [the runtime experiments](diagnostics/runtime/README.md) for source,
 provenance and precise limits.
 
-The resulting rendered test survives its 60-second limit and reaches new-user
-and save-loading events, but visual inspection at startup and roughly 30 seconds
-shows a black window. It does not print Starling's initialization marker. A
-separate headless scissor-queue fault is documented; its experimental fallback
-is not part of that rendered run.
-No gameplay was reached. Combat, audio, save/load, achievements and Brick controls
-remain unvalidated. Runtime profile files appearing on disk do not prove saves work.
+Earlier rendered tests showed a black window without Starling's initialization
+marker. Thread snapshots identified a fullscreen transition deadlock. The
+runner's `-StartFullscreen` option supplies Lightspark's existing `-fs` argument,
+which initializes fullscreen before game startup. With that option, private run
+`20261024-223458-925` displayed the DDD title screen and click-anywhere prompt,
+and stdout contained `[Starling] Initialization complete.` The coordinating
+agent inspected the actual rendered title. The owned 60-second test then closed
+gracefully with exit code 0.
+
+The tested runtime DLL SHA256 was
+`314019cab3a42b265708f23404dc39f594bbc32359d8ddb318eae33e69992fcf`;
+the window-hint/audio-enum SWF SHA256 was
+`ca16437f19fd7451e4090f05861e999d77d269f9f3e78dfbfddde15f2237ff14`.
+The separate headless scissor fallback and proposed fullscreen source patch were
+not used in this run. No gameplay or title-screen input was exercised. Audio was
+disabled through the dummy driver; combat, sound, save/load, achievements and
+Brick controls remain unvalidated. Profile files on disk do not prove saves work.
 
 The latest private SWF contains the reviewed three-byte window-hint adaptation
 and an inserted original-source enum. Removing that insertion restores the entire
@@ -149,11 +165,14 @@ The native preparer copies the adapted SWF, not its report. Pass the explicit
 The observer is optional; omit `-ObserverDll` to use the public native extension
 directly, without ownership-result logging.
 
-Steam must be running under the same user with the game owned. The runner is
-muted and headless by default, isolates its profile, and stops only its own
-process. Add `-Render` for a coordinated rendered comparison; it requests a hidden,
-nonactivating window, but a runtime may still create a visible window. These runs
-currently reproduce a crash, not a playable build.
+This native Steam PC diagnostic requires the Steam client running under the same
+user with the game owned. The runner is muted and headless by default, isolates
+its profile, and stops only its own process. Add `-Render` for a coordinated
+rendered comparison; it requests a hidden,
+nonactivating window, but a runtime may still create a visible window. The verified
+title-screen run additionally used `-StartFullscreen` and the borrowed-slot,
+window-hint and audio-enum compatibility changes described above. Repeating the
+unmodified official runtime probe still exercises the earlier failure.
 
 ## Desktop compatibility probe
 
@@ -184,10 +203,17 @@ access. Those settings are recorded in each result and may affect compatibility.
 
 The Steam build uses AIR 3.8, Starling/Stage3D and an AIR native Steamworks
 extension. Its startup checks a Steam subscription. A standalone SWF player
-does not automatically supply that integration. In the pinned Ruffle release,
+does not automatically supply those services. In the pinned Ruffle release,
 `ExtensionContext.call()` is a stub that returns null; it does not execute the
-Steam native extension. Progress requires runtime integration that preserves
-the game's real entitlement checks.
+native extension.
+
+The user's selected Brick route is a lightweight offline compatibility layer for
+their purchased copy. The target should run without the Steam client on the
+Brick. The layer's API behavior, local data handling and runtime integration still
+need implementation and validation. The earlier native Steam tests establish
+desktop compatibility evidence; they are not the planned on-device architecture.
+Only original compatibility source belongs in a shared package. This direction
+does not establish legal clearance or PortMaster acceptance.
 
 [Ruffle Handheld](https://github.com/SilverPsychoo/Ruffle-Handheld) reports tests
 on NextUI/Brick, but that does not establish compatibility with this game or
@@ -197,8 +223,11 @@ original cyan SWF through the installed Ports runner. Root inspected the actual
 1024x768 output, normal menu return and released private mount. The user's
 temporary USB keep-awake setting was restored. Reproducible source and exact
 dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
-Further work must preserve the game's entitlement checks and establish a
-functioning runtime before a Brick launcher is offered as playable.
+The separate Stage3D diagnostic now also logs context creation, configuration and
+first present on the Brick, with mount release and menu return verified; its green
+frame remains visually unconfirmed. Further work must implement the selected
+offline layer and validate actual DDD gameplay before a Brick launcher is offered
+as playable.
 
 HARMAN documents Linux ARM64 support for AIR, but requires a commercial SDK
 license. That is a separate route to investigate; it does not establish that

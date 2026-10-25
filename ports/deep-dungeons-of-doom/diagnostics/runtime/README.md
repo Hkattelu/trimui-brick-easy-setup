@@ -5,6 +5,14 @@ game, Steam binary or modified runtime binary. Generated game SWFs must remain
 private. The scripts preserve the original inputs and reject unrecognized hashes
 and existing outputs.
 
+The latest private PC run reached the actual DDD title screen using the existing
+`-fs` startup-fullscreen option together with the borrowed-slot runtime fallback,
+window-hint adaptation and audio enum. Gameplay, input and audio remain untested;
+DDD has not yet run on the Brick. The selected Brick direction is a lightweight
+offline compatibility layer for a locally supplied purchased copy, with no Steam
+client on the device. That layer is pending implementation; these native Steam
+PC experiments remain diagnostic evidence.
+
 ## Interpreter failure
 
 Lightspark 0.10.0 win64 crashed at `libspark.dll+0x21f6a7` after the game's genuine
@@ -75,11 +83,11 @@ After the enum addition, the headless run reached a new native fault at
 `libspark.dll+0x397c36`. `Context3D.setScissorRectangle` reads the last queued
 render action without first checking that the queue has an entry.
 `scissor-empty-queue-guard.patch` adds the missing source check.
-Rendered runs survived 25- and 60-second limits without this fault, but did not
-print the Starling initialization marker. Inspection of the actual window at
-startup and roughly 30 seconds showed a black screen. No title screen or gameplay
-was reached. Keep this scissor experiment separate from
-the rendered test's borrowed-slot runtime variant.
+Earlier rendered runs survived 25- and 60-second limits without this fault, but
+did not print the Starling initialization marker. Inspection of the actual window at
+startup and roughly 30 seconds showed a black screen. The later startup-fullscreen
+run below reached the title without applying the scissor fallback. Keep this
+scissor experiment separate from the rendered test's borrowed-slot runtime variant.
 
 `Prepare-ScissorQueueFallback.ps1` is a separate, conservative binary experiment:
 it disables consecutive-scissor coalescing and always queues the same rectangle.
@@ -110,12 +118,26 @@ review; it has not yet been built or tested at runtime.
 The runner's optional `-StartFullscreen` switch adds Lightspark's existing `-fs`
 argument and records it in the run report. That initializes fullscreen on the
 event-loop thread before game startup. SDL skips a request whose fullscreen flags
-already match, so this is a possible workaround for the initial transition.
+already match, so this is a tested workaround for this initial transition.
 The independent fullscreen fixture passed with `-fs`: its fullscreen setter
 returned, it created a Stage3D context and presented its green frame, which was
-also visually inspected. The corresponding DDD test remains pending. This option
-does not fix subsequent mode changes and makes no change to game files, runtime
-binaries or Steam checks. Use it with `-Render` for a separately coordinated
+also visually inspected. The corresponding DDD run `20261024-223458-925` then
+displayed the actual Deep Dungeons of Doom title and click-anywhere prompt. The
+coordinating agent inspected the rendered title; stdout contained
+`[Starling] Initialization complete.` The owned 60-second limit ended with a
+graceful exit code 0.
+
+That run used `libspark.dll` SHA256
+`314019cab3a42b265708f23404dc39f594bbc32359d8ddb318eae33e69992fcf`
+and the private window-hint/audio-enum SWF SHA256
+`ca16437f19fd7451e4090f05861e999d77d269f9f3e78dfbfddde15f2237ff14`.
+The original SWF, private SWF and runtime DLL hashes were identical before and
+afterward. It used the existing `-fs` argument, not the proposed fullscreen source
+patch or scissor fallback. No title-screen click or gameplay was attempted, and
+the dummy audio driver means sound was not tested.
+
+This option does not fix subsequent mode changes and makes no change to game
+files, runtime binaries or Steam checks. Use it with `-Render` for a separately coordinated
 graphical test.
 
 ## Source licenses and validation limits
@@ -128,8 +150,9 @@ and [COPYING](https://github.com/lightspark/lightspark/blob/0.10.0/COPYING).
 The standalone helper scripts, Java compiler driver and ActionScript enum/probe
 are original project source.
 
-The full-game tests kept the original Steam call and result. These experiments
-establish specific compatibility progress, not complete gameplay, correct
-rendering, working sound output or an ARM64 port. A small independent static and
-instance dispatch control passed in both runtimes; it did not reproduce the
+The recorded PC game tests kept the original Steam call and result. The inspected
+title establishes startup rendering for that exact configuration; it does not
+establish gameplay, working sound output or an ARM64 game port. The intended
+offline Brick compatibility layer remains separate, unimplemented work. A small
+independent static and instance dispatch control passed in both runtimes; it did not reproduce the
 game's original crash and is not a regression test for that crash.
