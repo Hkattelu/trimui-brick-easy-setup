@@ -4,7 +4,9 @@ This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
 The initial class-loading failure was resolved on October 24, 2026 by including
 the purchased game's AIR extension libraries. Native Steam integration remains
-unimplemented in Ruffle. No playable Brick build has been established.
+unimplemented in Ruffle. A separate Lightspark test now initializes the real
+Steam API, but crashes afterward in headless mode. No playable Brick build has
+been established.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license. It contains no game SWF, game assets,
@@ -55,6 +57,29 @@ and byte-preservation checks; it may contain private local paths.
 
 This is an ABC-library loading experiment. It does not import extension assets
 or implement native calls. A successful preparation is not a playable port.
+
+## Lightspark window compatibility experiment
+
+Lightspark's AIR mode loads the extension libraries itself. The current Windows
+0.10 runtime gets past that loading step, but lacks `NativeWindow.minSize`.
+The game's assignment is a minimum desktop-window-size hint.
+
+```powershell
+pwsh -File ./Prepare-WindowHintProbe.ps1 -GameFile 'C:/path/to/deepdungeonsofdoom/ddd-0.1-SNAPSHOT.swf' -OutputFile 'C:/private-tests/ddd-window-hint.swf'
+```
+
+This separate helper accepts only the original SWF hash recorded above. It
+replaces exactly three bytes for that assignment with stack cleanup and a no-op,
+preserving instruction lengths. An independent instruction comparison confirmed
+no other bytecode changes. It refuses unknown revisions and existing output.
+The installed game is unchanged; the generated SWF is private game content.
+
+The helper removed the minimum-size exception in a runtime test. With a genuine
+64-bit FRESteamWorks extension and Steam running, a subsequent private test
+reported that the Steam API was available. It then crashed in headless mode;
+rendering, the ownership-check result, combat and saves remain unverified.
+The old 0.9 Windows 32-bit runtime also crashes on an empty synthetic movie, so
+its failure does not establish a DDD-specific incompatibility.
 
 ## Desktop compatibility probe
 
@@ -108,7 +133,7 @@ From this repository checkout:
 pwsh -File ./Build-Package.ps1
 ```
 
-The builder includes only six explicitly named text files. Downloads, logs,
+The builder uses an explicit allowlist of scripts and documentation. Downloads, logs,
 game content and saves are excluded even when present beside the scripts.
 It refuses to overwrite an existing archive. Use `-OutputDirectory` for another
 build. `manifest.json` records the archive entries and their hashes.
