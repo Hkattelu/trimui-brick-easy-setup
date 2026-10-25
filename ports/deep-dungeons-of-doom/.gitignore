@@ -2,6 +2,7 @@
 dist/
 gamedata/
 *.swf
+*.swf.json
 *.ane
 *.exe
 *.dll

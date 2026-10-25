@@ -13,6 +13,7 @@ if (!(Test-Path -LiteralPath $licensePath)) { $licensePath = Join-Path $PSScript
 $entries = [ordered]@{
     'README.md' = (Join-Path $PSScriptRoot 'README.md')
     'Test-Desktop.ps1' = (Join-Path $PSScriptRoot 'Test-Desktop.ps1')
+    'Prepare-AirLibraryProbe.ps1' = (Join-Path $PSScriptRoot 'Prepare-AirLibraryProbe.ps1')
     'CONTROLS.md' = (Join-Path $PSScriptRoot 'CONTROLS.md')
     'Build-Package.ps1' = $PSCommandPath
     'LICENSE' = $licensePath

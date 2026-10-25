@@ -2,13 +2,14 @@
 
 This is an early compatibility experiment for running a purchased copy of
 Deep Dungeons of Doom on a TrimUI Brick. It is **not a working Brick port**.
-The unchanged Steam SWF failed the desktop startup probe on October 24, 2026.
-No playable build has been established, and nothing was installed on the Brick.
+The initial class-loading failure was resolved on October 24, 2026 by including
+the purchased game's AIR extension libraries. Native Steam integration remains
+unimplemented in Ruffle. No playable Brick build has been established.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license. It contains no game SWF, game assets,
 decompiled game code, Adobe AIR libraries, Steam libraries, or save files.
-It does not patch the game or replace its subscription checks.
+It does not modify the installed game or replace its subscription checks.
 
 ## Recorded startup result
 
@@ -19,17 +20,41 @@ VerifyError: Error #1014: Class mx.core::BitmapAsset could not be found.
 ReferenceError: Error #1065: Variable MainDesktop is not defined.
 ```
 
-The first failure occurred while loading the game's ActionScript classes;
-hundreds of unresolved symbol errors followed. The probe closed its process
-after 15 seconds. The resulting exit code was zero, which is not a successful
-game startup. The Steam native extension was not reached in this run, so its
-missing support below is a separate source-inspection finding.
+The first standalone launch omitted AIR extension libraries. The missing Flex
+classes are supplied by the purchased PlayHaven extension. A follow-up probe
+loaded the manifest's 14 Windows/default extension libraries before the main
+game's bytecode. That removed the class-loading errors and reached Starling
+initialization. The log then confirmed that Steam initialization failed at
+Ruffle's unimplemented native-extension call. Ruffle also stubs the requested
+application exit, so its subsequent graphics initialization does not establish
+a valid game launch.
 
 The input SWF's SHA-256 was
 `595142a1136f286e1d76913722b46bf7dd207a5a326fe174170feab90325b4e0`
-and was identical afterward. Raw logs and game inspection files remain private
+and was identical afterward. The prepared test file's SHA-256 was
+`28a86488621174be5bd7bcaf60db17f3afb31f0f332dd14159eeebe0c193c936`.
+Removing the inserted library tags exactly restores every original decompressed
+SWF body byte. Raw logs and game inspection files remain private
 and are excluded from the package. Combat, audio, save/load, rendered gameplay
-and Brick controls have not been validated. No game content was modified.
+and Brick controls have not been validated. The installed files remain intact.
+
+## Prepare the AIR libraries locally
+
+Create a private folder outside the game installation, then run:
+
+```powershell
+pwsh -File ./Prepare-AirLibraryProbe.ps1 -GameFile 'C:/path/to/deepdungeonsofdoom/ddd-0.1-SNAPSHOT.swf' -OutputFile 'C:/private-tests/ddd-air-libraries.swf'
+pwsh -File ./Test-Desktop.ps1 -GameFile 'C:/private-tests/ddd-air-libraries.swf'
+```
+
+The preparation script reads your installed AIR manifest and extension libraries.
+It refuses to overwrite existing output or write inside the game installation.
+The resulting SWF contains purchased game content: keep it private. Only the
+preparation script belongs in a shared package. The sidecar records input hashes
+and byte-preservation checks; it may contain private local paths.
+
+This is an ABC-library loading experiment. It does not import extension assets
+or implement native calls. A successful preparation is not a playable port.
 
 ## Desktop compatibility probe
 
@@ -83,7 +108,7 @@ From this repository checkout:
 pwsh -File ./Build-Package.ps1
 ```
 
-The builder includes only five explicitly named text files. Downloads, logs,
+The builder includes only six explicitly named text files. Downloads, logs,
 game content and saves are excluded even when present beside the scripts.
 It refuses to overwrite an existing archive. Use `-OutputDirectory` for another
 build. `manifest.json` records the archive entries and their hashes.
