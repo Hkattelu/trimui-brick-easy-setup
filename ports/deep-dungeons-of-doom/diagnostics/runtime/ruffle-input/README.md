@@ -14,6 +14,8 @@ runtime with bounded draining and tick/render timings has now completed a native
 A/B comparison: ordinary polling produced five moves, draining three. Neither
 queue policy is selected by the ordinary installation. The measured tick is
 expensive, but includes game-invoked Stage3D work; it is not a CPU-only timing.
+A subsequent frame probe localized most of that cost to Starling rendering,
+as recorded below. It does not yet establish which renderer operation dominates.
 
 ## Earlier one-edge change
 
@@ -279,6 +281,40 @@ ordinary runtime, movie, child launcher and manifest (`7add99d7...`,
 `6965...`, `dab7...`, `3f19...`). All 461 manifest checks passed after each
 restoration and NX returned. Private logs, movies, profiles and binaries remain
 outside this source package. Audio listening remains deferred.
+
+### Starling frame-cost probe — October 25, 2026, 15:29 EDT
+
+Private run `run-20261025-152948-24165` retained diagnostic runtime `0bcd78d0...`,
+bounded draining, timing, NullAudio, mappings and the persistent test profile.
+Only the private movie changed from the previous drain trial. A reversible
+method-809 probe timed the existing `advanceTime` and `render` calls without
+changing their order, the original delta calculation or the last-frame timestamp.
+It logged once per completed Starling frame. Exact byte reversal, full ABC
+comparison, stack/scope/local validation, actual decompilation and an independent
+review passed before execution. The instrumented movie remains private.
+
+The root reviewer inspected the rendered sewer and Pause/Resume selection.
+Conservative settled windows contain no input events or dispatch samples:
+
+| State | Complete reports / core ticks / Starling frames | Mean advanceTime | Mean render | Mean core tick |
+| --- | --- | --- | --- | --- |
+| Sewer, 19:30:34.685–19:30:58.924 UTC | 17 / 34 / 34 | 23.676 ms | 668.500 ms | 694.598 ms |
+| Pause, 19:31:16.080–19:31:42.520 UTC | 24 / 48 / 48 | 5.083 ms | 526.063 ms | 534.116 ms |
+
+Rendering accounted for 96.58% and 99.04% of the summed measured call durations.
+The outer-frame counts match core-tick counts in these windows. The costly path
+is therefore Starling rendering, including synchronous Stage3D calls, rather
+than the measured game-update call. This does not separate ActionScript draw
+traversal from backend/driver work or measure GPU completion. Timer/log overhead
+is included; original deltas and call counts are not presented FPS. The probe
+does not count inner fixed-step simulation iterations or establish input feel.
+
+The focused next candidate is an opt-in renderer change, preserving the AMF fix
+and current shader-error behavior. No renderer optimization has been selected
+or demonstrated on the Brick at this checkpoint. The 120-second run returned
+130 in game and parent, released its owned display resources and restored the
+exact ordinary four-file set. All 461 restored manifest entries passed and NX
+returned. Audio listening remains deferred.
 
 ### Remaining input checks
 
