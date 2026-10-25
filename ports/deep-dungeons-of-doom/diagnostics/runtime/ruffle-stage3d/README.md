@@ -1,0 +1,104 @@
+# Stage3D pipeline-cache experiment
+
+This opt-in candidate targets the rendering cost measured in the
+[native frame probe](../ruffle-input/README.md#starling-frame-cost-probe--october-25-2026-1529-edt).
+Source review, an ARM64 integration check, the full build and its dependency
+audit have passed. An initial native trial rendered correctly and recorded one
+menu move from a short Down tap. Its timings are promising, but a CPU-clock
+difference requires a further controlled comparison before attributing the
+whole observed reduction to caching. The ordinary runtime remains selected.
+
+## Source and application
+
+[`pipeline-cache.patch`](pipeline-cache.patch) changes only
+`render/wgpu/src/context3d/current_pipeline.rs`. It is the exact change from
+private diagnostic source `9571647dc413cd17ca9e519c8a1570197582a59a` to
+`eb3a0eba439b5872337a2c2784a598e5cd0b9f61`. The patch SHA-256 is
+`eaddf2725692ce991552d9d73282ba3967ae35a92a2b999a8a424a8fe61c7128`.
+Its base preserves the AMF reference fix and the separate input/timing experiment
+on upstream Ruffle `159d7dbbca40bd475c8693df011b3dbf66213844`.
+
+Apply the documented [AMF fix](../ruffle-amf/README.md) and
+[input/timing patch](../ruffle-input/README.md#bounded-draintiming-source-and-build)
+first, then run `git apply --check pipeline-cache.patch` before application.
+Keep a recoverable checkout and earlier runtime; the private commit identifiers
+record local source history and are not advertised as upstream commits.
+
+The design was informed by the pipeline-cache portion of
+[Fancy Pants patch 0002](https://github.com/crxssrazr93/fancypants-portmaster/blob/86a641c2aa6a3901efddcaa492b37e8f3e27ce13/build/ruffle-patches/0002-PortMaster-port-Stage3D-batching-pipeline-bind-group.patch).
+It is adapted to this newer renderer and its fallible shader compilation.
+Ruffle's [MIT/Apache license notices](../ruffle-amf/RUFFLE-LICENSE.md) apply.
+No game movie, assets, decompiled game code or compiled runtime is included.
+
+## Behavior
+
+Only the literal environment value `RUFFLE_DDD_STAGE3D_PIPELINE_CACHE=1` enables
+the cache when a context is created. The default path retains the existing
+shader compilation, pipeline-layout, bind-group and pipeline creation order.
+
+The cache holds up to 256 completed pipelines per context. The key covers shader
+identity and compile data, canonical grouped vertex layouts, stride and attribute
+locations, culling, depth/stencil state, blending, color mask, target format and
+sample count. Each entry retains shader ownership and its exact bind-group
+layout. Every hit creates a fresh bind group from current textures, samplers and
+uniform buffers. The entry bound is not a hard GPU-memory bound.
+
+Failed shader compilations do not enter the cache. Key construction avoids
+premature bounds or stride-overflow failures; a miss performs the original
+validation after successful shader compilation. The original invalid-stride
+behavior is preserved, not independently repaired here.
+
+Draw submission, texture uploads, shader-cache size and the frontend are unchanged.
+Batching is deferred because `drawToBitmapData` can read the back buffer before
+`present`, requiring an additional flush boundary.
+
+## Checks and limits
+
+Two source reviews covered the full key, layout/shader lifetime, eviction and
+error ordering. The exact final source passed the offline ARM64 desktop check
+with Rust 1.99.1, two jobs and the existing toolchain:
+
+```sh
+cargo check --locked --offline --profile dist -p ruffle_desktop --features jpegxr,fontconfig-dlopen --target aarch64-unknown-linux-gnu
+```
+
+The clean checkpoint subsequently built with the same options using
+`cargo build` instead of `cargo check`. The dist profile uses fat LTO and one
+codegen unit. The stripped ARM64 executable is 27,805,624 bytes, SHA-256
+`b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70`.
+The 16-object ELF audit found no missing library or symbol-version requirements,
+no RPATH/RUNPATH and no added libraries beyond the existing isolated runtime.
+
+### Initial native trial
+
+Run `run-20261025-155235-20296` enabled the cache, bounded input draining and
+phase timing. It retained the earlier private frame-probe movie, NullAudio,
+controller mapping, resolution and persistent profile. The reviewer inspected
+the rendered sewer, Pause with Resume selected, and the result after Down.
+
+| State | Starling frames / core ticks | Mean advanceTime | Mean render |
+| --- | --- | --- | --- |
+| Sewer | 496 / 496 | 6.409 ms | 74.738 ms |
+| Pause | 175 / 175 | 1.589 ms | 54.423 ms |
+
+These settled windows contain no input events. The earlier probe recorded
+render means of 668.500 ms and 526.063 ms. However, the new trial sampled a
+2.0 GHz CPU clock versus the earlier 1.8 GHz sample. The Ports wrapper requests
+2.0 GHz by default; no global or per-entry CPU overrides were present when
+inspected. The earlier lower reading remains unexplained. Clock samples are
+not continuous measurements, and the windows differ in length and animation
+phase. A same-binary cache-off comparison with matching clock observations is
+needed before making a causal speedup claim.
+
+The Down press lasted 160.694 ms and produced exactly one fresh move, `0 -> 1`,
+with zero repeat rows in the complete log. The captured frame highlighted
+Encyclopedia. Raw-event-to-Gilrs-read delays were 70.881 ms for the press and
+38.090 ms for release; these are read timestamps, not completed dispatch or
+physical display latency. This single tap does not establish reliability across
+all durations, timing alignments, holds or menus.
+
+The owned 120-second deadline returned 130 in game and parent. It restored the
+ordinary runtime, movie, launcher and manifest; all 461 manifest entries passed,
+owned display resources were released and NX returned. Timings remain
+instrumented wall times, not GPU completion or presented FPS. Broader button
+checks, physical input feel and ordinary-runtime selection remain outstanding.

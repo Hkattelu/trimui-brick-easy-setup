@@ -16,7 +16,7 @@ It requires no Steam client on the Brick.
 | Button-only menus | The installed combined candidate includes map, shop, extras and stash controls plus the local Back correction. It rendered the sewer and opened/resumed Pause. Later tracing and a captured Pause frame confirmed Down changes selection, but a short tap repeats through several options. The Up-wrap correction and adapted submenus remain untested on hardware. Discard remains mouse-only; its separate confirmation candidate is unselected. |
 | Saves | The ARM64 dist runtime passed the five-phase save-reference regression. Ordinary early-game reload retained player values, collection shapes and all 32 reference targets. The original restore sequence writes an initial dungeon snapshot before restoring runtime state, so elapsed time and dungeon bookkeeping changed on disk. Nonempty inventory and later progression still need checkpoint/relaunch checks. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | Actual DDD tracing found five menu moves from a short Down press, including with built-in NullAudio. A later runtime A/B test produced five moves with ordinary polling and three with bounded draining; draining was insufficient and remains unselected. A separate frame probe localized most time to Starling rendering: about 669 ms in the sewer and 526 ms in Pause, versus 24 ms and 5 ms updating the game. Renderer optimization is the next measured target; these are wall times, not presented FPS. |
+| Input performance | Short taps repeated with ordinary polling and bounded draining. A frame probe localized most cost to Starling rendering. The first pipeline-cache trial recorded one move from a short tap and lower render times, but a CPU-clock difference requires a controlled follow-up. The cache remains an unselected experiment; broader button checks and physical feel are outstanding. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
@@ -39,6 +39,7 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Separate discard confirmation candidate](diagnostics/offline/STASH-DISCARD.md)
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
+- [Pipeline-cache candidate and native comparison limits](diagnostics/runtime/ruffle-stage3d/README.md)
 - [Controller and deferred audio findings](diagnostics/offline/CONTROLLER-AUDIO.md)
 
 ## Local preparation and source package
