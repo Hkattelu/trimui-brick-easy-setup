@@ -10,8 +10,11 @@ Ruffle initialized the PowerVR GE8300 OpenGL adapter; the timed run returned to 
 NX Redux menu and released its private Weston mount. This establishes basic
 rendered SWF output. A separate original Stage3D probe subsequently logged context
 creation, buffer configuration and first present on the Brick, then released its
-mount and returned to the menu. Its first screenshot was too early; the green
-Stage3D frame is still awaiting visual confirmation. See the [Stage3D evidence](../stage3d/README.md).
+mount and returned to the menu. A capture taken after its first-present marker
+showed a black screen, so visible Stage3D output has not passed. The pinned
+Ruffle source appears to discard this fixture's clear-only frame unless a draw
+call creates a render pass; that is a runtime lead, not proof of a Brick GPU
+failure. See the [Stage3D evidence](../stage3d/README.md).
 DDD startup/gameplay, shader and texture use, game controls, audio and saves remain
 unverified. A successful marker does not establish those capabilities. The source
 package adds PID identity checks to the tested cleanup

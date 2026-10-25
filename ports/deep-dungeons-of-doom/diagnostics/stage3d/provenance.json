@@ -72,10 +72,51 @@
       "westonMountReleased": true,
       "noResidualOwnedProcessesConfirmedByCoordinator": true,
       "returnedToMenuConfirmedByCoordinator": true,
-      "visualStatus": "Pending: first screenshot was too early and showed the menu",
+      "visualStatus": "Initial capture was too early and showed the menu; superseded by the later confirmed black result below",
       "greenFrameVisuallyConfirmed": false,
       "scope": "Context/create/configure/present API progression and cleanup; visible Stage3D output unconfirmed",
       "evidence": ["device-test/stage3d-graphics/ruffle.log", "device-test/stage3d-graphics/result.txt", "device-test/stage3d-weston/result.txt"]
     }
-  ]
+  ],
+  "deviceVisualChecks": [
+    {
+      "date": "2026-10-24",
+      "evidenceRun": "graphics-20261024-224514-16191",
+      "platform": "Original TrimUI Brick, AArch64 Linux 4.9.191",
+      "runtime": "Ruffle nightly-2026-10-24 with isolated Ubuntu libraries",
+      "runtimeExecutableSha256": "6814582ba9bbf9a3cdd062b3e7cf1a37043e75d6c752e665aee4edf7c5dec121",
+      "graphicsApi": "gl",
+      "adapter": "PowerVR Rogue GE8300",
+      "movieSha256": "4a12a6b904b3fafb28ea38697211c010d71d321e88452bac085c83a6ea0d0bb7",
+      "readinessMarker": "STAGE3D_FIRST_PRESENT green",
+      "readinessTimeUtc": "2026-10-25T02:45:17.922065Z",
+      "captureTimeLocal": "2026-10-24T22:45:20-04:00",
+      "captureReadiness": "Capture followed the explicit first-present marker",
+      "visibleResult": "Black screen, inspected by coordinating and source agents",
+      "captureSha256": "ab489a021e2f123ea46de327c6f661ae49c9d976338d9da29e4e3dfc0f5a09c2",
+      "greenFrameVisuallyConfirmed": false,
+      "termination": "Owned diagnostic timer",
+      "exitCode": 143,
+      "westonMountReleased": true,
+      "separateMenuCaptureForThisRun": false,
+      "scope": "API progression and cleanup passed; visible green output failed",
+      "evidence": ["device-test/stage3d-visual-run.txt", "device-test/stage3d-visual-ruffle.log", "device-test/stage3d-visual-cleanup.txt", "device-test/stage3d-confirmed.jpg"]
+    }
+  ],
+  "sourceInvestigation": {
+    "runtimeRevision": "nightly-2026-10-24",
+    "swfFlagComparison": {
+      "fixture": {"actionScript3": true, "useDirectBlit": false, "useGPU": false, "useNetwork": false},
+      "purchasedGame": {"actionScript3": true, "useDirectBlit": false, "useGPU": false, "useNetwork": true}
+    },
+    "composition": "Stage::render_viewport renders visible contexts below the display list without a DirectBlit/GPU flag check; WgpuContext3D::should_render requires a configured texture",
+    "clearOnlyFinding": "Clear stores a pending color; make_render_pass consumes it and is called by DrawTriangles; present swaps buffers and discards the pending color without making a render pass",
+    "interpretation": "This predicts a black clear-only fixture on the pinned Ruffle backend independently of Brick hardware; desktop Ruffle comparison remains pending",
+    "sources": [
+      "https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/display_object/stage.rs#L623",
+      "https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/render/wgpu/src/context3d/mod.rs#L367",
+      "https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/render/wgpu/src/context3d/mod.rs#L511",
+      "https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/render/wgpu/src/context3d/mod.rs#L1249"
+    ]
+  }
 }

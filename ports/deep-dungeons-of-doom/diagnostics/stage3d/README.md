@@ -94,8 +94,10 @@ actual visible output, capture only the owned test window/device, and verify tha
 the bounded runner restores the menu and releases its resources afterwards. A
 headless run may exercise a different renderer path, so record it separately.
 
-The seed sets the AS3 FileAttributes flag and leaves UseDirectBlit unset. Source
-inspection found no UseDirectBlit or AIR-mode gate in the tested runtimes' context
+The seed sets the AS3 FileAttributes flag and leaves UseDirectBlit and UseGPU
+unset. The purchased DDD movie has the same values for those three flags; its
+UseNetwork flag differs. Source inspection found no UseDirectBlit or AIR-mode
+gate in the tested runtimes' context
 request/allocation paths: [Lightspark 0.10.0 Stage3D](https://github.com/lightspark/lightspark/blob/0.10.0/src/scripting/flash/display/Stage3D.cpp)
 and [Ruffle nightly 2026-10-24 context allocation](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/avm2/object/stage3d_object.rs).
 Lightspark may still be run with `--air` to match the DDD comparison; record that
@@ -130,7 +132,7 @@ shader programs, vertex/index buffers, texture sampling, Starling, DDD, controll
 input or audio. Brick results must be recorded separately against the device
 runtime and the same fixture hash.
 
-## Brick mechanical result; visual confirmation pending
+## Brick result: API progression, black visible output
 
 The October 24, 2026 Brick run used the same fixture with the pinned ARM64 Ruffle
 nightly and isolated libraries from the Brick diagnostic. Ruffle selected
@@ -139,11 +141,33 @@ nightly and isolated libraries from the Brick diagnostic. Ruffle selected
 The private evidence is `device-test/stage3d-graphics/ruffle.log` and
 `device-test/stage3d-weston/result.txt`; no device logs are distributed here.
 
-The owned timer ended Ruffle with exit code `143`. Weston recorded
-`westonMountReleased=yes`, no owned display processes remained, and the
-coordinating agent inspected the restored NX Redux menu. These checks establish
-successful API progression and cleanup on the device. The first screenshot was
-taken too early and showed the menu; **the green Stage3D frame has not yet been
-visually confirmed on the Brick**. A first-present trace alone does not prove
-visible output. Shader programs, textures, DDD, controls and audio remain outside
-this diagnostic's scope.
+The initial screenshot was too early and showed the menu. A later run,
+`graphics-20261024-224514-16191`, reached `STAGE3D_FIRST_PRESENT green` at
+02:45:17.922 UTC on October 25. A capture taken after that explicit readiness
+marker, at 22:45:20 local time on October 24, showed a **black screen**. Both the
+coordinating agent and the source agent inspected that image. Its private evidence
+is `device-test/stage3d-confirmed.jpg`, SHA256
+`ab489a021e2f123ea46de327c6f661ae49c9d976338d9da29e4e3dfc0f5a09c2`.
+This is a confirmed visible failure of the clear-only fixture, rather than a
+pending capture.
+
+The owned timer ended Ruffle with exit code `143`; the later cleanup record again
+reported `westonMountReleased=yes`. The earlier run's menu return was inspected;
+this later run did not get a separate menu capture. API progression and mount
+cleanup passed; visible green output did not.
+Shader programs, textures, DDD, controls and audio remain outside this diagnostic's
+scope.
+
+The pinned Ruffle source provides a fixture-specific explanation to test on the
+desktop. Its WGPU backend stores a pending color for `clear()`, applies it when
+`drawTriangles()` creates a render pass, and resets that pending color in
+`present()` without creating a pass. This fixture never calls `drawTriangles()`.
+Thus the code predicts that its green clear will be discarded on that revision;
+the black result alone does not establish a Brick GPU failure. See
+[the pinned backend](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/render/wgpu/src/context3d/mod.rs#L511).
+The stage composition path renders visible Stage3D contexts below the display
+list without a UseDirectBlit or UseGPU check, and the backend's `should_render()`
+gate only requires a configured back buffer. See
+[stage composition](https://github.com/ruffle-rs/ruffle/blob/nightly-2026-10-24/core/src/display_object/stage.rs#L623).
+These are source findings, not a completed desktop Ruffle comparison. Keep this
+fixture unchanged so that comparison uses the same hash.

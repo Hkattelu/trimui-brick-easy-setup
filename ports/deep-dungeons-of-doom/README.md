@@ -12,8 +12,10 @@ were unchanged across the run.
 
 On the Brick, an isolated ARM64 Ruffle runtime displays an original cyan marker
 and returns to NX Redux. A separate Stage3D fixture completed its context,
-configuration and present calls and cleaned up; its green frame still awaits
-visual confirmation. DDD itself has not yet run on the device. The chosen next
+configuration and present calls and cleaned up, but a capture after first present
+was black. The pinned Ruffle backend appears to discard this clear-only fixture's
+pending color unless a triangle draw creates a render pass. DDD itself has not
+yet run on the device. The chosen next
 direction is a lightweight offline compatibility layer for a locally supplied
 purchased copy, without installing the Steam client on the Brick. That layer is
 pending implementation.
@@ -224,8 +226,8 @@ original cyan SWF through the installed Ports runner. Root inspected the actual
 temporary USB keep-awake setting was restored. Reproducible source and exact
 dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
 The separate Stage3D diagnostic now also logs context creation, configuration and
-first present on the Brick, with mount release and menu return verified; its green
-frame remains visually unconfirmed. Further work must implement the selected
+first present on the Brick, with mount release verified; the observed black frame
+is being investigated as a clear-only fixture issue. Further work must implement the selected
 offline layer and validate actual DDD gameplay before a Brick launcher is offered
 as playable.
 
