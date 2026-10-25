@@ -7,7 +7,9 @@ initialized the real Steam API, observed a true ownership result for app 325090,
 and initialized OpenGL 4.6. It then crashed before gameplay at the same runtime
 instruction as the headless test. The installed game and the native Steam call's
 arguments and return value remained unchanged. An isolated ARM64 Ruffle runtime
-can execute `--help` on the Brick; its graphical startup has not been tested.
+now displays an original synthetic color marker on the Brick's PowerVR GPU and
+returns to NX Redux. That establishes basic screen output; DDD and Stage3D on the
+device remain untested.
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license. It contains no game SWF, game assets,
@@ -178,8 +180,11 @@ the game's real entitlement checks.
 [Ruffle Handheld](https://github.com/SilverPsychoo/Ruffle-Handheld) reports tests
 on NextUI/Brick, but that does not establish compatibility with this game or
 NX Redux. Its cited ruffle4consoles renderer has unfinished Stage3D operations.
-The separate isolated ARM64 runtime's successful `--help` invocation establishes
-only that its loader and command-line startup work on the connected Brick.
+The separate isolated ARM64 runtime passed its loader check and displayed an
+original cyan SWF through the installed Ports runner. Root inspected the actual
+1024x768 output, normal menu return and released private mount. The user's
+temporary USB keep-awake setting was restored. Reproducible source and exact
+dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
 Further work must preserve the game's entitlement checks and establish a
 functioning runtime before a Brick launcher is offered as playable.
 
