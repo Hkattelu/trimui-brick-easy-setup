@@ -18,6 +18,8 @@ swf=$root/ddd.swf
 profile=$root/profile
 [ -d "$profile" ] && [ ! -L "$profile" ] || exit 2
 mkdir "$run/config" "$run/cache"
+# Disable the optional codec fetch before the runtime initializes.
+printf 'enable_openh264 = false\n' > "$run/config/preferences.toml"
 ruffle_pid='' ruffle_token='' exit_watch_pid='' exit_watch_token=''
 cleanup() {
     code=$?

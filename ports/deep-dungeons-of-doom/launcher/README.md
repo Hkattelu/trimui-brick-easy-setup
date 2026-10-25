@@ -55,6 +55,9 @@ Ruffle uses `profile/` with the stable movie identity
 `file:///ddd-offline/ddd-offline.swf`, even though the local file is named
 `ddd.swf`. The installer may copy validated complete save banks into a new
 profile; the launcher only creates a missing profile and never migrates data.
+Each run writes `enable_openh264 = false` in its private Ruffle preferences before
+startup. This disables the optional codec download, which is independent of the
+movie's network restrictions; Ruffle retains its software video backend.
 
 The explicit gamepad mapping is D-pad to arrows, South to Return, East to Escape,
 West to Space, North to C, and the two trigger buttons to Left/Right. Start and
