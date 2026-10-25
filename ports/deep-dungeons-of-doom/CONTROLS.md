@@ -19,9 +19,11 @@ These face-button names are Ruffle's logical controls, not verified physical
 positions. In the October 25 ordinary run with NX's active Nintendo mapping,
 raw button 304 mapped to Escape and opened Pause; raw 305 mapped to Return and
 resumed the game. The automated input helper now checks that exact mapping.
-Up/Down did not visibly change Pause's selection in the latest check, so menu
-navigation remains unresolved. Printed button labels and feel still
-need a physical check.
+Instrumented Down taps of about 161 ms produced five selection changes with
+both normal audio and built-in NullAudio. The final NullAudio capture highlighted
+Exit Dungeon. Menu navigation remains
+unreliable; the separate Up-wrap correction still needs its hardware check.
+Printed button labels and feel still need a physical check.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
 between those buttons and Return selects one. Space restores map focus. Options

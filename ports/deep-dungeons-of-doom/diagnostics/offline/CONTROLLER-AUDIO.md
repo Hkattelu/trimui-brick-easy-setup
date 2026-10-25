@@ -91,6 +91,22 @@ sound's playback position before returning control to the main game loop. A
 stopped sound clock can therefore keep the logos visible without an AVM error.
 A bounded timer fallback is being prepared separately; it has not been tested.
 
+## Later input comparison with built-in NullAudio — October 25, 2026
+
+With the later AMF-only dist runtime `7add99d7...`, a private comparison confirmed
+the unavailable-card initialization error and reached Pause using the existing
+five-byte silent-logo patch. That startup change bypasses the sound-position
+gate; the warmed menu trace remained unchanged. A 160.685 ms Down press still
+produced one fresh move and four repeats, ending on Exit Dungeon in the captured
+frame. Disabling audio initialization did not resolve the selection failure.
+See [the input measurements](../runtime/ruffle-input/README.md) for the
+raw-to-Gilrs-read timings and their limits.
+
+The owned deadline and cleanup completed, the ordinary candidate was restored,
+and NX returned. This was a performance diagnostic, not an audio repair or
+listening test. Audio remains deferred at the user's request, and physical input
+feel remains unverified. A separate bounded-drain/timing runtime build is pending.
+
 ## Exit and save boundaries
 
 The direct-discovery run ended with timer exit code `143` and

@@ -9,7 +9,10 @@ the queue candidate remains unselected.
 
 An actual-game trace now confirms that a short Down press can produce repeated
 menu moves. The existing one-edge queue candidate does not address all of that
-behavior; see the measurement below before selecting it.
+behavior. A built-in NullAudio comparison reproduced the failure. A separate
+runtime with bounded draining and tick/render timings is being built; its build
+and hardware validation remain pending. See the measurements below before
+selecting a runtime policy.
 
 ## Proposed change
 
@@ -146,10 +149,12 @@ remains unresolved and the traces do not establish visual success.
 
 A temporary, reversible trace in ButtonMenu recorded one fresh Down followed by
 four repeats: selection `0 → 1 → 2 → 0 → 1 → 2`. The native press lasted
-161.028 ms. Gilrs processed its press 355.946 ms after the event timestamp and
-its release 1324.652 ms after the release timestamp, separating the processed
-edges by 1129.734 ms. The first repeat followed the fresh move by only 5.544 ms
-of wall time as the game's fixed-step loop caught up.
+161.028 ms. The Gilrs `Original event` read trace recorded its press 355.946 ms
+after the embedded raw-event timestamp and its release 1324.652 ms after that
+edge's timestamp. Those reads were 1129.734 ms apart. These are raw-to-Gilrs-read
+measurements, not timestamps after conversion or dispatch to the player. The
+first repeat followed the fresh move by only 5.544 ms of wall time as the game's
+fixed-step loop caught up.
 
 This explains how a short tap can cycle through multiple menu options. It does
 not establish the exact sequence of the earlier untraced run. The early captured
@@ -161,11 +166,40 @@ The existing candidate skips ignored events but still dispatches at most one
 converted edge before a tick. It can remove an ignored-event polling delay,
 but cannot prevent the repeats already generated during the first catch-up.
 Bounded draining before the tick and measurements of tick/render work are the
-next experiments. No new runtime policy has been selected or verified.
+next experiments; a separate diagnostic build is pending. No new runtime policy
+has been selected or verified on hardware.
 
 The two-minute diagnostic ended through its owned deadline, returned status 130
 in child and parent, released the Weston mount, restored the exact ordinary
 movie/launcher/manifest on-device, and returned to NX. Audio settings were unchanged.
+
+### Built-in NullAudio comparison — October 25, 2026, 14:35 EDT
+
+Private run `run-20261025-143538-9760` used the same AMF-only dist runtime and
+menu trace with a run-local ALSA configuration naming a nonexistent hardware
+card. The log confirmed `Unable to create audio device: Failed to get default
+output config`, retaining Ruffle's built-in NullAudioBackend. This differs from
+an active ALSA `type null` stream. The recovery-shim preload, mappings, profile,
+window and tracing options stayed unchanged.
+
+The movie also needed the existing five-byte silent-logo patch: its startup
+deadline changed from 500 to 2660 ms, then it returned before creating the logo
+sound. Otherwise the original sound-position gate could stall under NullAudio.
+The warmed menu trace was unchanged. This startup difference prevents describing
+the whole run as a single-variable movie comparison.
+
+The Down hold was 160.685 ms. Its raw-to-Gilrs-read delays were 269.123 ms for
+press and 1322.438 ms for release, with a 1214.000 ms read span. The menu again
+recorded one fresh move and four repeats: `0 → 1 → 2 → 0 → 1 → 2`. The final
+captured Pause frame highlighted Exit Dungeon. Disabling audio-device
+initialization therefore did not resolve the observed selection failure; this
+does not establish that audio has no performance cost.
+
+The 120-second deadline returned 130 in child and parent, released the Weston
+mount and owned processes/sockets, restored the exact ordinary movie, launcher
+and manifest, passed all 461 manifest checks, and returned to NX. Audio listening
+remains deferred. These traces and captures do not measure physical input feel,
+display latency or presented FPS.
 
 ### Further runtime comparison
 
