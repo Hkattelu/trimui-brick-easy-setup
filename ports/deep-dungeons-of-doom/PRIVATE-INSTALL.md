@@ -26,7 +26,9 @@ and the three compiled ARM64 helpers. Build provenance is recorded in the
 
 Optionally pass `-ProfileDirectory` for a complete, inactive profile root
 containing `localhost/ddd-offline/ddd-offline.swf/`. Only `saveSlotData.sol` and
-`userdata0.sol`/`userdata1.sol` are accepted. The bank selector and at least one
+`userdata.sol`/`userdata1.sol` are accepted. Bank zero has no numeric suffix in
+the game's `getBank` method; a real Brick save rotation confirmed these names.
+The bank selector and at least one
 userdata bank are required. Copying preserves bytes; it does not establish that
 the save data is semantically valid. The original profile stays untouched.
 Omitting the argument creates an empty profile for a fresh game.

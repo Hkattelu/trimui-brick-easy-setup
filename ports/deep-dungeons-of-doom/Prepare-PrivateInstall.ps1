@@ -139,10 +139,10 @@ if($ProfileDirectory){
     $savePlan=@(Get-ChildItem -LiteralPath $profile -Recurse -Force -File | ForEach-Object {
         Assert-OrdinaryPath $_.FullName
         $relative=[IO.Path]::GetRelativePath($profile,$_.FullName).Replace('\','/')
-        if($relative -notmatch '^localhost/ddd-offline/ddd-offline\.swf/(userdata[01]|saveSlotData)\.sol$'){throw "Unexpected profile file: $relative"}
+        if($relative -notmatch '^localhost/ddd-offline/ddd-offline\.swf/(userdata1?|saveSlotData)\.sol$'){throw "Unexpected profile file: $relative"}
         [pscustomobject]@{source=$_.FullName;target="profile/$relative";sha256=(Get-Digest $_.FullName);shell=$false}
     })
-    if(!($savePlan.target -match '/saveSlotData\.sol$') -or !($savePlan.target -match '/userdata[01]\.sol$')){throw 'Profile must include its bank selector and a complete userdata bank.'}
+    if(!($savePlan.target -match '/saveSlotData\.sol$') -or !($savePlan.target -match '/userdata1?\.sol$')){throw 'Profile must include its bank selector and a complete userdata bank.'}
 }
 
 # Everything above is read-only. Failed preparation below leaves a new private
