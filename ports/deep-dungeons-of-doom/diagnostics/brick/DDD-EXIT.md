@@ -1,0 +1,66 @@
+# Owned exit watcher
+
+`ddd-exit-watch.c` reads the named `TRIMUI Player1` evdev device without an
+exclusive grab. Holding Select (314) and Start (315) together for 800 ms requests
+`SIGTERM` for one verified runtime process. The game continues to receive both
+buttons; short presses and ordinary game input remain available.
+
+The caller supplies the runtime PID, its `/proc/PID/stat` start-time field, the
+exact absolute runtime path, and the exact absolute movie path. The watcher
+captures the complete NUL-separated command line, requires both paths as whole
+arguments with the movie last, and rechecks the PID start time and complete
+command line before signaling. It never searches by process name, uses global
+`pkill`, grabs the controller, or escalates to `SIGKILL`.
+
+```sh
+ddd-exit-watch /dev/input/event3 "$ruffle_pid" "$ruffle_start_ticks" \
+    "$test_root/ruffle" "$test_root/ddd-offline.swf" &
+exit_watch_pid=$!
+```
+
+Discover the evdev path by its device name; `event3` is the currently observed
+Brick mapping, not a portable guarantee. Capture the target start time from the
+actual launched process. The helper supports the existing glibc-loader command
+line because it matches whole runtime/movie arguments rather than assuming the
+runtime is argument zero.
+
+The parent must retain ownership of the watcher PID, stop it with `SIGTERM`, and
+wait for it during cleanup. The watcher also exits when its parent changes or
+the target identity no longer matches. If either button is already held at
+startup, both must first be released. An input overrun disarms the watcher until
+the next sync report has discarded stale events and fresh button releases occur.
+Keep the watcher tied to the parent's owned runtime child throughout cleanup.
+On the Brick's Linux 4.9 kernel, the identity check and `kill` are not atomic;
+the repeated checks narrow PID reuse races but cannot provide a pidfd guarantee.
+
+Exit codes: 0 means an exit request was sent or the watcher was stopped; 2 means
+invalid arguments; 3 means an input/clock error; 4 means target/parent identity
+changed. A requested termination does not establish that the game saved its
+latest progress. Validate normal saving and relaunch separately in the isolated
+profile before offering this as the final player launcher.
+
+From this `diagnostics/brick` source folder, compile with a Linux C compiler.
+Keep all binaries in a separate temporary directory:
+
+```sh
+test_dir=$(mktemp -d /tmp/ddd-exit-watch-test.XXXXXX)
+cc -std=c11 -O2 -Wall -Wextra -Werror ddd-exit-watch.c -o "$test_dir/ddd-exit-watch"
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/test-exit-watch.c -o "$test_dir/test-exit-watch"
+"$test_dir/test-exit-watch"
+```
+
+Use the absolute test executable path as shown: its own disposable child is the
+verified runtime fixture, and runtime paths must be absolute. The test supplies
+synthetic events through a pipe. It checks short and single presses, an 800 ms
+hold, repeats, split records, identity and parent mismatches, stopping the
+watcher, startup-held buttons, and stale events after `SYN_DROPPED`. It never
+opens a controller or launches a game. The deliberate `/dev/null` device check
+prints an expected device-rejection message. Do not compile these assertion
+tests with `-DNDEBUG`.
+
+Use the private ARM64 compiler and sysroot for the Brick build. The current
+private build requires GLIBC 2.34; launch it with the isolated runtime's loader
+and library path, because the Brick firmware has GLIBC 2.33. No binary, game
+assets, or save data belong in this source package. Mechanical pipe tests cover
+the chord and identity guards; the actual evdev device and player interaction
+still require a device test.
