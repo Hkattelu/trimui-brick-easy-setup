@@ -112,8 +112,10 @@ and input-candidate release artifacts retained their original hashes, and the
 temporary source checkout was restored to the input-candidate branch.
 
 This artifact is preserved separately in private `arm64-dist-verified` evidence.
-It has not been executed or selected as the launcher default. Hardware save,
-rendering and performance validation are still required.
+The later combined-menu installation candidate selects it for the next device
+pass, while retaining the earlier release candidate for comparison. It has not
+been executed on the Brick. Hardware save, rendering and performance validation
+are still required.
 
 ## Required runtime check
 

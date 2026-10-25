@@ -13,8 +13,8 @@ It requires no Steam client on the Brick.
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
 | Combat and exit | Controlled shoulder-button attack and floor navigation worked. Holding Start+Select for 800 ms stopped the owned runtime and returned to NX Redux. Physical input feel remains untested. |
-| Button-only menus | Private adaptations enable the existing ButtonMenu and WorldMap keyboard paths. The map can use arrows, Return, C and Space. New map/stash navigation still needs a rendered device check. |
-| Saves | A Ruffle fix preserves AMF references across top-level save fields. An original regression fixture fails before the fix and passes afterward. The ARM64 build and dependency audit passed; a real Brick save/reload is pending. |
+| Button-only menus | A combined private candidate covers map, map shop, extras, stash selection/transfer/information and guarded dungeon-shop actions. It also corrects an inherited stash focus bug. Discard remains mouse-only. All new paths need a rendered device check. |
+| Saves | A Ruffle fix preserves AMF references across top-level save fields. An original regression fixture fails before the fix and passes afterward. ARM64 release and official dist-profile builds passed dependency audits; real Brick save/reload is pending. |
 | Normal launcher | Source and local ownership/manifest/logging checks passed. A private candidate has been prepared. Ordinary Ports-menu startup has not been tested or installed. |
 | Input performance | A separate bounded gamepad-queue candidate and original timing fixture are built. No on-device latency improvement is claimed. The initial prepared installation uses the save-fix-only runtime. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
@@ -33,6 +33,8 @@ establish physical control feel, sound quality or full-game compatibility.
 - [WorldMap button adaptation](diagnostics/offline/WORLD-MAP-BUTTONS.md)
 - [Separate shop and extras button candidate](diagnostics/offline/SHOP-EXTRAS-BUTTONS.md)
 - [Separate stash button candidate](diagnostics/offline/STASH-BUTTONS.md)
+- [Guarded dungeon-shop controls](diagnostics/offline/DUNGEON-SHOP-BUTTONS.md)
+- [Stash selection correction](diagnostics/offline/STASH-FOCUS.md)
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
 - [Controller and deferred audio findings](diagnostics/offline/CONTROLLER-AUDIO.md)
@@ -45,6 +47,11 @@ the installed manifest and extension libraries from the purchased game. The
 [ButtonMenu preparer](diagnostics/offline/KEYBOARD-MENU.md) and WorldMap preparer
 then make separate, hash-checked private outputs. Each adaptation has a narrow
 recorded purpose; none overwrites the original installed movie.
+
+For the combined candidate, follow WorldMap preparation with the shop/extras,
+stash, guarded DungeonShop and stash-focus helpers, in that order. Each accepts
+only the recorded outputs of its predecessor. Preserve the intermediate files
+for comparison; the whole combined candidate remains unvalidated on hardware.
 
 The offline adaptation permits the game's existing local achievement/score
 fallback when native initialization fails. Its separate ownership-failure branch

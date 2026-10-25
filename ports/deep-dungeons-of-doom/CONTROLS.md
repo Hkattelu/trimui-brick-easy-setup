@@ -20,6 +20,19 @@ between those buttons and Return selects one. Space restores map focus. Options
 already uses the game's ButtonMenu path with Up/Down, Return and Escape. Further
 nested screens must be checked in play before claiming every option is reachable.
 
+The combined candidate additionally enables these context-specific controls:
+
+| Screen | Controls |
+| --- | --- |
+| Map shop | Left/Right selects; Return opens the purchase panel; Escape leaves. Purchase confirmation uses Return/Escape. |
+| Extras | Left/Right selects enabled buttons; Return activates; Escape closes. Online services remain unavailable. |
+| Stash | Arrows select; Space switches inventory/chest; Return transfers; C inspects; Escape closes/back. Discard remains mouse-only. |
+| Dungeon shop | Left skips an offer and spends finite stock; Return requests purchase; Return/Escape confirms/cancels. Input waits for arrival and is blocked during level-up/fade-out. |
+
+Skipping a dungeon-shop offer is not reversible browsing. These new mappings and
+the stash selection correction have structural and control-flow checks only;
+they still require rendered play, save/reload and physical-button review.
+
 Start and Select are omitted from the launcher's game mapping so that the quit
 chord does not also confirm or back out of a game screen. In the pinned Ruffle
 source, a nonempty custom map replaces the default mapping. The separate watcher

@@ -4,8 +4,8 @@
 contact the Brick, replace an installation or create a redistributable game
 package. Use PowerShell 7 and keep the output outside this source checkout.
 
-Supply the locally prepared WorldMap-button movie, the save-fix ARM64 Ruffle
-build and its matching dependency report, the reviewed portable runtime tree,
+Supply the locally prepared WorldMap baseline or final combined button movie,
+the save-fix ARM64 Ruffle build and its matching dependency report, the reviewed portable runtime tree,
 and the three compiled ARM64 helpers. Build provenance is recorded in the
 [save-fix notes](diagnostics/runtime/ruffle-amf/README.md),
 [exit-watcher notes](diagnostics/brick/DDD-EXIT.md),
@@ -14,9 +14,9 @@ and the three compiled ARM64 helpers. Build provenance is recorded in the
 
 ```powershell
 ./Prepare-PrivateInstall.ps1 `
-  -PrivateGameFile C:/private/ddd-world-map-buttons.swf `
-  -RuntimeFile C:/private/arm64/ruffle-amf-fixed `
-  -RuntimeDependencyReport C:/private/arm64/dependency-report.json `
+  -PrivateGameFile C:/private/ddd-stash-focus.swf `
+  -RuntimeFile C:/private/arm64-dist/ruffle-amf-fixed-dist `
+  -RuntimeDependencyReport C:/private/arm64-dist/dependency-report.json `
   -PortableDirectory C:/private/portable `
   -ExitWatcherFile C:/private/ddd-exit-watch-arm64 `
   -LogDrainFile C:/private/ddd-log-drain `
@@ -42,7 +42,7 @@ The output contains:
 - `payload/`: the eight fixed launcher/runtime/movie files, all portable files,
   `manifest.sha256` and the separate persistent `profile/`.
 - `menu/Deep Dungeons of Doom.sh`: the ordinary Ports menu entry.
-- `preparation.json`: exact game/runtime identities and explicit uninstalled,
+- `preparation.json`: exact game/runtime identities, runtime build profile and explicit uninstalled,
   hardware-unvalidated status.
 
 The launcher uses `/mnt/SDCARD/.ports/deep-dungeons-of-doom` and the menu entry
@@ -58,7 +58,9 @@ navigation, combat, Start+Select return, display cleanup and a save/reload cycle
 Inspect those same screens again after any corrections. The prepared candidate
 uses the save-fix-only runtime; compare the separate input-queue candidate only
 after establishing that baseline. Audio testing is deferred at the user's
-request. Human testing is still needed to judge physical button feel.
+request. Human testing is still needed to judge physical button feel. Discard
+remains mouse-only; the combined candidate does not establish complete control
+coverage or full-game playability.
 
 ## Local preparation evidence — October 25, 2026
 

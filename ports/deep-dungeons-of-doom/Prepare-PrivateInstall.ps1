@@ -62,7 +62,9 @@ $gameHash=Get-Digest $game
 $variant=switch($gameHash){
     '28ebdbb520af0613eec692e38c6778b56ce214eaa29ee79187f05bbb461268b5' {'world-map-buttons'}
     'c6b670ddb1d31daefe092fdeba04fb3e6eaa1be6f09aa0a3bd6d692ba12de23c' {'world-map-buttons-silent-logo'}
-    default {throw 'Use a recognized private WorldMap button probe; no original game file is overwritten.'}
+    'aaca5f5967b41348e116036764a93152921b1c0c321098ef14fc047672631b98' {'combined-buttons-focus-candidate'}
+    '0d252a37c40967eb02ec4e4c62354b37214134c45f48e77793ef61c418af7c47' {'combined-buttons-focus-candidate-silent-logo'}
+    default {throw 'Use a recognized private WorldMap or combined button candidate; no original game file is overwritten.'}
 }
 $runtime=Read-File $RuntimeFile
 $watcher=Read-File $ExitWatcherFile
@@ -169,6 +171,7 @@ foreach($entry in $savePlan){if((Get-Digest $entry.source) -cne $entry.sha256){t
 $result=[ordered]@{
     preparedAt=[DateTimeOffset]::Now.ToString('o');gameVariant=$variant;gameSha256=$gameHash;runtimeSha256=$runtimeHash
     upstreamCommit=$dependency.upstreamCommit;runtimeSourceCommit=$dependency.sourceCommit
+    runtimeBuildProfile=$dependency.profile
     payloadFiles=$manifest.Count;copiedProfileFiles=$savePlan.Count
     deviceRoot='/mnt/SDCARD/.ports/deep-dungeons-of-doom'
     menuPath='/mnt/SDCARD/Roms/Ports (PORTS)/Deep Dungeons of Doom.sh'
