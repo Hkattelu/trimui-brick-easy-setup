@@ -157,6 +157,16 @@ playback enabled, and Game volume at 100%. The runtime had also applied a
 not establish the cause of silence. No gain change or successful listening
 comparison has been verified; audio remains unresolved.
 
+A subsequent three-second original PCM tone (two softly faded 440 Hz beeps at
+0.063 peak amplitude, 48 kHz stereo S16_LE) completed through firmware `aplay`
+with the user's current audio routing and no playback error. Himan heard
+nothing during that test either, and asked to deprioritize audio for now.
+The test changed no mixer controls. Headphone still read -42 dB while digital
+volume changed to 9/63; do not infer the user's volume setting from the
+Headphone control alone. This baseline does not isolate the cause to Ruffle.
+Further listening tests are deferred while save reliability and playability
+take priority.
+
 ## Scope the next hardware experiment
 
 After source and artifact review, add the shim before Crusty in `LD_PRELOAD` on
