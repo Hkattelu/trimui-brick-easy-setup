@@ -90,6 +90,34 @@ is a new file. Runtime validation of this second fallback is pending.
 `scissor-queue-fallback.patch` records its exact source equivalent. It and the
 narrow empty-queue guard are alternatives, not cumulative patches.
 
+## Fullscreen startup deadlock
+
+Two bounded snapshots of the black-screen test, eight seconds apart, showed the
+same circular wait. The VM thread was inside `SDL_SetWindowFullscreen`, called
+by `EngineData::setDisplayState` at `libspark.dll+0x71e392`. The SDL event-loop
+thread was waiting for the VM's `IdleEvent` through `WaitableEvent::wait` and
+`SystemState::waitMainSignal`. An independent Stage3D fixture reached its context
+callback, clear, present and approximately 60 FPS without this fullscreen change.
+
+`fullscreen-main-thread.patch` is a proposed source fix. It queues the window
+operation through the existing `runInMainThread` callback, letting the VM finish
+its frame while SDL applies the mode and resize on its event-loop thread. The
+callback captures only the requested fullscreen boolean; the existing Stage
+property remains unchanged. Window size and resize events consequently update
+asynchronously. This patch passed source application checks and an independent
+review; it has not yet been built or tested at runtime.
+
+The runner's optional `-StartFullscreen` switch adds Lightspark's existing `-fs`
+argument and records it in the run report. That initializes fullscreen on the
+event-loop thread before game startup. SDL skips a request whose fullscreen flags
+already match, so this is a possible workaround for the initial transition.
+The independent fullscreen fixture passed with `-fs`: its fullscreen setter
+returned, it created a Stage3D context and presented its green frame, which was
+also visually inspected. The corresponding DDD test remains pending. This option
+does not fix subsequent mode changes and makes no change to game files, runtime
+binaries or Steam checks. Use it with `-Render` for a separately coordinated
+graphical test.
+
 ## Source licenses and validation limits
 
 The `.patch` files modify Lightspark source and are covered by

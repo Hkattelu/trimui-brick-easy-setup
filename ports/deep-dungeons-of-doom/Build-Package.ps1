@@ -31,6 +31,7 @@ $entries = [ordered]@{
     'diagnostics/runtime/Prepare-ScissorQueueFallback.ps1' = (Join-Path $PSScriptRoot 'diagnostics/runtime/Prepare-ScissorQueueFallback.ps1')
     'diagnostics/runtime/audio-playback-mode-class.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/audio-playback-mode-class.patch')
     'diagnostics/runtime/borrowed-slot-fallback.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/borrowed-slot-fallback.patch')
+    'diagnostics/runtime/fullscreen-main-thread.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/fullscreen-main-thread.patch')
     'diagnostics/runtime/scissor-empty-queue-guard.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/scissor-empty-queue-guard.patch')
     'diagnostics/runtime/scissor-queue-fallback.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/scissor-queue-fallback.patch')
     'diagnostics/runtime/static-receiver-guard.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/static-receiver-guard.patch')

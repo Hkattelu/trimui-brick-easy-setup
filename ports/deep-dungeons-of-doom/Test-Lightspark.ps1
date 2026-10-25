@@ -13,7 +13,8 @@ param(
     [string]$WorkDirectory=(Join-Path $PSScriptRoot '.work/lightspark'),
     [string]$AdaptationReport,
     [ValidateRange(1,60)][int]$SmokeSeconds=15,
-    [switch]$Render
+    [switch]$Render,
+    [switch]$StartFullscreen
 )
 $ErrorActionPreference='Stop'
 $original=(Get-Item -LiteralPath $OriginalGameFile).FullName
@@ -65,12 +66,14 @@ foreach($relative in @('','profile/data/lightspark','profile/cache/lightspark','
 }
 $arguments=@('--air','--exit-on-error')
 if(!$Render){$arguments+='--disable-rendering'}
+if($StartFullscreen){$arguments+='-fs'}
 $arguments+=$game
 $record=[ordered]@{
     runtime=$exe;runtimeSha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
     runtimeLibrary=$runtimeDll;runtimeLibrarySha256=$runtimeDllBefore
     originalGame=$original;originalGameSha256=$originalBefore;privateGame=$game;privateGameSha256=$gameBefore
     inputKind=$inputKind;adaptationProvenance=$provenance;arguments=$arguments;rendering=[bool]$Render
+    startFullscreen=[bool]$StartFullscreen
     audioDriver='dummy';smokeSeconds=$SmokeSeconds;status='prepared'
 }
 $info=[Diagnostics.ProcessStartInfo]::new()
