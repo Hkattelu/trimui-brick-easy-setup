@@ -7,6 +7,10 @@ Brick. No input-feel or performance improvement is claimed.
 The AMF-only baseline has since completed the native fixture measurement below;
 the queue candidate remains unselected.
 
+An actual-game trace now confirms that a short Down press can produce repeated
+menu moves. The existing one-edge queue candidate does not address all of that
+behavior; see the measurement below before selecting it.
+
 ## Proposed change
 
 Ruffle's pinned desktop loop retrieves one Gilrs event before its player tick.
@@ -137,6 +141,33 @@ confirmed the physical screen showed NX afterward. The fixture's display
 remains unresolved and the traces do not establish visual success.
 
 ## Device comparison still required
+
+### Actual DDD menu trace — October 25, 2026, 13:56 EDT
+
+A temporary, reversible trace in ButtonMenu recorded one fresh Down followed by
+four repeats: selection `0 → 1 → 2 → 0 → 1 → 2`. The native press lasted
+161.028 ms. Gilrs processed its press 355.946 ms after the event timestamp and
+its release 1324.652 ms after the release timestamp, separating the processed
+edges by 1129.734 ms. The first repeat followed the fresh move by only 5.544 ms
+of wall time as the game's fixed-step loop caught up.
+
+This explains how a short tap can cycle through multiple menu options. It does
+not establish the exact sequence of the earlier untraced run. The early captured
+frame still showed Resume; the trace establishes logical selection changes,
+not the time those changes reached the physical display. The separate unsigned
+[Up-wrap correction](../../offline/MENU-UP-WRAP.md) does not fix these repeats.
+
+The existing candidate skips ignored events but still dispatches at most one
+converted edge before a tick. It can remove an ignored-event polling delay,
+but cannot prevent the repeats already generated during the first catch-up.
+Bounded draining before the tick and measurements of tick/render work are the
+next experiments. No new runtime policy has been selected or verified.
+
+The two-minute diagnostic ended through its owned deadline, returned status 130
+in child and parent, released the Weston mount, restored the exact ordinary
+movie/launcher/manifest on-device, and returned to NX. Audio settings were unchanged.
+
+### Further runtime comparison
 
 The measurement above used only the baseline, without the queue candidate.
 Use the same runtime options and fixture for baseline and candidate, with an
