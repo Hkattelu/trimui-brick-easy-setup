@@ -9,8 +9,17 @@ swf=${DDD_TEST_SWF:-$test_root/marker-550x400.swf}
 seconds=${DDD_TEST_SECONDS:-15}
 case "$seconds" in 5|10|15|20|30) ;; *) echo 'Unsupported probe duration'; exit 2 ;; esac
 case "$test_root" in /mnt/SDCARD/.ports/ddd-runtime-test-*) ;; *) echo 'Unexpected test root'; exit 2 ;; esac
+case "$swf" in
+    "$test_root/marker-550x400.swf")
+        probe=synthetic-2d-marker
+        expected_swf=e633eebe366bee81572daf62e98b4ece1f3edb011f4b5559b527dbe51dd134b4 ;;
+    "$test_root/stage3d-startup-present.swf")
+        probe=synthetic-stage3d-startup
+        expected_swf=4a12a6b904b3fafb28ea38697211c010d71d321e88452bac085c83a6ea0d0bb7 ;;
+    *) echo 'Unsupported synthetic fixture path'; exit 2 ;;
+esac
 [ -f "$swf" ] || { echo 'Synthetic SWF missing'; exit 2; }
-[ "$(sha256sum "$swf" | cut -d ' ' -f 1)" = e633eebe366bee81572daf62e98b4ece1f3edb011f4b5559b527dbe51dd134b4 ] \
+[ "$(sha256sum "$swf" | cut -d ' ' -f 1)" = "$expected_swf" ] \
     || { echo 'Synthetic SWF checksum mismatch'; exit 2; }
 [ -x "$test_root/ruffle" ] || { echo 'Ruffle missing'; exit 2; }
 [ "$(sha256sum "$test_root/ruffle" | cut -d ' ' -f 1)" = 6814582ba9bbf9a3cdd062b3e7cf1a37043e75d6c752e665aee4edf7c5dec121 ] \
@@ -22,6 +31,7 @@ loader=$test_root/portable/lib/ld-linux-aarch64.so.1
 run=$test_root/runs/graphics-$(date +%Y%m%d-%H%M%S)-$$
 mkdir -p "$run/config" "$run/cache" "$run/saves"
 printf '%s\n' "$run" > "$test_root/latest-graphics-run.txt"
+printf 'probe=%s\nmovie=%s\nmovieSha256=%s\n' "$probe" "$swf" "$expected_swf" > "$run/probe.txt"
 
 # westonwrap's crusty_x11egl mode supplies its own EGL shim and X display.
 # Prefer that verified X11 route over winit choosing the headless compositor's
@@ -88,6 +98,6 @@ if same_process "$watcher_pid" "$watcher_token"; then kill "$watcher_pid" 2>/dev
 wait "$watcher_pid" 2>/dev/null || true
 watcher_pid=
 watcher_token=
-printf 'exitCode=%s\nprobe=synthetic-swf\n' "$code" > "$run/result.txt"
+printf 'exitCode=%s\nprobe=%s\nmovieSha256=%s\n' "$code" "$probe" "$expected_swf" > "$run/result.txt"
 printf 'Ruffle probe log: %s/ruffle.log\n' "$run"
 exit "$code"

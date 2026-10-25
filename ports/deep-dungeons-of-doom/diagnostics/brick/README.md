@@ -8,9 +8,13 @@ downloaded binaries, Steam libraries, or device logs. It is not a DDD launcher.
 On October 24, 2026, the tested setup displayed an original cyan SWF on the Brick.
 Ruffle initialized the PowerVR GE8300 OpenGL adapter; the timed run returned to the
 NX Redux menu and released its private Weston mount. This establishes basic
-rendered SWF output. Stage3D, DDD startup/gameplay, game controls, audio and saves
-were not tested by this diagnostic. A successful marker does not establish those
-capabilities. The source package adds PID identity checks to the tested cleanup
+rendered SWF output. A separate original Stage3D probe subsequently logged context
+creation, buffer configuration and first present on the Brick, then released its
+mount and returned to the menu. Its first screenshot was too early; the green
+Stage3D frame is still awaiting visual confirmation. See the [Stage3D evidence](../stage3d/README.md).
+DDD startup/gameplay, shader and texture use, game controls, audio and saves remain
+unverified. A successful marker does not establish those capabilities. The source
+package adds PID identity checks to the tested cleanup
 and an exact Ruffle hash guard. Focused checks of those actual cleanup functions
 passed: owned processes stopped while unrelated and mismatched identities were
 preserved. The packaged dependency preparation was also rerun successfully from
@@ -140,6 +144,12 @@ and timestamped logs under `runs/`. Check that `result.txt` in the Weston run sa
 `westonMountReleased=yes`, inspect `ruffle.log`, and confirm the menu is visible.
 An unmount failure leaves its private mount for diagnosis instead of forcing a
 lazy unmount. No automatic repair of an unrelated or occupied runtime is attempted.
+
+An optional [original Stage3D startup fixture](../stage3d/README.md) is also
+accepted by its exact filename and SHA256. Its separate `Stage3DProbe.pak` exports
+`DDD_TEST_SWF` to select it; the default remains `marker-550x400.swf`. Every child
+run records its fixture identity and hash in `probe.txt` and `result.txt`.
+No arbitrary SWF path or game movie is accepted by these helpers.
 
 ## Cleanup ownership and scope
 

@@ -7,12 +7,17 @@ set -eu
 GAMEDIR=/mnt/SDCARD/.ports/ddd-runtime-test-20261024
 test_root=${DDD_RUNTIME_ROOT:-$GAMEDIR}
 case "$test_root" in /mnt/SDCARD/.ports/ddd-runtime-test-*) ;; *) exit 2 ;; esac
+swf=${DDD_TEST_SWF:-$test_root/marker-550x400.swf}
+case "$swf" in
+    "$test_root/marker-550x400.swf"|"$test_root/stage3d-startup-present.swf") ;;
+    *) echo 'Unsupported synthetic fixture path'; exit 2 ;;
+esac
 runtime=/mnt/SDCARD/Emus/shared/PortMaster/libs/weston_pkg_0.2.squashfs
 expected=4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b
 [ "$(sha256sum "$runtime" | cut -d ' ' -f 1)" = "$expected" ] \
     || { echo 'Installed Weston differs from the inspected runtime'; exit 2; }
 [ -x "$test_root/run-ruffle-graphics-child.sh" ] || exit 2
-[ -f "$test_root/marker-550x400.swf" ] || exit 2
+[ -f "$swf" ] || exit 2
 [ -d /run ] && [ -e /dev/dri/card0 ] || { echo 'Expected firmware paths missing'; exit 2; }
 
 # These global names are fixed by this runtime's XWayland/crusty components.
@@ -38,6 +43,7 @@ mkdir -p "$run" "$work/weston" "$work/runtime"
 chmod 700 "$work/runtime"
 printf '%s\n' "$run" > "$test_root/latest-weston-run.txt"
 exec > "$run/session.log" 2>&1
+printf 'syntheticMovie=%s\n' "$swf"
 mounted=0
 fonts_owned=0
 share_owned=0
@@ -188,7 +194,7 @@ remember_descendants "$weston_pid"
 export DISPLAY=:0 WAYLAND_DISPLAY=wayland-5 XDG_SESSION_TYPE=x11
 export LD_LIBRARY_PATH="$shim:$weston/lib_aarch64/extra_wayland:$weston/lib_aarch64:/usr/trimui/lib:/usr/lib:/lib"
 export DDD_CRUSTY_PRELOAD="$shim/libcrusty.so"
-export DDD_RUNTIME_ROOT="$test_root" DDD_TEST_SWF="$test_root/marker-550x400.swf" DDD_TEST_SECONDS=10
+export DDD_RUNTIME_ROOT="$test_root" DDD_TEST_SWF="$swf" DDD_TEST_SECONDS=10
 cd "$test_root"
 sh "$test_root/run-ruffle-graphics-child.sh" > "$run/child.log" 2>&1 &
 client_pid=$!
