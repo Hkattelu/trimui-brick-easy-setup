@@ -1,8 +1,8 @@
 # Experimental ALSA descriptor recovery
 
 `alsa-poll-recovery.c` is an original, process-local workaround for an observed
-Ruffle audio failure on the original TrimUI Brick. It is ready for a bounded
-hardware experiment; audible playback and firmware PCM recovery are untested.
+Ruffle audio failure on the original TrimUI Brick. A bounded hardware run is
+recorded below; audible playback and firmware PCM recovery remain unverified.
 It changes neither firmware libraries nor the game.
 
 The affected private run repeatedly reported
@@ -122,8 +122,40 @@ insufficient. Source and build identity:
 | Private ARM64 shared object | `f90be5aa32fbb9ff1dce495a2ffd86070320a778d248c5fb560a86a565e8fb7a` |
 | Intended target Ruffle ARM64 binary | `6814582ba9bbf9a3cdd062b3e7cf1a37043e75d6c752e665aee4edf7c5dec121` |
 
-Only the shim's fake-target behavior has been tested. The target Ruffle identity
-records the intended hardware experiment, not a completed combined test.
+The fake-target checks establish the wrapper's retry behavior. The hardware
+observation below adds runtime evidence without establishing audible playback.
+
+## Interpreting the hardware counters
+
+Private run `graphics-20261024-235107-21628` recorded one
+`alsa::poll() returned POLLERR` message at `2026-10-25T03:51:10.993671Z`, followed
+in the captured log by `ddd-alsa: attempting descriptor underrun recovery`.
+The recovery marker has no timestamp, so this is the recorded line order, not a
+precise timing measurement. The run did not reproduce the earlier descriptor
+error flood. This establishes neither successful recovery nor audible sound.
+
+Read-only inspection found the firmware's default playback route uses
+`plug` → `softvol` → `PlaybackDmix` → `dmix` → `hw:audiocodec,0`. For this route,
+`/proc/asound/card0/pcm0p/sub0/status` describes the shared hardware slave, not
+the application's logical PCM. ALSA's dmix implementation explicitly states
+that the slave does not set `appl_ptr`; it mixes into the slave's mmap buffer
+and uses the slave timer because multiple clients cannot drive that pointer.
+Consequently, `appl_ptr=0`, a growing `hw_ptr`, and negative hardware delay do
+not by themselves prove that Ruffle failed to write audio. See
+[dmix's status handling](https://github.com/alsa-project/alsa-lib/blob/v1.2.11/src/pcm/pcm_dmix.c#L474)
+and [direct-plugin timer setup](https://github.com/alsa-project/alsa-lib/blob/v1.2.11/src/pcm/pcm_direct.c#L1464).
+
+Judge playback through direct listening or suitable audio capture. Further
+recovery changes are on hold until that evidence or a concrete failing
+reproducer warrants them. No mixer or firmware setting was changed for this
+inspection.
+
+Himan reported hearing nothing during this listening test. On October 25,
+read-only mixer inspection still showed Headphone gain at 0/7 (-42 dB),
+playback enabled, and Game volume at 100%. The runtime had also applied a
+0.25 volume multiplier. This makes a quiet output path worth testing, but does
+not establish the cause of silence. No gain change or successful listening
+comparison has been verified; audio remains unresolved.
 
 ## Scope the next hardware experiment
 

@@ -61,6 +61,18 @@ tests with `-DNDEBUG`.
 Use the private ARM64 compiler and sysroot for the Brick build. The current
 private build requires GLIBC 2.34; launch it with the isolated runtime's loader
 and library path, because the Brick firmware has GLIBC 2.33. No binary, game
-assets, or save data belong in this source package. Mechanical pipe tests cover
-the chord and identity guards; the actual evdev device and player interaction
-still require a device test.
+assets, or save data belong in this source package.
+
+## Brick validation
+
+Private run `graphics-20261024-235918-27201` exercised the watcher on the actual
+`TRIMUI Player1` evdev device using guarded synthetic Select+Start events. The
+watcher logged `DDD exit requested for the verified runtime process.` The game
+exited with status 143, the timer marker was absent, and the parent recorded
+`westonMountReleased=yes`. The test released both resource reservations.
+
+This verifies the device event path, owned termination and display cleanup for
+the private harness. It does not establish physical button feel, saving on quit,
+or integration with a finished player launcher. The runtime was the pinned
+ARM64 Ruffle build and the movie was the private keyboard-menu variant
+`c92867d7cdf6e86652562889d46641b4ff228feae042ce4b6cb8ca57161d4ce7`.
