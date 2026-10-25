@@ -13,15 +13,15 @@ It requires no Steam client on the Brick.
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
 | Combat and exit | The earlier diagnostic runtime accepted shoulder-button attacks and floor navigation. Holding Start+Select for 800 ms stopped that owned runtime and returned to NX Redux. Physical input feel remains untested. |
-| Button-only menus | The installed combined candidate includes map, shop, extras and stash controls plus the local Back correction. It rendered the sewer and opened/resumed Pause. Later tracing and a captured Pause frame confirmed Down changes selection, but a short tap repeats through several options. The Up-wrap correction and adapted submenus remain untested on hardware. Discard remains mouse-only; its separate confirmation candidate is unselected. |
+| Button-only menus | The separate pipeline-cache/Up-wrap candidate passed six short direction taps, wraparound and hold-release checks on Pause and the main menu. A subsequent Encyclopedia Back correction returned to the existing Pause menu and resumed the dungeon; Exit Dungeon cancellation also passed. These candidates remain unselected. Adapted map, shop, extras and stash controls still need their native checks. Discard remains mouse-only in the selected movie. |
 | Saves | The ARM64 dist runtime passed the five-phase save-reference regression. Ordinary early-game reload retained player values, collection shapes and all 32 reference targets. The original restore sequence writes an initial dungeon snapshot before restoring runtime state, so elapsed time and dungeon bookkeeping changed on disk. Nonempty inventory and later progression still need checkpoint/relaunch checks. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | Short taps repeated with ordinary polling and bounded draining. A frame probe localized most cost to Starling rendering. The pipeline-cache trial recorded one move from a short tap and lower render times; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The cache remains an unselected experiment; broader button checks and physical feel are outstanding. |
+| Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed the focused short-tap checks; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The cache remains an unselected experiment; physical feel and broader gameplay remain outstanding. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
-The next device pass must diagnose selection in the actual game, check map/options
-controls and extend checkpoint/relaunch coverage, then inspect the result again
+The next device pass must extend ordinary gameplay checkpoint/relaunch coverage
+and reach the remaining adapted menus, then inspect the result again
 after any cleanup. Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 
@@ -37,6 +37,7 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Guarded dungeon-shop controls](diagnostics/offline/DUNGEON-SHOP-BUTTONS.md)
 - [Stash selection correction](diagnostics/offline/STASH-FOCUS.md)
 - [Separate discard confirmation candidate](diagnostics/offline/STASH-DISCARD.md)
+- [Encyclopedia Back correction and native check](diagnostics/offline/ENCYCLOPEDIA-BACK.md)
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
 - [Pipeline-cache candidate and native comparison limits](diagnostics/runtime/ruffle-stage3d/README.md)
