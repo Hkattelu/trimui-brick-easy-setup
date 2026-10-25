@@ -64,6 +64,7 @@ $entries = [ordered]@{
     'diagnostics/runtime/ruffle-amf/RUFFLE-LICENSE.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/RUFFLE-LICENSE.md')
     'diagnostics/runtime/ruffle-input/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/README.md')
     'diagnostics/runtime/ruffle-input/bounded-gamepad-queue.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/bounded-gamepad-queue.patch')
+    'diagnostics/runtime/ruffle-input/runtime-timing-and-gamepad-drain.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/runtime-timing-and-gamepad-drain.patch')
     'diagnostics/runtime/ruffle-input/gamepad_queue.rs' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/gamepad_queue.rs')
     'diagnostics/runtime/ruffle-input/InputTimingProbe.as' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/InputTimingProbe.as')
     'diagnostics/runtime/ruffle-input/BuildInputTimingProbe.java' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/BuildInputTimingProbe.java')

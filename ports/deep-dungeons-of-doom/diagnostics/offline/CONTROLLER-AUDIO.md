@@ -105,7 +105,14 @@ raw-to-Gilrs-read timings and their limits.
 The owned deadline and cleanup completed, the ordinary candidate was restored,
 and NX returned. This was a performance diagnostic, not an audio repair or
 listening test. Audio remains deferred at the user's request, and physical input
-feel remains unverified. A separate bounded-drain/timing runtime build is pending.
+feel remains unverified. The subsequent same-binary bounded-drain/timing A/B test
+also used built-in NullAudio and the same silent-logo movie. Ordinary polling
+produced five menu moves and draining produced three, still failing the intended
+single selection. Baseline tick wall time dominated the measured loop, averaging
+about 710 ms in the sewer and 539 ms in Pause; that scope includes Stage3D work
+invoked by game code. It is not a CPU-only or presented-FPS measurement. Both
+bounded runs restored the ordinary runtime and returned to NX; draining remains
+unselected. Full evidence and measurement limits are in the input notes above.
 
 ## Exit and save boundaries
 

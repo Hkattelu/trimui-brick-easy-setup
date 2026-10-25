@@ -16,7 +16,7 @@ It requires no Steam client on the Brick.
 | Button-only menus | The installed combined candidate includes map, shop, extras and stash controls plus the local Back correction. It rendered the sewer and opened/resumed Pause. Later tracing and a captured Pause frame confirmed Down changes selection, but a short tap repeats through several options. The Up-wrap correction and adapted submenus remain untested on hardware. Discard remains mouse-only; its separate confirmation candidate is unselected. |
 | Saves | The ARM64 dist runtime passed the five-phase save-reference regression. Ordinary early-game reload retained player values, collection shapes and all 32 reference targets. The original restore sequence writes an initial dungeon snapshot before restoring runtime state, so elapsed time and dungeon bookkeeping changed on disk. Nonempty inventory and later progression still need checkpoint/relaunch checks. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | Actual DDD tracing found five menu moves from a 161 ms Down press. A later comparison with built-in NullAudio reproduced the same failure, so disabling the audio backend did not resolve it. The existing one-edge queue candidate remains unselected; build and hardware checks for a separate bounded-drain/tick-render diagnostic runtime are pending. |
+| Input performance | Actual DDD tracing found five menu moves from a short Down press, including with built-in NullAudio. A later runtime A/B test produced five moves with ordinary polling and three with bounded draining; draining was insufficient and remains unselected. Baseline tick wall time averaged about 710 ms in the sewer and 539 ms in Pause, including game-invoked Stage3D work. These are not CPU-only timings or presented FPS. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
@@ -86,6 +86,13 @@ Keep generated game files and the entire prepared private installation private.
 The project's license grants no rights to redistribute the game. This is an
 unofficial compatibility project, with no claim of legal clearance or PortMaster
 acceptance. The game and its trademarks belong to their respective owners.
+
+The intended eventual route is a bring-your-own-game PortMaster package so other
+owners can use the compatibility work. PortMaster documents engines/runners using
+original game data in its [porting guide](https://portmaster.games/porting.html).
+Its [packaging and testing requirements](https://portmaster.games/packaging.html)
+remain future work after Brick compatibility: this source archive is not a
+catalog-ready package, and no submission or community acceptance is claimed.
 
 ## Pinned foundations
 

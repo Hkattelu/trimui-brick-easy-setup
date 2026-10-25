@@ -21,8 +21,12 @@ raw button 304 mapped to Escape and opened Pause; raw 305 mapped to Return and
 resumed the game. The automated input helper now checks that exact mapping.
 Instrumented Down taps of about 161 ms produced five selection changes with
 both normal audio and built-in NullAudio. The final NullAudio capture highlighted
-Exit Dungeon. Menu navigation remains
-unreliable; the separate Up-wrap correction still needs its hardware check.
+Exit Dungeon. A later same-binary runtime A/B comparison recorded five moves with
+ordinary polling and three with bounded draining (`0 → 1 → 2 → 0`). The release
+had not yet occurred when the drain run read the press, so a single queue drain
+could not prevent the following catch-up repeats. That runtime remains unselected.
+Menu navigation remains unreliable; the separate Up-wrap correction still needs
+its hardware check. See the [input measurements](diagnostics/runtime/ruffle-input/README.md).
 Printed button labels and feel still need a physical check.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves

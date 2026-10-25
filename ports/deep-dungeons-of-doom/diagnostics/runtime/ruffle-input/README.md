@@ -1,6 +1,6 @@
-# Bounded gamepad queue experiment
+# Gamepad queue and runtime timing experiments
 
-Status: the helper's seven focused unit tests pass, the original timing fixture
+Earlier one-edge candidate: the helper's seven focused unit tests pass, the original timing fixture
 compiles, and the complete ARM64 desktop candidate builds. It is preserved
 separately from the AMF-only runtime and has not been installed or tested on the
 Brick. No input-feel or performance improvement is claimed.
@@ -10,11 +10,12 @@ the queue candidate remains unselected.
 An actual-game trace now confirms that a short Down press can produce repeated
 menu moves. The existing one-edge queue candidate does not address all of that
 behavior. A built-in NullAudio comparison reproduced the failure. A separate
-runtime with bounded draining and tick/render timings is being built; its build
-and hardware validation remain pending. See the measurements below before
-selecting a runtime policy.
+runtime with bounded draining and tick/render timings has now completed a native
+A/B comparison: ordinary polling produced five moves, draining three. Neither
+queue policy is selected by the ordinary installation. The measured tick is
+expensive, but includes game-invoked Stage3D work; it is not a CPU-only timing.
 
-## Proposed change
+## Earlier one-edge change
 
 Ruffle's pinned desktop loop retrieves one Gilrs event before its player tick.
 Gilrs commonly produces a button edge followed by a `ButtonChanged` event, which
@@ -143,7 +144,7 @@ reported a black upper third and white lower area during the fixture, then
 confirmed the physical screen showed NX afterward. The fixture's display
 remains unresolved and the traces do not establish visual success.
 
-## Device comparison still required
+## Device measurements
 
 ### Actual DDD menu trace — October 25, 2026, 13:56 EDT
 
@@ -165,9 +166,8 @@ not the time those changes reached the physical display. The separate unsigned
 The existing candidate skips ignored events but still dispatches at most one
 converted edge before a tick. It can remove an ignored-event polling delay,
 but cannot prevent the repeats already generated during the first catch-up.
-Bounded draining before the tick and measurements of tick/render work are the
-next experiments; a separate diagnostic build is pending. No new runtime policy
-has been selected or verified on hardware.
+These findings motivated the separate bounded-drain/timing experiment recorded
+below. No new runtime policy has been selected for the ordinary installation.
 
 The two-minute diagnostic ended through its owned deadline, returned status 130
 in child and parent, released the Weston mount, restored the exact ordinary
@@ -201,11 +201,90 @@ and manifest, passed all 461 manifest checks, and returned to NX. Audio listenin
 remains deferred. These traces and captures do not measure physical input feel,
 display latency or presented FPS.
 
-### Further runtime comparison
+### Bounded-drain/timing source and build
 
-The measurement above used only the baseline, without the queue candidate.
-Use the same runtime options and fixture for baseline and candidate, with an
-owned test session and guarded event injection. Test several short durations
+[`runtime-timing-and-gamepad-drain.patch`](runtime-timing-and-gamepad-drain.patch)
+is the exact four-file change from AMF-only source
+`c0b4f51e5494cac1262181327e045779f86177e2` to private diagnostic checkpoint
+`9571647dc413cd17ca9e519c8a1570197582a59a`. It is separate from the earlier
+one-edge queue patch: apply it to the AMF-only base, not on top of that experiment.
+Its SHA-256 is
+`48b45b16b986dacbf2c6257089813c148eff963108cc7ca7adc4161d0f88071e`.
+It changes `desktop/src/app.rs` and `main.rs`, and adds `gamepad_drain.rs` and
+`runtime_timing.rs`, including seven drain and three timing unit tests. Those
+focused tests and the ARM64 desktop integration check passed. The patch contains
+runtime source only; no game movie, decompiled game code or binary is included.
+The Ruffle license reference above also applies to this patch.
+
+Both controls default off; only the literal value `1` enables them:
+
+- `RUFFLE_DDD_DRAIN_GAMEPAD=1` dispatches up to 64 returned Gilrs events FIFO
+  before the tick, including every converted press/release. Ignored or unhandled
+  events do not stop it. Desktop rendering is deferred until after the batch
+  and tick; core event handling still runs for each converted edge. With the flag
+  absent, ordinary one-event/render/tick ordering remains. The bound is neither
+  a raw-kernel-event limit nor a wall-time limit, and does not guarantee a game
+  frame between edges or preserve multiple frame-polled taps as separate actions.
+- `RUFFLE_DDD_TIMING=1` measures poll gaps, polling, core event dispatch, tick,
+  movie rendering, GUI rendering and the containing loop. Reports require
+  `ddd_runtime_timing=info` in `RUST_LOG`. Without the flag, diagnostic timing
+  reads and report allocation are disabled. Phase durations overlap and must
+  not be summed; GUI timing includes acquisition/submission/presentation, not
+  completion of GPU work.
+
+The clean diagnostic checkpoint built with Rust 1.99.1, two jobs, offline locked
+dependencies and the `dist` profile (fat LTO, one codegen unit):
+
+```sh
+cargo build --locked --offline --profile dist -p ruffle_desktop --features jpegxr,fontconfig-dlopen --target aarch64-unknown-linux-gnu
+```
+
+The copied/stripped executable is 27,794,104 bytes, SHA-256
+`0bcd78d0798778097b5e3648bf16cae23b006a16e23d094e316e2270f67a7625`.
+Its 16-object ELF audit found no missing library/version requirements, no
+RPATH/RUNPATH and no added libraries beyond the existing isolated runtime.
+The original AMF-only dist executable `7add99d7...` remains the installer's and
+ordinary launcher's selected runtime.
+
+### Same-binary native A/B — October 25, 2026
+
+Both 120-second trials used the diagnostic binary above, the same private
+silent-logo menu-trace movie `7c59b022...`, built-in NullAudio, mappings, window
+and persistent test profile. The five-byte startup difference described above
+was present in both movies. Both enabled timing and the same AVM/Gilrs/adapter
+log targets; the only launcher difference was the drain flag, absent in the
+baseline and `1` in the experiment.
+
+The short Down press produced five menu moves in the baseline,
+`0 → 1 → 2 → 0 → 1 → 2`. Draining produced three, `0 → 1 → 2 → 0`:
+one fresh move and two repeats. The drain run read the press before its raw
+release had occurred, so the release was not yet available to that drain;
+catch-up game steps could repeat the held input before the next poll. This
+single comparison does not establish a reliable improvement. Bounded draining
+is insufficient and remains unselected. Gilrs `Original event` traces mark reads,
+not post-conversion or post-dispatch timestamps.
+
+In baseline windows without input events, the mean tick wall time was 710.027 ms
+in the warmed sewer (30 samples across 15 complete reports) and 539.006 ms in
+Pause (28 samples across 14 complete reports). Mean poll gaps were 726.358 and
+554.186 ms; movie-render calls averaged 8.615 and 6.864 ms, and GUI calls 9.420
+and 9.374 ms. Tick dominated the measured loop. It includes movie execution and
+Stage3D work invoked by that execution, so these timings do not isolate CPU-only
+AVM cost. These no-input windows contain no dispatch samples. They do not
+measure GPU completion, presented FPS, physical input latency or control feel.
+
+Both trials ended at the owned deadline with status 130 in child and parent,
+released the Weston mount and owned session resources, and restored the exact
+ordinary runtime, movie, child launcher and manifest (`7add99d7...`,
+`6965...`, `dab7...`, `3f19...`). All 461 manifest checks passed after each
+restoration and NX returned. Private logs, movies, profiles and binaries remain
+outside this source package. Audio listening remains deferred.
+
+### Remaining input checks
+
+A selected correction must address the expensive tick and repeat behavior in
+the actual game. For any further runtime comparison, preserve the same options,
+an owned test session and guarded input. Test several short durations
 and offsets relative to the fixture frames, a one-second hold, and immediate
 Left-to-Right reversal. Compare injected down/up counts with trace counts and
 confirm every release clears state. Preserve the exact pulse durations and
