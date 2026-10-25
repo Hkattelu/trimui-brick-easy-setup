@@ -59,8 +59,10 @@ Both input and output are 28,620,575 bytes. PowerShell parsing, four refusal che
 reparsing of both modified methods passed. FFDec confirms the replacement
 instructions at the original addresses and unchanged method stack limits.
 
-This is a mechanically checked compatibility candidate. It has **not** been run,
-visually reviewed, or tested with physical controls. The menu highlight needs a
-rendered review and a separate cleanup pass; key mappings do not prove input feel.
+This is a mechanically checked compatibility candidate. Bounded Brick runs reached
+the startup logos, but audio faults prevented progression to the menus. Direct
+gamepad discovery now works; navigation and the menu highlight remain unverified.
+See [controller and audio findings](CONTROLLER-AUDIO.md). The menu highlight needs
+a rendered review and a separate cleanup pass; key mappings do not prove input feel.
 Keep the generated SWF private because it contains the purchased game. Only this
 original helper source and these functional notes belong in the source package.

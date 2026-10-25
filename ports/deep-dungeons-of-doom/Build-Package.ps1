@@ -23,6 +23,7 @@ $entries = [ordered]@{
     'diagnostics/offline/Prepare-OfflineProbe.ps1' = (Join-Path $PSScriptRoot 'diagnostics/offline/Prepare-OfflineProbe.ps1')
     'diagnostics/offline/Prepare-KeyboardMenuProbe.ps1' = (Join-Path $PSScriptRoot 'diagnostics/offline/Prepare-KeyboardMenuProbe.ps1')
     'diagnostics/offline/KEYBOARD-MENU.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/KEYBOARD-MENU.md')
+    'diagnostics/offline/CONTROLLER-AUDIO.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/CONTROLLER-AUDIO.md')
     'diagnostics/runtime/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/README.md')
     'diagnostics/runtime/COPYING' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING')
     'diagnostics/runtime/COPYING.LESSER' = (Join-Path $PSScriptRoot 'diagnostics/runtime/COPYING.LESSER')
