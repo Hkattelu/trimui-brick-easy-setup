@@ -1,9 +1,9 @@
 # Bounded gamepad queue experiment
 
-Status: the helper's seven focused unit tests pass and the original timing
-fixture compiles. The candidate has not been applied to the active ARM64 build,
-compiled as a complete desktop runtime, or tested on the Brick. No input-feel or
-performance improvement is claimed.
+Status: the helper's seven focused unit tests pass, the original timing fixture
+compiles, and the complete ARM64 desktop candidate builds. It is preserved
+separately from the AMF-only runtime and has not been installed or tested on the
+Brick. No input-feel or performance improvement is claimed.
 
 ## Proposed change
 
@@ -71,6 +71,29 @@ events leaving the following edge queued, an edge at position 64 without a
 65th fetch, and the empty queue. They test the actual helper, not a duplicate
 implementation. The mock event converter represents the existing dispatch
 boundary; it does not replace a complete runtime compilation or hardware test.
+
+## ARM64 candidate build
+
+The patch was applied privately after the AMF-only runtime was preserved. Its
+source commit is `02b686fd66579fcfadad4e7aaeead66f26c7e9db`, based on AMF-only
+commit `c0b4f51e5494cac1262181327e045779f86177e2`. With Rust 1.99.1, the existing
+cross toolchain and two jobs, this command completed on October 25, 2026:
+
+```sh
+cargo build --locked --release -p ruffle_desktop --features jpegxr,fontconfig-dlopen --target aarch64-unknown-linux-gnu
+```
+
+The separate `ruffle-amf-input-candidate` executable is 44,119,032 bytes with
+SHA-256 `64d983f30b9cff85cafd8db5d3b8a93796144f8bd01e0dd30835c7bb56104438`.
+The ELF check covered 16 objects, found no missing dependencies or symbol
+versions, and required no additional libraries. It remains dependent on the
+isolated GLIBC 2.39 runtime. No RPATH/RUNPATH was present. This is the optimized
+release profile, not upstream's full-LTO distribution profile.
+
+The build and dependency checks do not execute ARM code, verify dynamic loads
+or graphics, or establish input correctness on the Brick. The AMF-only binary
+remains preserved for the comparison below; the candidate is not selected by
+the ordinary launcher or installer.
 
 ## Original timing fixture
 
