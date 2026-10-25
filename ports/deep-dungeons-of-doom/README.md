@@ -25,8 +25,10 @@ game's existing local-service selection when native initialization is unavailabl
 Its exact four-byte adaptation passed integrity checks. Desktop and Brick Ruffle
 runs reached Starling initialization with Steam unavailable. The Brick launch
 also needed a stable local save origin because Ruffle rejects the `.ports`
-component of the real SWF path. Startup rendering defects remain unresolved;
-input, audio, gameplay and save/load reliability remain untested.
+component of the real SWF path. Direct gamepad discovery is now confirmed, but
+later control tests stall on the logo sound clock when audio is unavailable.
+Input behavior, audio, gameplay and save/load reliability remain unverified. See
+[the controller and audio findings](diagnostics/offline/CONTROLLER-AUDIO.md).
 
 The package contains original launcher code, input mappings and documentation
 under the repository's MIT license, plus identified Lightspark source patches
@@ -80,12 +82,14 @@ the existing PortMaster Weston runtime and the offline SWF with SHA256
 `f50cc4a7e2539b661dc0243377dd8e73617248dde9a4026a550b5be4655bc7d5`.
 The log reported Steam unavailable, local-bank loading and Starling initialization.
 The coordinating agent inspected a 23:12:40 device capture showing the actual
-Bossa and Miniboss logos with horizontal color bands. This is startup rendering
-with visible artifacts. A later run, `graphics-20261024-231430-29380`, continued
+Bossa and Miniboss logos with horizontal color bands. Later bytecode inspection
+identified an intentional logo effect that draws random colored rectangles;
+these bands alone do not establish a rendering defect. A later run,
+`graphics-20261024-231430-29380`, continued
 to the actual DDD title and click-anywhere prompt. The coordinating agent inspected
 the 1024x768 capture at 23:15:00, about 25 seconds after Starling initialized;
 the horizontal bands were absent in that frame. The title screen is visually
-confirmed, while the startup defect remains unresolved.
+confirmed; exact fidelity of the animated logo effect is unverified.
 
 The launch uses `--spoof-url file:///ddd-offline/ddd-offline.swf` and an explicit
 `--base` pointing at the actual private game directory. This avoids Ruffle's
@@ -264,8 +268,8 @@ dependencies are in [the Brick diagnostic](diagnostics/brick/README.md).
 The separate Stage3D diagnostic now also logs context creation, configuration and
 first present on the Brick, with mount release verified; the observed black frame
 is being investigated as a clear-only fixture issue. The actual DDD offline probe
-subsequently rendered startup logos with artifacts and reached a clean title
-frame. Further work must resolve the startup artifacts and validate controls,
+subsequently rendered startup logos and reached a clean title frame. The logo
+bands have an intentional source explanation. Further work must validate controls,
 gameplay, audio and save/load before a Brick launcher is offered as playable.
 
 HARMAN documents Linux ARM64 support for AIR, but requires a commercial SDK

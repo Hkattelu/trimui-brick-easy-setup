@@ -102,9 +102,11 @@ bands were visible in that title frame. Its SHA256 is
 `e4c6b8858956cfbf6d48613815055e2a170936f3aa3314459367b9b763f07d1d`.
 The later cleanup record reports exit code `143` and `westonMountReleased=yes`.
 
-This confirms visible offline title startup on the Brick. The earlier bands remain
-a known transition defect. Ruffle's deferred clear behavior is a possible cause
-while the Stage3D surface has no triangle draws; no fix has been implemented or
-verified for those bands. Input, gameplay, sound and save/load reliability remain
+This confirms visible offline title startup on the Brick. Later inspection of
+`LogosScreen.step` found an intentional audio-timed glitch effect that draws
+random horizontal colored rectangles. The earlier bands therefore are not, by
+themselves, evidence of a rendering defect; exact effect fidelity is unverified.
+The prior attribution to deferred clearing was speculative. Input, gameplay,
+sound and save/load reliability remain
 untested, and correct rendering beyond the inspected title frame is unverified.
 Logs and captures stay private and are not part of the source package.
