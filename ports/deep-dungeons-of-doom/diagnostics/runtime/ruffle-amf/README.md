@@ -1,9 +1,9 @@
 # Ruffle shared-object reference experiment
 
 Status: the original headless write/restart regression fails on unpatched Ruffle
-and passes with the runtime patch. The ARM64 build and declared dependency
-checks also pass; ARM execution and actual game save validation remain pending.
-The fix is not installed on the Brick.
+and passes with the runtime patch. The ARM64 dist build passed the native
+reference regression and an ordinary early-game reload retained the player values
+and progression references described below. Full save compatibility remains unproven.
 
 The pinned Ruffle nightly 2026-10-24 source creates a fresh object-reference map
 for each top-level property in `deserialize_lso`. An AMF3 shared object can refer
@@ -115,7 +115,8 @@ This artifact is preserved separately in private `arm64-dist-verified` evidence.
 The later combined-menu installation candidate selects it for the next device
 pass, while retaining the earlier release candidate for comparison. It has now
 executed on the Brick and passed the isolated reference regression below.
-Actual DDD saves, rendering and performance still need their own device checks.
+The ordinary reload below adds limited actual-game save evidence; it does not
+establish complete save compatibility, rendering quality or performance.
 
 ## ARM hardware regression — October 25, 2026
 
@@ -146,6 +147,26 @@ denial does not prevent that runtime dependency fetch.
 These checks establish the reference fix on ARM hardware. They do not establish
 DDD progression safety, physical controls, game performance or audible sound.
 
+## Ordinary reload evidence — October 25, 2026, 12:08 EDT
+
+A read-only comparison of the 11:12 and 12:08 ordinary-run profiles found the
+same collection shapes, with all 32 reference targets retained,
+including 11 references across top-level fields. Player state, unlocked
+characters/altars and mission fields were retained at this early checkpoint;
+examples include Crusader, HP 9, MP 3 and day count 2. Most progression values
+were still zero, so this does not establish late-game or nonempty-inventory
+persistence. The slot selector and userdata timestamps matched in each profile.
+
+The disk snapshot did change: current/max/added-level fields went from 1 to 0,
+and elapsed time went from about 322.25 seconds to 0. The original restore
+sequence explains this: scene creation synchronously calls `onAdded`, which
+saves the newly initialized dungeon before the private restore reinstates
+elapsed time and player state in memory. That restore does not save again.
+Do not claim that elapsed time was retained on disk, or interpret this early
+snapshot as the final restored runtime state. Guarded process exit does not
+force a game checkpoint; normal checkpoint/relaunch behavior still needs
+validation with more developed progression and inventory.
+
 ## Required runtime check
 
 Use a new isolated profile with a stable movie URL; never point this fixture at
@@ -156,8 +177,8 @@ values and identity, and the within-root control, followed by
 `AMF_REFS_READ_DONE`. Also run a fresh write/read cycle on the patched runtime.
 Keep the runtime, fixture and profile identities with the results.
 
-After that regression passes, test actual game checkpoint/relaunch behavior
-using a disposable copy of the existing private game profile, including nonempty
+Extend the early-game evidence with actual checkpoint/relaunch behavior using
+a disposable copy of the existing private game profile, including nonempty
 progression collections. Do not normalize or rewrite the user's original save
 as a substitute for repairing deserialization.
 

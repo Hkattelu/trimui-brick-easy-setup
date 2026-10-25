@@ -13,16 +13,16 @@ It requires no Steam client on the Brick.
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
 | Combat and exit | The earlier diagnostic runtime accepted shoulder-button attacks and floor navigation. Holding Start+Select for 800 ms stopped that owned runtime and returned to NX Redux. Physical input feel remains untested. |
-| Button-only menus | The installed combined candidate covers map, map shop, extras, stash selection/transfer/information and guarded dungeon-shop actions, plus a stash focus fix. Source review found that Escape's global HOME action can bypass local Back handling; a correction is being prepared. Discard remains mouse-only in that movie; a separate confirmation candidate is prepared. Adapted menus still need a rendered device check. |
-| Saves | The ARM64 dist runtime passed the five-phase save-reference regression on the Brick. The ordinary DDD run loaded the copied sewer checkpoint and wrote a floor 0 to floor 1 advance with matching save-bank/timestamp records. Reloading that new checkpoint and checking progression collections remain pending. |
+| Button-only menus | The installed combined candidate includes map, shop, extras and stash controls plus the local Back correction. It rendered the sewer and opened/resumed Pause, but Up/Down did not visibly change Pause's selected option in the latest automated check. The adapted submenus remain untested on hardware. Discard remains mouse-only; its separate confirmation candidate is unselected. |
+| Saves | The ARM64 dist runtime passed the five-phase save-reference regression. Ordinary early-game reload retained player values, collection shapes and all 32 reference targets. The original restore sequence writes an initial dungeon snapshot before restoring runtime state, so elapsed time and dungeon bookkeeping changed on disk. Nonempty inventory and later progression still need checkpoint/relaunch checks. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | D-pad floor advance and an attack occurred in the ordinary run. Shoulder timing is unresolved; a one-second capture cannot distinguish delayed input from a missing action. A separate queue candidate is built but remains unselected. No latency improvement is claimed. |
+| Input performance | A lightweight native fixture delivered six input edges to Flash in 2.333–29.438 ms and executed about 60 frame callbacks per second. This does not measure DDD responsiveness or presented FPS. DDD menu selection remains unresolved; the separate queue candidate remains unselected. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
-The next device pass must measure button delivery, reload the new game checkpoint,
-check map/options controls and verify the shutdown-status fix, then inspect the
-result again after any cleanup. Screenshots and clean logs cannot
+The next device pass must diagnose selection in the actual game, check map/options
+controls and extend checkpoint/relaunch coverage, then inspect the result again
+after any cleanup. Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 
 ## Where to continue

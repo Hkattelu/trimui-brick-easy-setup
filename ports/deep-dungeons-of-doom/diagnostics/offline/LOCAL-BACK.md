@@ -7,8 +7,10 @@ movie. Generated game files must stay outside this source checkout or extracted
 package. Existing outputs and reports are never overwritten; linked paths are
 refused.
 
-Both variants are mechanically checked, unselected diagnostic candidates. They
-have not been run or visually inspected on the Brick. Recognition by
+Both variants are mechanically checked diagnostic candidates. The normal
+stash-focus variant was installed privately on October 25 and rendered the
+dungeon and Pause screen. Its targeted map/stash/shop Back actions remain
+untested on hardware; the discard successor remains unselected. Recognition by
 `Prepare-PrivateInstall.ps1` only allows explicit private preparation; it does
 not select or install either variant. Silent-logo inputs are not recognized by
 this preparer.
@@ -68,7 +70,7 @@ the intended routing. The public helper reproduced both hashes above and passed
 output-safety refusals for the checkout, an extracted package, existing files,
 unrecognized inputs and linked paths.
 
-Before selecting either candidate, test ordinary rendered navigation, submenu
+Before treating either candidate as validated, test ordinary rendered navigation, submenu
 Back, confirmation cancellation and save/reload on the Brick. The discard
 variant also retains the [discard candidate's validation requirements](STASH-DISCARD.md).
 Mechanical checks do not establish physical input feel, rendered quality or

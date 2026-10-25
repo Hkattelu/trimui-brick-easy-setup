@@ -4,6 +4,8 @@ Status: the helper's seven focused unit tests pass, the original timing fixture
 compiles, and the complete ARM64 desktop candidate builds. It is preserved
 separately from the AMF-only runtime and has not been installed or tested on the
 Brick. No input-feel or performance improvement is claimed.
+The AMF-only baseline has since completed the native fixture measurement below;
+the queue candidate remains unselected.
 
 ## Proposed change
 
@@ -116,8 +118,27 @@ checkout. JDK 22.0.2 and the installed FFDec produced 2,472 bytes with SHA-256
 `ede4132dc9f8a01a075bf8102429444e767d0a1629f2d440c3ca6e8528a85dd0`.
 Generated SWFs, class files, binaries and raw logs remain private.
 
+## Native baseline measurement — October 25, 2026, 12:19 EDT
+
+The Brick ran this fixture with the AMF-only dist runtime `7add99d7...` described
+in [the AMF notes](../ruffle-amf/README.md). R-shoulder, D-pad-right and a longer
+R-shoulder press produced six ordered key-39 edges and matching releases, with
+23, 21 and 73 held `ENTER_FRAME` events. Actual evdev event-time holds were about
+365, 341 and 1201 ms. Guard and timestamp work extended the nominal sleeps, so
+the first two phases did not validate true 150 ms taps.
+
+Across 74 periodic markers, the fixture executed about 60 `ENTER_FRAME` events
+per second. The six raw-event-timestamp-to-Flash-trace delays were
+2.333–29.438 ms. These measure software event delivery and Flash execution,
+not presented FPS, physical input feel or DDD responsiveness. Child and parent
+returned 0, the display mount was released, and NX Redux returned. The user
+reported a black upper third and white lower area during the fixture, then
+confirmed the physical screen showed NX afterward. The fixture's display
+remains unresolved and the traces do not establish visual success.
+
 ## Device comparison still required
 
+The measurement above used only the baseline, without the queue candidate.
 Use the same runtime options and fixture for baseline and candidate, with an
 owned test session and guarded event injection. Test several short durations
 and offsets relative to the fixture frames, a one-second hold, and immediate

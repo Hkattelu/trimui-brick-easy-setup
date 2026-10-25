@@ -16,10 +16,11 @@ and the physical face-button labels still need testing on the Brick.
 | Start + Select held together | Separate exit watcher | Quit to NX Redux after 800 ms |
 
 These face-button names are Ruffle's logical controls, not verified physical
-positions. NX's active Nintendo mapping swaps the logical face pairs relative
-to raw Linux button names. In the October 25 ordinary run, raw button 304 mapped
-to Escape and opened Pause; raw 305 mapped to Return. The automated input helper
-is being corrected to respect that mapping. Printed button labels and feel still
+positions. In the October 25 ordinary run with NX's active Nintendo mapping,
+raw button 304 mapped to Escape and opened Pause; raw 305 mapped to Return and
+resumed the game. The automated input helper now checks that exact mapping.
+Up/Down did not visibly change Pause's selection in the latest check, so menu
+navigation remains unresolved. Printed button labels and feel still
 need a physical check.
 
 On the adapted WorldMap, C selects the stash/extras button area. Up/Down moves
@@ -40,11 +41,13 @@ Skipping a dungeon-shop offer is not reversible browsing. These new mappings and
 the stash selection correction have structural and control-flow checks only;
 they still require rendered play, save/reload and physical-button review.
 
-Source review found a Back-routing conflict in the installed combined candidate:
+Source review found a Back-routing conflict in the previous combined candidate:
 Escape sets both HOME and BACK, and the global HOME handler can reach MainMenu
 before the stash, map or map-shop screen handles BACK locally. The local
 Escape actions in the table are therefore intended controls, not verified
-behavior. A focused routing correction is being prepared; it is not installed.
+behavior. The focused [routing correction](diagnostics/offline/LOCAL-BACK.md) is
+installed and has rendered the dungeon, but its targeted submenus have not yet
+been reached in the hardware checks.
 
 The separate, unvalidated [discard candidate](diagnostics/offline/STASH-DISCARD.md)
 adds one contextual action: after C opens item information, release C and press
