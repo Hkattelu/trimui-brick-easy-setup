@@ -12,16 +12,17 @@ It requires no Steam client on the Brick.
 | Area | Evidence and remaining work |
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
-| Combat and exit | Controlled shoulder-button attack and floor navigation worked. Holding Start+Select for 800 ms stopped the owned runtime and returned to NX Redux. Physical input feel remains untested. |
-| Button-only menus | A combined private candidate covers map, map shop, extras, stash selection/transfer/information and guarded dungeon-shop actions. It also corrects an inherited stash focus bug. Discard remains mouse-only. All new paths need a rendered device check. |
-| Saves | The ARM64 dist runtime passed the five-phase save-reference regression on the Brick: expected baseline failure, patched reading of the preserved baseline fixture, and a fresh patched write/reload. Actual DDD progression save/reload remains pending. |
-| Normal launcher | Source and local ownership/manifest/logging checks passed. The private payload is staged and its manifest and native loader verified on the Brick. The ordinary Ports-menu entry is not installed or tested yet. |
-| Input performance | A separate bounded gamepad-queue candidate and original timing fixture are built. No on-device latency improvement is claimed. The initial prepared installation uses the save-fix-only runtime. |
+| Combat and exit | The earlier diagnostic runtime accepted shoulder-button attacks and floor navigation. Holding Start+Select for 800 ms stopped that owned runtime and returned to NX Redux. Physical input feel remains untested. |
+| Button-only menus | The installed combined candidate covers map, map shop, extras, stash selection/transfer/information and guarded dungeon-shop actions, plus a stash focus fix. Discard remains mouse-only in that movie; a separate confirmation candidate is prepared. Adapted menus still need a rendered device check. |
+| Saves | The ARM64 dist runtime passed the five-phase save-reference regression on the Brick. The ordinary DDD run loaded the copied sewer checkpoint and wrote a floor 0 to floor 1 advance with matching save-bank/timestamp records. Reloading that new checkpoint and checking progression collections remain pending. |
+| Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. It rendered the dungeon and returned to NX with owned display resources released. A shutdown-status race reported exit 5; its focused local fix is checkpointed but still needs a device run. |
+| Input performance | D-pad floor advance and an attack occurred in the ordinary run. Shoulder timing is unresolved; a one-second capture cannot distinguish delayed input from a missing action. A separate queue candidate is built but remains unselected. No latency improvement is claimed. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
-The next device pass must validate actual game saves, map/options controls and the ordinary launcher, then
-inspect the result again after any cleanup. Screenshots and clean logs cannot
+The next device pass must measure button delivery, reload the new game checkpoint,
+check map/options controls and verify the shutdown-status fix, then inspect the
+result again after any cleanup. Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 
 ## Where to continue
@@ -35,6 +36,7 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Separate stash button candidate](diagnostics/offline/STASH-BUTTONS.md)
 - [Guarded dungeon-shop controls](diagnostics/offline/DUNGEON-SHOP-BUTTONS.md)
 - [Stash selection correction](diagnostics/offline/STASH-FOCUS.md)
+- [Separate discard confirmation candidate](diagnostics/offline/STASH-DISCARD.md)
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
 - [Controller and deferred audio findings](diagnostics/offline/CONTROLLER-AUDIO.md)
@@ -51,7 +53,9 @@ recorded purpose; none overwrites the original installed movie.
 For the combined candidate, follow WorldMap preparation with the shop/extras,
 stash, guarded DungeonShop and stash-focus helpers, in that order. Each accepts
 only the recorded outputs of its predecessor. Preserve the intermediate files
-for comparison; the whole combined candidate remains unvalidated on hardware.
+for comparison. The combined movie has rendered the dungeon on hardware, but
+its adapted menus still need their device checks. The optional discard helper
+produces a separate, unselected candidate with its own validation requirements.
 
 The offline adaptation permits the game's existing local achievement/score
 fallback when native initialization fails. Its separate ownership-failure branch
