@@ -28,6 +28,7 @@ establish physical control feel, sound quality or full-game compatibility.
 ## Where to continue
 
 - [Controls and their validation limits](CONTROLS.md)
+- [Path to a PortMaster package](PORTMASTER-PLAN.md)
 - [Private installation preparation](PRIVATE-INSTALL.md)
 - [Ordinary launcher and focused checks](launcher/README.md)
 - [Verified gameplay milestone](diagnostics/offline/GAMEPLAY-MILESTONE.md)

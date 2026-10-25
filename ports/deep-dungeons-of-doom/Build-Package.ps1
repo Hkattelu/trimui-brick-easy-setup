@@ -12,6 +12,7 @@ if (!(Test-Path -LiteralPath $licensePath)) { $licensePath = Join-Path $PSScript
 # enter the archive even if they are placed beside these scripts.
 $entries = [ordered]@{
     'README.md' = (Join-Path $PSScriptRoot 'README.md')
+    'PORTMASTER-PLAN.md' = (Join-Path $PSScriptRoot 'PORTMASTER-PLAN.md')
     'PRIVATE-INSTALL.md' = (Join-Path $PSScriptRoot 'PRIVATE-INSTALL.md')
     'Prepare-PrivateInstall.ps1' = (Join-Path $PSScriptRoot 'Prepare-PrivateInstall.ps1')
     'launcher/.gitattributes' = (Join-Path $PSScriptRoot 'launcher/.gitattributes')
