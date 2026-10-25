@@ -33,6 +33,12 @@ Skipping a dungeon-shop offer is not reversible browsing. These new mappings and
 the stash selection correction have structural and control-flow checks only;
 they still require rendered play, save/reload and physical-button review.
 
+Source review found a Back-routing conflict in the installed combined candidate:
+Escape sets both HOME and BACK, and the global HOME handler can reach MainMenu
+before the stash, map or map-shop screen handles BACK locally. The local
+Escape actions in the table are therefore intended controls, not verified
+behavior. A focused routing correction is being prepared; it is not installed.
+
 The separate, unvalidated [discard candidate](diagnostics/offline/STASH-DISCARD.md)
 adds one contextual action: after C opens item information, release C and press
 Space to request the existing discard confirmation. Return confirms and Escape
