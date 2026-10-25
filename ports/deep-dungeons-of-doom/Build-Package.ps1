@@ -58,6 +58,7 @@ $entries = [ordered]@{
     'diagnostics/offline/Prepare-SilentLogoProbe.ps1' = (Join-Path $PSScriptRoot 'diagnostics/offline/Prepare-SilentLogoProbe.ps1')
     'diagnostics/offline/SILENT-LOGO.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/SILENT-LOGO.md')
     'diagnostics/offline/GAMEPLAY-MILESTONE.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/GAMEPLAY-MILESTONE.md')
+    'diagnostics/offline/CHECKPOINT-RELOAD.md' = (Join-Path $PSScriptRoot 'diagnostics/offline/CHECKPOINT-RELOAD.md')
     'diagnostics/runtime/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/README.md')
     'diagnostics/runtime/ruffle-amf/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/README.md')
     'diagnostics/runtime/ruffle-amf/AmfReferenceProbe.as' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-amf/AmfReferenceProbe.as')
