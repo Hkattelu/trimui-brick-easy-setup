@@ -128,3 +128,13 @@ The complete human runtime log has SHA-256
 The user confirms that other games have speaker audio. Revisit DDD's intentional
 NullAudio configuration through the normal PortMaster route; no sound fix or
 listening acceptance is established yet.
+
+After cleanup, an untimed follow-up was installed using the same renderer and
+movie. It replaces the deliberately unavailable ALSA card with the isolated
+ALSA configuration that loads PortMaster's normal routing, and restores Ruffle's
+standard application volume of 1. System mixer and saved volume settings are
+unchanged. The latest human profile was backed up again without reseeding it,
+all 461 installation entries passed, and available memory remained about
+732 MiB. This candidate is ready through Tools → DDD Play Test; sound, transition
+smoothness and dungeon-exit behavior still require the user's normal play.
+All of its staging and restore files reside on the SD card.

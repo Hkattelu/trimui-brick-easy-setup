@@ -21,7 +21,7 @@ game tick, 5.654 ms in movie composition and 8.066 ms in frontend rendering.
 Input polling averaged 0.287 ms and never reached the bounded drain limit.
 These are overlapping CPU-side wall times, not presented FPS. The dominant
 remaining cost is inside the game tick, which includes Starling's Stage3D work.
-The human build deliberately uses NullAudio after earlier inaudible hardware
+That first human build deliberately uses NullAudio after earlier inaudible hardware
 tests. These observations guide the next performance and audio diagnosis.
 
 The October 26 follow-up used the constant-ring renderer. Himan reported a clear
@@ -46,7 +46,7 @@ The table below retains the earlier focused checks and their remaining limits.
 | Saves | The ARM64 runtime passed the save-reference regression. The startup-save correction preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The combined candidate later recorded a normal death and retained completed tutorial flags. These trials used separate profiles and preserved the ordinary save. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
 | Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed focused short-tap checks; disabling the cache restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate and is still noticeably laggy. |
-| Audio | Earlier DDD and firmware tone tests were inaudible. The user now confirms other games have sound and wants DDD audio restored. The current test build deliberately used NullAudio; a normal-routing follow-up is being prepared. |
+| Audio | Earlier DDD and firmware tone tests were inaudible. The user now confirms other games have sound. An untimed follow-up is installed with normal PortMaster audio routing and standard application volume; audible playback still needs confirmation. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
 The combined startup-save/discard build was used for human play with a separate
