@@ -2,28 +2,46 @@
 
 This is a compatibility experiment for a locally supplied, purchased copy of
 Deep Dungeons of Doom on the original TrimUI Brick with NX Redux and PortMaster.
-The private build has reached the first dungeon, attacked an enemy, changed
-floors and returned safely to NX Redux. It is **not yet a validated playable port**.
+The private build completed the first dungeon during a physical playtest.
+The player reported that it worked well, with lag and missing audio still unresolved.
+Full-game compatibility and a complete player installation remain unverified.
 The selected route uses ARM64 Ruffle and the existing PortMaster display runtime.
 It requires no Steam client on the Brick.
 
-## Current status — October 25, 2026
+## Current status — October 26, 2026
+
+The first human playtest used combined movie `7406fc2c...` and runtime
+`b381ea22...`. Himan reported: “Everything seems to work great. The only problem
+is that its a bit laggy and theres no audio.” The retained run log records Sewer
+victory, rewards and the following cutscene. This confirms the scope of that
+play session; it does not establish exhaustive menu or later-game coverage.
+
+During 78.782 seconds of combat, 611 update loops averaged 114.303 ms in the
+game tick, 5.654 ms in movie composition and 8.066 ms in frontend rendering.
+Input polling averaged 0.287 ms and never reached the bounded drain limit.
+These are overlapping CPU-side wall times, not presented FPS. The dominant
+remaining cost is inside the game tick, which includes Starling's Stage3D work.
+The human build deliberately uses NullAudio after earlier inaudible hardware
+tests. These observations guide the next performance and audio diagnosis.
+
+The table below retains the earlier focused checks and their remaining limits.
 
 | Area | Evidence and remaining work |
 | --- | --- |
 | Rendering | Actual title, main menu and first dungeon inspected on the Brick. Logo color bands correspond to an intentional game effect. |
-| Combat and exit | The latest combined candidate defeated the practice dummy, accepted the priest's healing choice and displayed BLOCKED feedback. The character then died while tool-driven inspection left combat unattended. Human play is now the next check. Holding Start+Select for 800 ms quit an earlier owned run and returned to NX Redux; physical input feel remains untested. |
+| Combat and exit | Automated checks defeated the practice dummy, accepted the priest's healing choice and displayed BLOCKED feedback. The subsequent physical playtest completed the Sewer; the player reported lag but no control problem. Holding Start+Select for 800 ms quit an earlier owned run and returned to NX Redux. |
 | Button-only menus | The pipeline-cache/Up-wrap candidate passed six short direction taps, wraparound and hold-release checks on Pause and the main menu. The Encyclopedia Back correction returned to Pause and resumed the dungeon; Exit Dungeon cancellation also passed. The latest combined candidate includes these changes and the discard route. Adapted map, shop, extras, stash and discard controls still need their native checks. |
 | Saves | The ARM64 runtime passed the save-reference regression. The startup-save correction preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The combined candidate later recorded a normal death and retained completed tutorial flags. These trials used separate profiles and preserved the ordinary save. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
-| Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed the focused short-tap checks; disabling the cache in the same binary restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate; physical feel and broader gameplay remain outstanding. |
+| Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed focused short-tap checks; disabling the cache restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate and is still noticeably laggy. |
 | Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
-The combined startup-save/discard build has been prepared for a human play
-session with a separate retained profile and no session timer. Feedback must
-guide the next gameplay and menu checks; further timed combat automation is
-stopped. Earned-item persistence and remaining adapted menus still need review.
+The combined startup-save/discard build was used for human play with a separate
+retained profile and no session timer. Preserve the player's new progress.
+Feedback guides the next gameplay and menu checks; further timed combat
+automation is stopped. Earned-item persistence and remaining adapted menus
+still need review.
 Screenshots and clean logs cannot
 establish physical control feel, sound quality or full-game compatibility.
 
