@@ -45,5 +45,57 @@ unreported calls may still consume up to 8 ms each.
 Source checkpoint: `040814eb8b8ee27b7d28ca51eada935c8a13ec0d`. The offline ARM64
 dist build and 16-object dependency/version audit pass, with no new libraries.
 Binary SHA-256: `afcc306336306dccd52cb7cb3cefb8b47582549a6d76af8b53a2a5247f99fe52`.
-Patch reverse-application passes. Native phase attribution is pending at this
-checkpoint. No performance improvement is claimed.
+Patch reverse-application passes. The native run `batch-on-XXrcTyB6` identified
+161.695 ms in `collect_debt` immediately after its first attack frame. Other
+attack intervals contain 32–74 ms collections. Mouse/drag, post-update actions,
+post-frame callbacks and timers did not exceed the probe's 8 ms logging threshold.
+
+## Bounded cleanup candidate
+
+`gc-slices.patch` adds an option, `RUFFLE_DDD_GC_SLICES=1`, that pays allocation
+debt in batches of at most 256 collector state-machine steps with a soft 3 ms
+budget per update. A single value's trace/drop cannot be interrupted. Debt above
+65,536 uses normal collection to prevent indefinite deferral under heavy
+allocation pressure. The default path retains the original collector behavior.
+
+The helper uses `collect_debt_steps`, added by `gc-arena-steps.patch` to the locked
+MIT-licensed gc-arena 0.7.0 sources. It retains the library's debt accounting,
+tracing, sweeping and cycle transitions. To reproduce this private experiment,
+copy that registry package to `core/vendor/gc-arena`, preserving its license
+files, apply the collector patch there, then apply `gc-slices.patch` after the
+core-timing checkpoint. The latter selects the local dependency. The vendored
+files were hash-compared with the locked registry package: only `src/arena.rs`
+and `src/context.rs` differ.
+
+Source checkpoint: `d3978ccb84e10dabbbd8710caf74f0946eb56671`. Four focused tests
+cover actual yielding, live-root replacement and survival, temporary-allocation
+reclamation, and allocation-pressure fallback. All 32 optimized tests pass when
+including the collector's 28 unchanged runtime regressions. Compile-fail UI
+fixtures are outside that runtime check. The ARM64 dist build and 16-object
+dependency audit pass, with no new libraries. Runtime SHA-256:
+`4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875`.
+Both patches pass reverse-application checks. The configured toolchain lacks
+rustfmt; no formatter pass is claimed.
+
+Two 60-second native runs used that same binary, copied save, movie probe and
+five scheduled attack presses. Only cleanup slicing changed. These are short
+diagnostic samples; scheduling, random effects and CPU frequency can vary.
+
+| Measurement | Slicing off (`XXt2xKfO`) | Slicing on (`XXE2DMMt`) |
+| --- | ---: | ---: |
+| Largest logged GC call in first attack window | 141.115 ms | 13.875 ms |
+| Largest reported tick in first attack window | 461.187 ms | 244.937 ms |
+| Largest Starling advance call in that window | 140 ms | 102 ms |
+| Peak resident memory sampled through process high-water mark | 214,352 KiB | 215,300 KiB |
+
+The two-second windows begin at second-resolution input markers. Core phases
+overlap; these are not additive timings or presented FPS. The enabled run paid
+its remaining debt, its final reports show zero debt after each collection, and
+memory stayed near the control in this short test. The pressure fallback occurred
+once during startup. Both runs cleaned up successfully and the canonical save
+hashes were unchanged. The accepted installed player remains untouched.
+
+This is a measured reduction in one contributor, not acceptance of attack feel.
+Game-side animation updates still reach roughly 100–130 ms around attacks, so
+further attribution continues before an ordinary human playtest. Packaging is
+still deferred.
