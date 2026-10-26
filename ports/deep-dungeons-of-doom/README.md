@@ -50,6 +50,12 @@ all baseline files. The untimed Tools → DDD Play Test candidate now includes i
 with the latest human save backed up and unchanged. Physical use remains to be
 confirmed. Home is not currently wired to quit.
 
+A later [selective buffer-barrier experiment](diagnostics/runtime/ruffle-stage3d/SELECTIVE-BARRIERS.md)
+passed the native ordering fixture and preserved the rendered title. Most of its
+upload-time reduction moved to presentation, leaving only a small total-loop
+improvement. It remains separate from the installed player candidate; the lag
+report is still open.
+
 The table below retains the earlier focused checks and their remaining limits.
 
 | Area | Evidence and remaining work |
