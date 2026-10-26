@@ -38,5 +38,10 @@ The compiled fixture is 2,085 bytes with SHA-256
 The native guarded diagnostic removes the repeated coercion errors and reduces
 attack logic spikes substantially; measurements and limitations are in
 `../runtime/ruffle-core/ATTACK-HITCHES.md`. A first-use rendering spike remains.
-Normal-launch rendered/reload checks and physical attack feedback remain pending.
-Packaging is deferred until attack feel is accepted.
+The normal build passed two silent launches through NX Tools using a copy of the
+human save. Combat and the settled scene were inspected at 1024x768; the second
+launch loaded the copied profile's saved values. Start+Select returned to NX in
+about 1.3 seconds in both runs, and the canonical profile hashes stayed unchanged.
+These checks do not establish physical attack feel or complete save correctness.
+Physical attack feedback remains pending. Packaging is deferred until attack feel
+is accepted.

@@ -30,7 +30,8 @@ calls. This establishes a useful reproduction, not a fix or a causal diagnosis.
 
 The sequence uses a fresh private copy of the latest human save, application
 volume zero, a finite runtime and an owned-process watchdog. Canonical save
-hashes are checked afterward. The accepted player installation is unchanged.
+hashes are checked afterward. The accepted player installation was unchanged
+during this diagnostic.
 
 ## Core phase timing probe
 
@@ -93,12 +94,11 @@ overlap; these are not additive timings or presented FPS. The enabled run paid
 its remaining debt, its final reports show zero debt after each collection, and
 memory stayed near the control in this short test. The pressure fallback occurred
 once during startup. Both runs cleaned up successfully and the canonical save
-hashes were unchanged. The accepted installed player remains untouched.
+hashes were unchanged. The accepted installed player was untouched at that stage.
 
 This is a measured reduction in one contributor, not acceptance of attack feel.
-Game-side animation updates still reach roughly 100–130 ms around attacks, so
-further attribution continues before an ordinary human playtest. Packaging is
-still deferred.
+Game-side animation updates still reached roughly 100–130 ms around attacks,
+leading to the condition-error investigation below. Packaging remains deferred.
 
 ## Repeated condition errors during hits
 
@@ -131,6 +131,42 @@ the extra error-attribution traces also add some overhead to the control.
 Both native runs completed with child/parent exit 0 and released Weston. The
 guarded run's peak resident high-water mark was 212,804 KiB, versus 215,188 KiB
 in the control. A capture taken after cleanup was black, so it is not accepted
-as rendered gameplay evidence. A normal-build rendered check, focused guard
-regression and save reload are still required. The accepted installed player and
-canonical save have not been replaced. Human attack feel remains unaccepted.
+as rendered gameplay evidence. The subsequent normal-launch checks are below.
+Human attack feel remains unaccepted.
+
+## Normal launcher and save reload
+
+The combined candidate uses runtime `4db2a603...` and the uninstrumented guarded
+movie `8952b8ca...`. Core timing and private method probes are disabled. Accepted
+float audio mixing, the merged renderer, button mappings and the quit helper are
+retained. No new game text, visual effects or audio assets were added.
+
+Two ordinary NX Tools launches used an isolated copy of the latest human profile
+and application volume zero. Run `run-20261026-154209-852` rendered the saved
+dungeon, a floor transition and an attack against a skeleton. The real 1024x768
+combat screenshot and a separate settled scene were inspected. No new panels,
+labels or visual effects needed cleanup. A later screenshot confirmed the NX
+Tools menu after quitting. The follow-up run `run-20261026-154833-364` loaded the
+same copied profile and rendered the dungeon again. Both Start+Select exits
+completed in about 1.3 seconds and reported `westonMountReleased=yes`.
+
+The copied files parsed after both runs, retaining gold 34, day 3, dungeon state
+and the newly saved elapsed-time value across reload. This is focused persistence
+evidence, not a guarantee for every AMF value or future dungeon. The canonical
+human profile was never used by either run and its hashes stayed unchanged.
+The first run logged one startup ALSA poll error, followed by continuing audio
+callbacks; the reload run had no audio-stream error. Both were silent, so these
+checks do not replace Himan's listening acceptance of the preceding audio fix.
+
+The first-use rendering spike remains a known limitation. The reductions above
+measure parts of attack updates, not presented FPS or physical input feel.
+The 14-case condition guard regression and the 32 collector runtime tests pass.
+The next gate is ordinary, untimed human play focused on attack hitching;
+packaging stays deferred.
+
+The private untimed play entry was then installed with that same runtime and
+movie, the canonical human profile and normal audio volume. Installation verified
+the file identities, backed up the human profile, and confirmed its hashes were
+unchanged. The preceding audio/quit build remains available in the private
+rollback backup; rollback must preserve any newer human save. No distributable
+package was rebuilt or published, and human attack acceptance is still pending.
