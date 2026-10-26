@@ -24,6 +24,18 @@ remaining cost is inside the game tick, which includes Starling's Stage3D work.
 The human build deliberately uses NullAudio after earlier inaudible hardware
 tests. These observations guide the next performance and audio diagnosis.
 
+The October 26 follow-up used the constant-ring renderer. Himan reported a clear
+improvement and fairly responsive controls, reaching the next dungeon's final
+boss, but still found menu and floor transitions choppy and the silence
+unsatisfactory. This is partial progress, not acceptance of overall playability.
+The final return from the loss screen ended in a confirmed kernel out-of-memory
+kill. Ten obsolete diagnostic staging folders occupied about 459 MiB in the
+RAM-backed `/tmp`; they have now been copied to the SD card, verified and removed
+from RAM. Available memory rose from 272 to 731 MiB. The next play session must
+check the transitions and exit again with that avoidable pressure removed.
+Other games have working speaker audio, according to the user. DDD's audio path
+is being revisited; audible playback is not yet confirmed.
+
 The table below retains the earlier focused checks and their remaining limits.
 
 | Area | Evidence and remaining work |
@@ -34,7 +46,7 @@ The table below retains the earlier focused checks and their remaining limits.
 | Saves | The ARM64 runtime passed the save-reference regression. The startup-save correction preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The combined candidate later recorded a normal death and retained completed tutorial flags. These trials used separate profiles and preserved the ordinary save. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
 | Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed focused short-tap checks; disabling the cache restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate and is still noticeably laggy. |
-| Audio | Both DDD and a firmware test tone were inaudible to the user. The cause remains unknown; audio work is explicitly deferred. |
+| Audio | Earlier DDD and firmware tone tests were inaudible. The user now confirms other games have sound and wants DDD audio restored. The current test build deliberately used NullAudio; a normal-routing follow-up is being prepared. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
 The combined startup-save/discard build was used for human play with a separate

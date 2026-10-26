@@ -3,8 +3,9 @@
 This opt-in renderer experiment passes the Brick's 14-pixel ordering fixture
 and renders DDD's title correctly. In one same-binary comparison it reduced
 mean Stage3D command wall time from 21.445 to 19.440 ms per present. Combat feel,
-later-game rendering and physical acceptance of this version remain unverified.
-Audio remains deferred. The human-tested `b381ea22...` runtime is the fallback.
+later-game rendering and full-game acceptance were unverified at that gate.
+The human follow-up below confirms smoother play, with remaining issues.
+The earlier human-tested `b381ea22...` runtime is retained as a fallback.
 
 ## Source and behavior
 
@@ -90,3 +91,40 @@ NX Redux was inspected afterward. Complete runtime log SHA-256 values are:
 
 - Enabled: `32c186e9c3d3f5a5252d4add5a4f6ce7f27aa492adb9c033171fb451c35f0009`.
 - Disabled: `be4afb04554d71012ff785133393c0bd2206ee55bcf458e4822facddcd7f9a69`.
+
+## Human follow-up and memory cleanup
+
+In `run-20261026-112045-19084`, Himan reported that this version was definitely
+smoother and that controls felt fairly responsive. He reached the next dungeon's
+final boss, but menu openings and floor changes still dropped frames. He found
+the game only somewhat playable and emphasized the missing audio. This is
+acceptance of the improvement, not of the overall experience or every menu.
+
+The apparent freeze while returning from the loss screen was a kernel
+out-of-memory kill of the exact recorded runtime PID 19992. Both child and
+parent returned 137. The ordinary four-file installation was restored, all 461
+manifest entries passed and NX Redux returned. The updated save was copied to a
+new private host backup; its parsed gameplay fields include `inDungeon=false`,
+day 3 and 35 gold. This parsing does not prove the next reload.
+
+Investigation found ten obsolete DDD diagnostic staging folders occupying
+470,304 KiB in `/tmp`, which is tmpfs on this device. They were preparation
+artifacts left behind by this project, not required by the running game. Each
+flat directory was copied to a new private SD-card archive, compared by SHA-256,
+synced and rechecked before its RAM copy was removed. No save, firmware file or
+other application's temporary directory was removed. `MemAvailable` rose from
+278,452 to 748,468 KiB, while `Shmem` fell from 477,124 to 6,824 KiB.
+
+Future diagnostic payloads must be staged on the SD card. Keep only small owned
+process/socket files in `/tmp`; retain source and recovery evidence off RAM.
+The earlier title comparisons did not control this accumulated memory pressure,
+so they cannot establish a precise speedup. Menu/floor behavior and the dungeon
+exit need another ordinary human session after cleanup. Do not change cache
+eviction or the renderer solely on the unconfirmed assumption that they caused
+these stalls.
+
+The complete human runtime log has SHA-256
+`5ecde09a6d7087342a5f131987865e3c93cda07875c5be72b566535a4be3a2bb`.
+The user confirms that other games have speaker audio. Revisit DDD's intentional
+NullAudio configuration through the normal PortMaster route; no sound fix or
+listening acceptance is established yet.
