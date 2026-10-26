@@ -3,8 +3,12 @@
 Himan explicitly prioritizes fixing attack frame drops before packaging. The
 accepted baseline is runtime `3cd3864f...` / source `f03027e8...`: original audio
 with float accumulation, the merged renderer, and the persistent quick-quit entry.
-He confirmed that static and physical Start+Select exit are fixed. Attack
-smoothness remains unaccepted. Preserve those fixes and the canonical human save.
+He confirmed that static and physical Start+Select exit are fixed. He subsequently
+accepted combat on October 26 after the combined attack candidate: "Combat worked
+fantastically." The next reported issue is skill-tree navigation; see
+`../../offline/ALTAR-BUTTONS.md`. Preserve the accepted combat/audio/quit behavior
+and the canonical human save. The sections below record the investigation and
+its validation status at each stage.
 
 ## Reproduction and attribution
 
@@ -169,4 +173,9 @@ movie, the canonical human profile and normal audio volume. Installation verifie
 the file identities, backed up the human profile, and confirmed its hashes were
 unchanged. The preceding audio/quit build remains available in the private
 rollback backup; rollback must preserve any newer human save. No distributable
-package was rebuilt or published, and human attack acceptance is still pending.
+package was rebuilt or published. Himan's subsequent completed human session
+`run-20261026-155645-11805` produced the combat acceptance noted above. Its log has
+no TypeError #1034 lines and clean Weston release. Some long update intervals
+remain in this mixed gameplay/menu session; those aggregates do not identify
+attacks or override his physical combat feedback. Skill-tree navigation remains
+unaccepted and is the next fix.
