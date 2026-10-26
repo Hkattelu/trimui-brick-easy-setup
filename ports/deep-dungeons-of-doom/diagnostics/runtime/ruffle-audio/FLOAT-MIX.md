@@ -32,7 +32,16 @@ libraries. Runtime SHA-256:
 `3cd3864feb7f664bb28364dffae1ff90364f4e576d4f8b2329fd107e893bf7a9`.
 Patch SHA-256:
 `6b3376cf51c3e81e980cb7fafebc5bf01e93b17ef9d3cef6b8cfac118ec9a743`.
-Native integration and listening results remain pending.
+Two native ordinary-launcher runs used a disposable copy of the latest human
+save at application volume zero. The log confirms floating-point accumulation
+with the same stereo I16/44100 Hz device configuration. The first run rendered
+the title; the second reopened the persistent candidate, accepted ordinary
+confirm-button input and loaded the copied progress into the world map.
+
+The first run recorded 751 callbacks after warmup, averaging 1.014 ms of callback
+work with a 21.438 ms maximum. It still logged five underruns and one POLLERR.
+The earlier probe used a different scene, so these are not an audio-cost A/B
+comparison. Audible static and attack hitching remain unverified and unresolved.
 
 ## Quit behavior
 
@@ -42,3 +51,9 @@ one second apart, followed by roughly 12 seconds of SD restoration. The next
 ordinary play entry delegates directly to the parent launcher and retains the
 candidate across exits. Exact-hash fallback restoration remains a deliberate
 maintenance operation. Saves are not rolled back with runtime files.
+
+With that entry, two short Start+Select checks reached completed parent cleanup
+in 1.14 and 1.35 seconds from the first button press. Both released the Weston
+mount and returned to the inspected NX Tools menu. The second launch reused the
+installed candidate successfully. These timings cover automated chord delivery
+and cleanup; Himan's physical-button feel and audible assessment remain pending.
