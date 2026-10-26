@@ -166,5 +166,7 @@ problem; do not resume timed combat choreography.
 The current installed candidate and quit behavior are documented in
 [`FLOAT-MIX.md`](../ruffle-audio/FLOAT-MIX.md). It preserves this renderer, adds
 opt-in saturated integer audio output, and keeps the candidate installed after
-quitting. Its human audio assessment is pending. Do not change that installation
-or interrupt a play session merely to enable additional measurements.
+quitting. Himan subsequently confirmed that the static is gone, the quit chord
+works and the game feels great; see that document's acceptance record. Preserve
+this baseline and do not interrupt a play session merely to enable additional
+measurements.

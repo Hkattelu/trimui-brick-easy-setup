@@ -41,7 +41,9 @@ confirm-button input and loaded the copied progress into the world map.
 The first run recorded 751 callbacks after warmup, averaging 1.014 ms of callback
 work with a 21.438 ms maximum. It still logged five underruns and one POLLERR.
 The earlier probe used a different scene, so these are not an audio-cost A/B
-comparison. Audible static and attack hitching remain unverified and unresolved.
+comparison. These silent runs did not establish audible quality; the subsequent
+human assessment below supplies that evidence. Attack-specific frame timings
+have not been remeasured.
 
 ## Quit behavior
 
@@ -56,4 +58,19 @@ With that entry, two short Start+Select checks reached completed parent cleanup
 in 1.14 and 1.35 seconds from the first button press. Both released the Weston
 mount and returned to the inspected NX Tools menu. The second launch reused the
 installed candidate successfully. These timings cover automated chord delivery
-and cleanup; Himan's physical-button feel and audible assessment remain pending.
+and cleanup; the subsequent human assessment confirms the physical quit behavior.
+
+## Human acceptance — October 26, 2026
+
+Himan played the installed persistent candidate and reported: "Its fixed and
+feels great! Both the static are gone and the start+select fix works!!!"
+This supersedes the pending audio and physical-quit assessment. Preserve runtime
+`3cd3864f...`, source `f03027e8...`, the merged renderer and the persistent entry
+as the accepted baseline for those fixes.
+
+The feedback confirms that the reported static disappeared and the physical
+quit chord works. It does not establish that all driver warnings disappeared,
+or supply new attack-specific frame measurements. No new hardware changes or
+save copies were made while recording acceptance; the latest live save must be
+retrieved after play before a future device update. PortMaster packaging remains
+separate work, with no game files distributed.
