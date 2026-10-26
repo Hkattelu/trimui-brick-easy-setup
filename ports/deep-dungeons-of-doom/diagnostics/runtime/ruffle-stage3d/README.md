@@ -224,3 +224,28 @@ inspected NX Redux after cleanup. The completed runtime log is SHA-256
 `678b3249808ed17c0a4a5742e69ea006008735555fa7cfe909aeca43f6f24504`.
 The diagnostic identifies submission as the next area to investigate; it does
 not itself improve performance. No inputs or listening test were requested.
+
+### Ordered-submission experiment rejected
+
+A separate private experiment retained each upload/draw pair as two command
+buffers and submitted groups at present, readback, reconfiguration or 32 draws.
+Staging chunks were closed at every draw and recalled only after submission.
+It passed the ARM64 compile check and dependency audit, but its native ordering
+fixture failed four of fourteen pixel checks. Earlier draws observed later
+uniform, vertex or index data; the render-target case also failed. Texture
+updates, readback snapshots and reconfiguration passed. The reviewer inspected
+the composite and confirmed the mismatches.
+
+Source checkpoint `15b9d57c240bd0511d35ae18a606ff8f9841388a` and runtime
+`3c9421119bbfbdf2d642fcd97ba9b113d8dfcf67c756ee3ddf6249d9f6d7b4bd` are
+rejected experiments, not install candidates. The DDD timing comparison was
+cancelled at this gate. The finite fixture exited with failure status 1,
+released its display resources and returned to NX Redux; the ordinary four-file
+installation and human save hashes remained unchanged.
+
+This reproduces the earlier same-buffer mutation failure despite separate
+command buffers. Source inspection found ordered replay in the pinned wgpu GLES
+backend, but does not establish where the failure originates. A future attempt
+needs either a minimal native graphics reproducer or separate per-draw buffer
+data. Do not repeat submission grouping alone or promote this binary. The
+human-tested pipeline-cache runtime remains the selected playtest candidate.
