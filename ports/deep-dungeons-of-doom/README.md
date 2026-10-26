@@ -18,8 +18,10 @@ pass remain pending while the user has the Brick unplugged.
 
 The accepted menu movie is `0dbeb95b...`, using runtime `4db2a603...`.
 [Menu coverage](diagnostics/offline/MENU-COVERAGE.md) records the automated checks
-and subsequent human acceptance. The one-command preparation and source archive
-still describe an earlier build and need consolidation before a player release.
+and subsequent human acceptance. The one-command movie preparer now targets this
+accepted version by default, with the untested stash candidate available only by
+explicit selection. Runtime installation and catalogue packaging remain separate
+release work; the private-install helper still uses a legacy preset.
 No PortMaster submission or publication has occurred.
 
 ## Earlier compatibility work

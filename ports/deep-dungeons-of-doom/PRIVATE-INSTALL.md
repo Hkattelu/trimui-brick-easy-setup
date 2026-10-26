@@ -4,8 +4,13 @@
 contact the Brick, replace an installation or create a redistributable game
 package. Use PowerShell 7 and keep the output outside this source checkout.
 
-For the current candidate, supply `ddd.swf` from
-[Prepare-GameCandidate.ps1](PREPARE-GAME.md), the tested pipeline-cache ARM64
+This preparer currently supports the **legacy installation**, not the accepted
+October 26 combat/menu runtime or the new stash candidate. Those newer movie
+variants are deliberately refused. Updating the runtime/dependency preset and
+validating the resulting launcher is a remaining release gate.
+
+For a legacy comparison, supply `ddd.swf` from
+[Prepare-GameCandidate.ps1](PREPARE-GAME.md) with `-Candidate Legacy`, the pipeline-cache ARM64
 Ruffle build and its matching dependency report, the reviewed portable runtime
 tree, and the three compiled ARM64 helpers. Build provenance is recorded in the
 [save-fix notes](diagnostics/runtime/ruffle-amf/README.md),
@@ -25,12 +30,13 @@ tree, and the three compiled ARM64 helpers. Build provenance is recorded in the
   -OutputDirectory C:/private/ddd-install-candidate
 ```
 
-The current movie, `7406fc2c...`, requires runtime SHA-256
+The legacy movie, `7406fc2c...`, requires runtime SHA-256
 `b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70`.
 The preparer enables its tested Stage3D cache and controller draining, disables
 diagnostic timing/batching and keeps logging at warning level. It also selects
-NullAudio, matching the deliberately silent human-play build. Audio and further
-performance work remain unresolved. Earlier recognized movies retain the older
+NullAudio, matching that historical silent human-play build. The later accepted
+build has working audio and performance fixes; this preset does not include them.
+Earlier recognized movies retain the older
 launcher settings; this preset is restricted to the recorded movie/runtime pair.
 
 Optionally pass `-ProfileDirectory` for a complete, inactive profile root

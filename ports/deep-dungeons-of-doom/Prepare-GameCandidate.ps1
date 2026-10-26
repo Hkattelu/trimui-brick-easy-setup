@@ -8,7 +8,8 @@ Keep the output private: it contains the purchased game and AIR bytecode.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$GameFile,
-    [Parameter(Mandatory)][string]$OutputDirectory
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateSet('Legacy','AcceptedMenus','StashActions')][string]$Candidate = 'AcceptedMenus'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -88,6 +89,13 @@ $chain = @(
     @('startup-save','Prepare-StartupSaveProbe.ps1','PrivateGameFile','b6826476be56847c2295440c980c24a064f352d8dc6f46e1274a8b8df8c9466b','c06c703c96cb1a3af5f006f2cb68a11f0d2d31118e5bb4cbd71d6b2951409f8e'),
     @('stash-discard','Prepare-StashDiscardProbe.ps1','FocusGameFile','c2b6ceae47b1012987290d1ceb8068eab4ac3d71021352092132e45db1b35947','7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05')
 )
+if ($Candidate -ne 'Legacy') {
+    $chain += ,@('attack-condition-guard','Prepare-AttackConditionGuard.ps1','PrivateGameFile','4cdeab5be90ba006031a30d38a31cb513658e1239e1d61c1279e2138e428bb16','8952b8ca7b5da2be30c18d6eab2bf33c757a9528d17e6bf6270a6413253c551e')
+    $chain += ,@('altar-buttons','Prepare-AltarButtons.ps1','PrivateGameFile','8ba0a7ef083cd7fe744cc59d6b5ce1a05de50ca62fed2d84b8ed261c12087f5d','0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91')
+}
+if ($Candidate -eq 'StashActions') {
+    $chain += ,@('stash-actions','Prepare-StashActions.ps1','PrivateGameFile','52d28dd6cc1cf7ee65966f038bc640ab1cb24f8a2f482b73eb8d55322fd782aa','df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804')
+}
 $helperPins = @([pscustomobject]@{
     path = 'Prepare-AirLibraryProbe.ps1'; canonicalSha256 = '79a21e17dc15a4b7b17beacc1f6a8dd06d317387ee22cf1f1a41e80a267b19c8'; rawSha256 = ''
 })
@@ -172,12 +180,17 @@ try {
     }
     $phase = 'publish-private-candidate'
     Assert-NoReparse $output
-    $candidate = Join-Path $output 'ddd.swf'
-    [IO.File]::Copy($current, $candidate, $false)
-    if ((Get-Sha $candidate) -cne $chain[-1][4]) { throw 'Final candidate copy failed verification.' }
+    $candidatePath = Join-Path $output 'ddd.swf'
+    [IO.File]::Copy($current, $candidatePath, $false)
+    if ((Get-Sha $candidatePath) -cne $chain[-1][4]) { throw 'Final candidate copy failed verification.' }
     Write-NewJson (Join-Path $output 'preparation.json') ([ordered]@{
         status = 'private-candidate-prepared'; startedAt = $started.ToString('o'); finishedAt = [DateTimeOffset]::Now.ToString('o')
-        candidate = 'ddd.swf'; candidateSha256 = $currentHash; candidateBytes = (Get-Item -LiteralPath $candidate).Length
+        candidate = 'ddd.swf'; candidateVariant = $Candidate; candidateSha256 = $currentHash; candidateBytes = (Get-Item -LiteralPath $candidatePath).Length
+        candidateEvidence = $(switch ($Candidate) {
+            'Legacy' {'Historical movie; predates the accepted combat and menu fixes.'}
+            'AcceptedMenus' {'Movie used with runtime 4db2a603... in accepted combat/audio/menu playtests; full-game coverage is not established.'}
+            'StashActions' {'Uninstalled stash candidate; PC checks only. Native rendered interactions and save/reload remain pending.'}
+        })
         originalUnchanged = $true; sourceInputs = $sourceInputs; helpers = $helperPins; steps = $completed.ToArray()
         helperDigestRule = 'Strict UTF-8 source text with CRLF normalized to LF only; game and asset digests are raw bytes.'
         preparerSha256 = Get-Sha $PSCommandPath; platform = 'Windows'; powershell = $PSVersionTable.PSVersion.ToString()
@@ -195,7 +208,7 @@ try {
         $sumBytes = [Text.UTF8Encoding]::new($false).GetBytes(($sumLines -join "`n") + "`n")
         $sumStream.Write($sumBytes, 0, $sumBytes.Length)
     } finally { $sumStream.Dispose() }
-    Write-Output "Prepared private candidate: $candidate"
+    Write-Output "Prepared private candidate: $candidatePath"
     Write-Output "SHA256: $currentHash"
 } catch {
     $failure = $_
