@@ -1,8 +1,12 @@
 # Brick controls
 
 The prepared launcher uses keyboard mappings and the game's existing button
-navigation. Analog sticks are not required by this approach. Full menu coverage
-and the physical face-button labels still need testing on the Brick.
+navigation. Analog sticks are not required by this approach. The October 26
+private skill-tree candidate has native Brick checks for the skill tree,
+Encyclopedia and Options, including save/reload and returning to a paused game.
+See the [menu coverage results](diagnostics/offline/MENU-COVERAGE.md).
+Physical feel of the new skill-tree controls and printed face-button labels
+still need user review; these checks do not establish coverage of every game menu.
 
 | Ruffle logical control | Keyboard input | Action |
 | --- | --- | --- |
@@ -14,6 +18,17 @@ and the physical face-button labels still need testing on the Brick.
 | West | Space | Use item; return focus to map / close map entry panel |
 | North | C | Character information; focus map's stash/extras buttons |
 | Start + Select together | Separate exit watcher | Quit on the chord press; holding either and tapping the other also works |
+
+The skill-tree candidate adds these contextual controls without changing combat:
+
+| Screen | Controls |
+| --- | --- |
+| Skill tree | Arrows select skills and scroll; Return buys or activates; Space cycles unlocked characters; C shows career stats; Escape closes stats or returns to the map. |
+| Encyclopedia | Left/Right changes category; Up/Down selects entries; Escape returns to the main menu or Pause, depending on where it was opened. |
+| Options | Up/Down cycles every choice in display order, including both columns; Return activates; Escape returns to the main menu. Reset confirmation uses Return for Yes and Escape for No. |
+
+The following notes retain earlier diagnostics and their limitations. Statements
+about an earlier candidate being uninstalled do not describe the latest menu trial.
 
 These face-button names are Ruffle's logical controls, not verified physical
 positions. In the October 25 ordinary run with NX's active Nintendo mapping,
