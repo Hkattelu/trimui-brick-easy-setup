@@ -39,8 +39,8 @@ in the shareable source package.
 
 The candidate combines offline startup, button-menu adaptations, the startup-save
 correction and the stash discard request. Silent logo timing remains enabled;
-this does not repair audio. The result is the same movie prepared for the current
-Brick play session. Human control feedback, later menus and earned-item saves
-remain unverified. The runtime and installation procedure are separate work, and
-the current private installer does not yet accept this final movie. This command
-does not produce a finished PortMaster package.
+this does not repair audio. This movie completed the Sewer during human play;
+the player reported lag and missing audio. Later menus and earned-item saves
+remain unverified. Continue with the [private installation preparer](PRIVATE-INSTALL.md)
+and its recorded pipeline-cache runtime to create an ordinary installation
+candidate. Neither command produces a finished PortMaster package.

@@ -88,8 +88,10 @@ for comparison. Later Back, Up-wrap, Encyclopedia and startup-save corrections
 have their own exact input requirements, documented in the links above. The
 discard helper also accepts the startup-save output and reproduces the final
 combined movie used for human play. Its adapted menus still need device checks.
-Installer support is still being consolidated; preparing the movie is not yet
-a complete player installation.
+The [private installer preparer](PRIVATE-INSTALL.md) now accepts this final movie
+with the tested pipeline-cache runtime and reproduces its silent playback and
+controller settings. The generated ordinary installation still needs its native
+startup/reload check; movie preparation alone does not install it.
 
 The offline adaptation permits the game's existing local achievement/score
 fallback when native initialization fails. Its separate ownership-failure branch

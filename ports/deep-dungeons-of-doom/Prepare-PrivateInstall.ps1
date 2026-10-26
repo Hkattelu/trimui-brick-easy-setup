@@ -72,6 +72,7 @@ $variant=switch($gameHash){
     '1cee961e1aee97345a9547ac0e55d03ad4ba6a6033b594e76ec1bfb5d24301da' {'combined-buttons-discard-local-back-up-wrap-unvalidated-candidate'}
     '1c69ba3ab597452348ab44ee5d372c1ba7689dd91d8aff8091364703f6e07233' {'combined-buttons-up-wrap-encyclopedia-back-candidate'}
     'a308ea6466305b6e9a553387f67c8f8b317edf0d0fa57f09bb47a1e0b537f3f7' {'combined-buttons-up-wrap-encyclopedia-back-silent-logo-candidate'}
+    '7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05' {'combined-buttons-startup-save-discard-silent-logo-candidate'}
     default {throw 'Use a recognized private WorldMap or combined button candidate; no original game file is overwritten.'}
 }
 $runtime=Read-File $RuntimeFile
@@ -83,6 +84,10 @@ $reportPath=Read-File $RuntimeDependencyReport
 $dependency=Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
 if($dependency.target -ne 'aarch64-unknown-linux-gnu' -or @($dependency.missing).Count -ne 0){throw 'Runtime dependency report is not a passing ARM64 report.'}
 $runtimeHash=Get-Digest $runtime
+$brickPlayCandidate=$gameHash -ceq '7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05'
+if($brickPlayCandidate -and $runtimeHash -cne 'b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70'){
+    throw 'The current combined game candidate requires its tested pipeline-cache ARM64 runtime (b381ea22...).'
+}
 $runtimeRows=@($dependency.files | Where-Object { $_.alreadyInPortableRuntime -eq $false })
 if($runtimeRows.Count -ne 1 -or $runtimeRows[0].sha256 -cne $runtimeHash){throw 'Dependency report does not identify the supplied runtime.'}
 # Require a closed, unambiguous dependency graph as well as matching file hashes.
@@ -164,6 +169,29 @@ foreach($entry in @($copyPlan.ToArray())+$savePlan){
     New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
     if($entry.shell){
         $body=[IO.File]::ReadAllText($entry.source).Replace("`r`n","`n")
+        if($brickPlayCandidate -and $entry.target -ceq 'run-game.sh'){
+            # Keep lifecycle and persistent-profile handling in the ordinary source.
+            # Reproduce the human-play settings without its trace/timing overhead.
+            $marker='export GILRS_DISABLE_UDEV=1 RUST_LOG=warn RUST_LOG_STYLE=never'
+            if(([regex]::Matches($body,[regex]::Escape($marker))).Count -ne 1){throw 'Ordinary launcher settings changed; review candidate integration.'}
+            $candidateSettings=@'
+# Current private Brick candidate: cached Stage3D and bounded controller draining.
+export RUFFLE_DDD_DRAIN_GAMEPAD=1
+export RUFFLE_DDD_STAGE3D_PIPELINE_CACHE=1
+unset RUFFLE_DDD_TIMING RUFFLE_DDD_STAGE3D_TIMING RUFFLE_DDD_STAGE3D_BATCHING
+# Audio remains deferred. An unavailable device selects Ruffle's NullAudio;
+# an ALSA null PCM can instead leave an unpaced audio worker running.
+cat > "$run/alsa-unavailable.conf" <<'ALSA'
+pcm.!default {
+    type hw
+    card "DDD_NO_AUDIO_DEVICE"
+    device 0
+}
+ALSA
+export ALSA_CONFIG_PATH="$run/alsa-unavailable.conf"
+'@
+            $body=$body.Replace($marker,$marker+"`n"+$candidateSettings.Replace("`r`n","`n"))
+        }
         [IO.File]::WriteAllText($dest,$body,[Text.UTF8Encoding]::new($false))
     } else { Copy-Item -LiteralPath $entry.source -Destination $dest }
     $hash=Get-Digest $dest
@@ -180,6 +208,8 @@ $result=[ordered]@{
     preparedAt=[DateTimeOffset]::Now.ToString('o');gameVariant=$variant;gameSha256=$gameHash;runtimeSha256=$runtimeHash
     upstreamCommit=$dependency.upstreamCommit;runtimeSourceCommit=$dependency.sourceCommit
     runtimeBuildProfile=$dependency.profile
+    brickPlaySettings=$brickPlayCandidate
+    audioMode=$(if($brickPlayCandidate){'NullAudio; deliberately silent pending audio diagnosis'}else{'Firmware ALSA route'})
     payloadFiles=$manifest.Count;copiedProfileFiles=$savePlan.Count
     deviceRoot='/mnt/SDCARD/.ports/deep-dungeons-of-doom'
     menuPath='/mnt/SDCARD/Roms/Ports (PORTS)/Deep Dungeons of Doom.sh'

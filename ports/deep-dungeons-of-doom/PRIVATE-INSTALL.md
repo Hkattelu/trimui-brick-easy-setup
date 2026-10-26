@@ -4,9 +4,10 @@
 contact the Brick, replace an installation or create a redistributable game
 package. Use PowerShell 7 and keep the output outside this source checkout.
 
-Supply the locally prepared WorldMap baseline or final combined button movie,
-the save-fix ARM64 Ruffle build and its matching dependency report, the reviewed portable runtime tree,
-and the three compiled ARM64 helpers. Build provenance is recorded in the
+For the current candidate, supply `ddd.swf` from
+[Prepare-GameCandidate.ps1](PREPARE-GAME.md), the tested pipeline-cache ARM64
+Ruffle build and its matching dependency report, the reviewed portable runtime
+tree, and the three compiled ARM64 helpers. Build provenance is recorded in the
 [save-fix notes](diagnostics/runtime/ruffle-amf/README.md),
 [exit-watcher notes](diagnostics/brick/DDD-EXIT.md),
 [audio recovery notes](diagnostics/brick/ALSA-RECOVERY.md) and
@@ -14,8 +15,8 @@ and the three compiled ARM64 helpers. Build provenance is recorded in the
 
 ```powershell
 ./Prepare-PrivateInstall.ps1 `
-  -PrivateGameFile C:/private/ddd-stash-focus.swf `
-  -RuntimeFile C:/private/arm64-dist/ruffle-amf-fixed-dist `
+  -PrivateGameFile C:/private/game-candidate/ddd.swf `
+  -RuntimeFile C:/private/arm64-dist/ruffle-ddd-pipeline-cache-dist `
   -RuntimeDependencyReport C:/private/arm64-dist/dependency-report.json `
   -PortableDirectory C:/private/portable `
   -ExitWatcherFile C:/private/ddd-exit-watch-arm64 `
@@ -23,6 +24,14 @@ and the three compiled ARM64 helpers. Build provenance is recorded in the
   -AudioRecoveryFile C:/private/libddd_alsa_poll_recovery.so `
   -OutputDirectory C:/private/ddd-install-candidate
 ```
+
+The current movie, `7406fc2c...`, requires runtime SHA-256
+`b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70`.
+The preparer enables its tested Stage3D cache and controller draining, disables
+diagnostic timing/batching and keeps logging at warning level. It also selects
+NullAudio, matching the deliberately silent human-play build. Audio and further
+performance work remain unresolved. Earlier recognized movies retain the older
+launcher settings; this preset is restricted to the recorded movie/runtime pair.
 
 Optionally pass `-ProfileDirectory` for a complete, inactive profile root
 containing `localhost/ddd-offline/ddd-offline.swf/`. Only `saveSlotData.sol` and
@@ -55,14 +64,20 @@ copy into a new location and verify every manifest hash. Ensure the loader,
 runtime, helpers and shell entries are executable. Never overwrite an active
 profile or an existing installation as part of a test.
 
-The next hardware check must cover normal Ports-menu startup, map and options
-navigation, combat, Start+Select return, display cleanup and a save/reload cycle.
-Inspect those same screens again after any corrections. The prepared candidate
-uses the save-fix-only runtime; compare the separate input-queue candidate only
-after establishing that baseline. Audio testing is deferred at the user's
-request. Human testing is still needed to judge physical button feel. Discard
-remains mouse-only; the combined candidate does not establish complete control
-coverage or full-game playability.
+The current movie/runtime pair completed the Sewer during human play, but this
+newly generated ordinary installation has not been run on the Brick. Its next
+focused check must cover ordinary startup with the copied profile, owned quit,
+cleanup and reload. Remaining adapted menus and earned-item persistence still
+need their own evidence. This preparation does not certify full-game playability.
+
+## Current candidate preparation — October 26, 2026
+
+The generated candidate contains 461 immutable manifest entries and two copied
+save files from the completed human play session. The ordinary launcher's
+manifest validator accepted the payload; shell syntax passed and both save
+copies matched their inactive inputs byte for byte. Supplying the separate
+diagnostic runtime instead of the tested runtime was rejected before creating
+output. No device was contacted or existing installation changed.
 
 ## Local preparation evidence — October 25, 2026
 
