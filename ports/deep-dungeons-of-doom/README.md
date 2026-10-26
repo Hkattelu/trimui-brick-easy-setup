@@ -2,14 +2,30 @@
 
 This is a compatibility experiment for a locally supplied, purchased copy of
 Deep Dungeons of Doom on the original TrimUI Brick with NX Redux and PortMaster.
-The private build completed the first dungeon during a physical playtest.
-The player reports improved performance and working audio, with lag and intermittent
-static still unresolved.
+The player has accepted combat responsiveness, audio, quick quit, the skill tree,
+Encyclopedia and Options after successive private playtests.
 Full-game compatibility and a complete player installation remain unverified.
 The selected route uses ARM64 Ruffle and the existing PortMaster display runtime.
 It requires no Steam client on the Brick.
 
 ## Current status — October 26, 2026
+
+The remaining reported concern is stash usability. Its controller information
+panel hid the game's Move and Discard buttons. A [focused candidate](diagnostics/offline/STASH-ACTIONS.md)
+now exposes those native actions and uses steady selection feedback. It is
+mechanically checked on PC; native rendered review and the requested final play
+pass remain pending while the user has the Brick unplugged.
+
+The accepted menu movie is `0dbeb95b...`, using runtime `4db2a603...`.
+[Menu coverage](diagnostics/offline/MENU-COVERAGE.md) records the automated checks
+and subsequent human acceptance. The one-command preparation and source archive
+still describe an earlier build and need consolidation before a player release.
+No PortMaster submission or publication has occurred.
+
+## Earlier compatibility work
+
+The following observations describe earlier builds and are retained as diagnostic
+history. Later human acceptance above supersedes their lag, static and quit issues.
 
 The first human playtest used combined movie `7406fc2c...` and runtime
 `b381ea22...`. Himan reported: “Everything seems to work great. The only problem

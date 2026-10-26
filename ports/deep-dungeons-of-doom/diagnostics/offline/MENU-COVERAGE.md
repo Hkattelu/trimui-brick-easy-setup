@@ -41,4 +41,7 @@ Screenshots, saves, logs and generated movies remain outside this source checkou
 This covers the reported skill-tree path and the requested Encyclopedia/Options
 audit. It does not certify every nested screen, every encyclopedia entry, new
 audio quality, or a full campaign. Combat, audio and the quit chord retain their
-earlier human acceptance; the new menu adaptation still needs ordinary user play.
+earlier human acceptance. Himan subsequently reported that these three screens
+"worked pretty well" during ordinary play and accepted this menu pass. His
+remaining menu concern is the stash; its investigation and uninstalled candidate
+are tracked in [STASH-ACTIONS.md](STASH-ACTIONS.md).

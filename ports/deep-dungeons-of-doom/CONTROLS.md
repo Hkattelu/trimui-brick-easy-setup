@@ -5,8 +5,13 @@ navigation. Analog sticks are not required by this approach. The October 26
 private skill-tree candidate has native Brick checks for the skill tree,
 Encyclopedia and Options, including save/reload and returning to a paused game.
 See the [menu coverage results](diagnostics/offline/MENU-COVERAGE.md).
-Physical feel of the new skill-tree controls and printed face-button labels
-still need user review; these checks do not establish coverage of every game menu.
+Himan subsequently accepted these three screens during ordinary play. Printed
+face-button labels remain unverified; this does not establish every game menu.
+
+The [stash action-menu candidate](diagnostics/offline/STASH-ACTIONS.md) changes
+Confirm from an immediate transfer to item inspection, then a visible Move or
+Discard choice. It is prepared on PC and has not been installed or rendered on
+the Brick. The stash notes below describe the preceding build.
 
 | Ruffle logical control | Keyboard input | Action |
 | --- | --- | --- |
