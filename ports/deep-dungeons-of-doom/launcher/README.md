@@ -64,7 +64,7 @@ West to Space, North to C, and the two trigger buttons to Left/Right. Start and
 Select are absent. In the pinned Ruffle source, a nonempty custom map replaces
 the default map, and unmapped gamepad events are ignored. The separate quit
 watcher observes the uniquely named `TRIMUI Player1` evdev device and requires
-holding Start+Select for 800 ms. If it cannot start or later disappears while the
+pressing Start+Select together. If it cannot start or later disappears while the
 game is still running, the child stops its own runtime and returns through the
 parent cleanup. Physical Nintendo face-button positions still require a Brick
 check; the labels here refer to Ruffle's gamepad event names.

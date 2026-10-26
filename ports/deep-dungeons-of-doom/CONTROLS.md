@@ -13,7 +13,7 @@ and the physical face-button labels still need testing on the Brick.
 | East | Escape | Back / main menu |
 | West | Space | Use item; return focus to map / close map entry panel |
 | North | C | Character information; focus map's stash/extras buttons |
-| Start + Select together | Separate exit watcher | Revised helper quits on the chord press; previous candidate required 800 ms |
+| Start + Select together | Separate exit watcher | Quit on the chord press; holding either and tapping the other also works |
 
 These face-button names are Ruffle's logical controls, not verified physical
 positions. In the October 25 ordinary run with NX's active Nintendo mapping,

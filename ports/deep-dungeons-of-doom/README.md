@@ -44,8 +44,11 @@ Start+Select did not quit that session: the recorded short Select taps while
 Start was held did not meet the helper's 800 ms hold requirement. The session
 was recovered by signaling only the verified DDD process. NX returned and all
 461 ordinary installation entries passed. A revised press-based chord helper
-passes host and native disposable-process checks; player-launcher integration
-is next. Home is not currently wired to quit. Preserve the latest human save.
+passes host and native disposable-process checks and a silent ordinary-launcher
+check with a copied profile. The guarded short chord returned to NX and restored
+all baseline files. The untimed Tools → DDD Play Test candidate now includes it,
+with the latest human save backed up and unchanged. Physical use remains to be
+confirmed. Home is not currently wired to quit.
 
 The table below retains the earlier focused checks and their remaining limits.
 

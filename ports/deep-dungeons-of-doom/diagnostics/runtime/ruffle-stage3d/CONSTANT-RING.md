@@ -138,3 +138,13 @@ all 461 installation entries passed, and available memory remained about
 732 MiB. This candidate is ready through Tools → DDD Play Test; sound, transition
 smoothness and dungeon-exit behavior still require the user's normal play.
 All of its staging and restore files reside on the SD card.
+
+That follow-up has now received human feedback: music and sound are audible and
+improve the experience, but the player still reports lag, intermittent static,
+and missing visible focus on the dungeon-entry Back/Go buttons. The run recorded
+two ALSA POLLERR errors. They are a diagnostic lead, not a confirmed explanation
+of the static. Its failed physical quit attempts were short Select taps while
+Start was held, below the old helper's 800 ms threshold. See the
+[exit correction](../../brick/DDD-EXIT.md) for recovery and integrated testing of
+the press-based replacement. The current audio path remains unchanged while the
+static is investigated; this feedback does not establish full quality acceptance.

@@ -76,8 +76,17 @@ menu was inspected. The latest saved files were backed up without rollback.
 The revised source removes that hold requirement. Its disposable-process test
 passed on both the host and the Brick, including press/release in one read,
 single-button rejection, startup release and overrun guards. The production
-ARM64 binary loaded with the isolated loader. This is mechanical validation;
-the new helper still needs integration into the next ordinary play candidate.
+ARM64 binary loaded with the isolated loader.
+
+The integrated silent run `run-20261026-121510-5034` then used the ordinary
+NX/PortMaster launcher, runtime `3d8a8e5c...`, movie `7406fc2c...` and a separate
+profile copy. A guarded synthetic Start press followed by a 160 ms Select tap
+produced the exit-request log, child/parent 143 and `westonMountReleased=yes`.
+NX returned, all 461 baseline entries were restored, and the canonical human
+profile hashes were unchanged. The new production helper has SHA-256
+`3f519514adf9abc55bfdfedd53be5a942796a0b3efc3262b7be2eb404473cb4b`.
+This establishes the integrated short-chord path; physical use remains a human
+check. No game controls, mixer settings or save data were changed by the fix.
 
 The following evidence describes the previous hold-based version:
 
