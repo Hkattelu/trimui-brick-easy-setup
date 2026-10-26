@@ -248,4 +248,14 @@ command buffers. Source inspection found ordered replay in the pinned wgpu GLES
 backend, but does not establish where the failure originates. A future attempt
 needs either a minimal native graphics reproducer or separate per-draw buffer
 data. Do not repeat submission grouping alone or promote this binary. The
-human-tested pipeline-cache runtime remains the selected playtest candidate.
+human-tested pipeline-cache runtime remains the fallback.
+
+### Constant-ring follow-up
+
+The [constant-ring experiment](CONSTANT-RING.md) gives each draw its own program
+constant regions while keeping vertex/index submission barriers. It passes all
+fourteen native fixture checks and renders the DDD title correctly. One
+same-binary title comparison recorded 19.440 ms per present with the change
+versus 21.445 ms without it. CPU clocks varied, and combat feel remains
+unverified. This is a candidate for ordinary play feedback, not a claim that
+the reported lag is fixed. The SDL frontend remains a separate future option.

@@ -65,6 +65,7 @@ establish physical control feel, sound quality or full-game compatibility.
 - [Save-reference fix and ARM build](diagnostics/runtime/ruffle-amf/README.md)
 - [Separate input timing candidate](diagnostics/runtime/ruffle-input/README.md)
 - [Pipeline-cache candidate and native comparison limits](diagnostics/runtime/ruffle-stage3d/README.md)
+- [Constant-ring renderer candidate and title comparison](diagnostics/runtime/ruffle-stage3d/CONSTANT-RING.md)
 - [Controller and deferred audio findings](diagnostics/offline/CONTROLLER-AUDIO.md)
 
 ## Local preparation and source package
