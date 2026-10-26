@@ -208,4 +208,19 @@ passed. The guarded dist build completed with two jobs, fat LTO and one codegen
 unit. The stripped binary is 27,818,680 bytes, SHA-256
 `118d5c1213cb816c4085735858633cbb2f773d67b6aec81c8c5c46089fa90db1`.
 Its 16-object dependency audit found no missing requirements or new libraries.
-Native execution and the resulting hotspot measurements remain pending.
+The 90-second native title-only run `run-20261026-100348-29187` completed with
+the diagnostic enabled and the final private movie `7406fc2c...`. After excluding
+the first warmup report, 41 complete intervals covered 82.987 seconds and 1,897
+Stage3D presents at 1024 x 768 with one sample. Mean command wall time was
+22.549 ms per present, including 21.557 ms in DrawTriangles. Submission accounted
+for 19.609 ms; pipeline preparation was 0.994 ms, vertex uploads 0.140 ms and
+program-constant updates 0.341 ms. These are title-screen measurements, not combat
+timings or presented FPS. The captured frame showed the DDD logo correctly.
+
+The deadline ended the game and parent with status 130. The original four-file
+installation was restored, all 461 manifest entries passed, both the ordinary
+profile and the human play profile retained their exact hashes, and the reviewer
+inspected NX Redux after cleanup. The completed runtime log is SHA-256
+`678b3249808ed17c0a4a5742e69ea006008735555fa7cfe909aeca43f6f24504`.
+The diagnostic identifies submission as the next area to investigate; it does
+not itself improve performance. No inputs or listening test were requested.
