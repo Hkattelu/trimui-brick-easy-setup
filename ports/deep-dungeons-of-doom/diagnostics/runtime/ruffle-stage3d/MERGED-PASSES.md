@@ -1,8 +1,8 @@
 # Merged Stage3D render passes — October 26, 2026
 
-This opt-in experiment combines compatible draws into a render pass. It is
-separate from the installed human-play candidate. The native ordering fixture
-passes, and a title-only comparison supports an ordinary-launcher trial.
+This opt-in experiment combines compatible draws into a render pass. The native
+ordering fixture and ordinary-launcher smoke check pass. It is now selected for
+the next untimed human playtest; user acceptance is pending.
 
 ## Source and behavior
 
@@ -95,3 +95,32 @@ remained unchanged. Large payloads stayed on the SD card.
 
 Audio static and dungeon-entry selection feedback remain open issues. No
 audible-quality claim follows from these silent renderer checks.
+
+## Ordinary-launcher integration
+
+Run `run-20261026-130933-14633` used the actual Tools entry and ordinary display
+parent, the new runtime, the unchanged private movie and a separately copied
+latest save. Application volume was zero, with the real audio backend still
+active. It resumed the dungeon; the actual dungeon and Pause renders were
+inspected. The raw 304 button opened Pause under NX's Nintendo mapping. An
+earlier raw 305 press was Return, not Escape, and did not open Pause. No combat
+sequence or floor progression was driven.
+
+Holding Start and pressing Select for about 160 ms triggered the guarded exit
+watcher. Child and parent returned 143, Weston was released, NX returned and
+all 461 baseline manifest entries were restored. The canonical human save was
+unchanged. Existing partly drawn HUD numerals also appear in the older combined
+candidate's startup capture; this pass does not claim to fix that visual issue.
+
+The smoke log records ten ALSA underrun messages and one POLLERR. Muting the
+application does not bypass decoding/output work. These errors are a concrete
+audio investigation lead, not proof of the cause of every reported static burst.
+
+The next untimed Tools → DDD Play Test uses runtime `f23f1233...`, movie
+`7406fc2c...`, original audio enabled, the short-chord helper and the canonical
+human profile. Its two save files were backed up and verified unchanged during
+installation, and all 461 candidate manifest entries passed. The device was
+left at NX and the reservation released. The transaction restores baseline
+files on exit and is one-shot; use fresh transaction paths for a future install.
+Physical quit behavior, combat smoothness, transitions and audible quality still
+need normal-play feedback. Do not represent the title timing as a combat result.

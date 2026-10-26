@@ -61,6 +61,12 @@ passed an expanded 26-pixel fixture in both modes. A same-binary title compariso
 reduced measured main-loop wall time from 33.521 to 26.378 ms, with identical
 captured images and clean returns to NX. This supports a normal-play trial;
 it does not yet establish smoother combat or fix audio static.
+The ordinary-launcher smoke then resumed a copy of the latest dungeon save,
+rendered Pause and exited with the short Start+Select chord. NX returned and
+all 461 baseline manifest entries were restored. The new renderer is now armed
+in the untimed Tools playtest with original audio and the latest human save
+preserved. Physical feedback is pending. Ten underruns and one POLLERR in the
+muted real-audio smoke provide a lead for the remaining static investigation.
 
 The table below retains the earlier focused checks and their remaining limits.
 
