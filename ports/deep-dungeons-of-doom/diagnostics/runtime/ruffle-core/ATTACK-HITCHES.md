@@ -99,3 +99,38 @@ This is a measured reduction in one contributor, not acceptance of attack feel.
 Game-side animation updates still reach roughly 100–130 ms around attacks, so
 further attribution continues before an ordinary human playtest. Packaging is
 still deferred.
+
+## Repeated condition errors during hits
+
+Further private timing narrowed the remaining delay through the player's first
+attack-frame callback to achievement event handling. The `beastSlayer` and
+`killer` conditions repeatedly throw TypeError #1034 while coercing an old saved
+value to `Vector.<*>`. Formatting and reporting the caught errors takes about
+3–5 ms each, repeated across several events per hit. The raw current save already
+contains references from those condition values to an unrelated plain object.
+This is not evidence that every save reference is correct; the earlier LSO map
+fix does not reconstruct historical data that was already written incorrectly.
+
+A private candidate adds a type guard to the condition membership operator. Its
+first argument accepts Object, checks the original vector type, and returns false
+for invalid inputs before entering the unchanged membership loop. The previous
+caught-error path also returned false. It neither fabricates achievement progress
+nor rewrites the save. Correct vector inputs retain their original checks. The
+patched movie is nine bytes larger. Whole-file reversal, original-loop identity,
+parsed method/signature-only identity and stack/scope/control-flow checks pass.
+
+The instrumented control `batch-on-XX7PGGML` and guarded candidate
+`batch-on-XXERWfyT` both used the sliced-GC binary and the same copied save and
+five scheduled attack inputs. The repeated coercion errors disappeared. Maximum
+Starling advance times in the five attack windows were 117/93/130/142/143 ms in
+the control and 38/30/36/41/35 ms with the guard. Corresponding reported tick
+maxima were approximately 237/143/186/232/203 ms and 158/81/98/97/61 ms.
+These short runs have the same timing and randomness limitations described above;
+the extra error-attribution traces also add some overhead to the control.
+
+Both native runs completed with child/parent exit 0 and released Weston. The
+guarded run's peak resident high-water mark was 212,804 KiB, versus 215,188 KiB
+in the control. A capture taken after cleanup was black, so it is not accepted
+as rendered gameplay evidence. A normal-build rendered check, focused guard
+regression and save reload are still required. The accepted installed player and
+canonical save have not been replaced. Human attack feel remains unaccepted.
