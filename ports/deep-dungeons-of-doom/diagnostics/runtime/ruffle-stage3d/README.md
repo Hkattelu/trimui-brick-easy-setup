@@ -168,3 +168,44 @@ earlier runtime and movie. This trial supports the next uninstrumented candidate
 check, not complete menu coverage, later-game save validation or PortMaster
 catalog readiness. The final private log is SHA-256
 `e31a19b04ebcb212fc62baeaa2900a8cb984e5cebd2ccfb6f56b2bdb8e350b93`.
+
+## Measurements after physical play — October 26
+
+The first human playtest completed the Sewer and reported working controls with
+noticeable lag. During 74 complete report intervals covering 78.782 seconds of
+combat, the runtime recorded 611 update loops. The mean game tick was 114.303 ms;
+movie composition averaged 5.654 ms, frontend rendering 8.066 ms and input polling
+0.287 ms. The input drain never reached its limit. This locates most remaining
+cost inside the tick, which includes Starling's Stage3D rendering, but does not
+identify a specific expensive command.
+
+[`stage3d-timing.patch`](stage3d-timing.patch) adds optional command and draw-phase
+measurements on top of the pipeline-cache source above. Its SHA-256 is
+`be62afa9b47ed37839083d40e19d9520694c34359ed78e826744efeff8f088cc`.
+The local source checkpoint is `724690d5fca7678e0497a80c6d860a8d5932a693`,
+whose parent is the cache checkpoint `eb3a0eba...`. It does not include the
+later batching experiment. Apply it after `pipeline-cache.patch`.
+
+Only `RUFFLE_DDD_STAGE3D_TIMING=1` enables the measurements. Include
+`ddd_stage3d_timing=info` in `RUST_LOG` to receive reports. Each context reports
+at a `present` boundary after at least two monotonic seconds. The arrays contain
+counts, total milliseconds and maximum milliseconds in this order:
+
+1. DrawTriangles, index upload, vertex upload, program constants, texture upload,
+   back-buffer configuration and other commands.
+2. Pipeline preparation, staging preparation, pass encoding, submission and
+   staging recall. These five measurements are included in DrawTriangles time.
+3. Present.
+
+Reports also include the current back-buffer dimensions and sample count.
+They are overlapping wall-time measurements; submission can include driver work
+or waiting and is not a GPU timer. Disabled measurements take no clock samples.
+The patch preserves the existing commands, submission order and buffer contents.
+It is diagnostic code, not a performance improvement.
+
+The report accumulation/reset test and offline ARM64 desktop compile check
+passed. The guarded dist build completed with two jobs, fat LTO and one codegen
+unit. The stripped binary is 27,818,680 bytes, SHA-256
+`118d5c1213cb816c4085735858633cbb2f773d67b6aec81c8c5c46089fa90db1`.
+Its 16-object dependency audit found no missing requirements or new libraries.
+Native execution and the resulting hotspot measurements remain pending.

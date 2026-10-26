@@ -75,6 +75,7 @@ $entries = [ordered]@{
     'diagnostics/runtime/ruffle-input/runtime-timing-and-gamepad-drain.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/runtime-timing-and-gamepad-drain.patch')
     'diagnostics/runtime/ruffle-stage3d/README.md' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-stage3d/README.md')
     'diagnostics/runtime/ruffle-stage3d/pipeline-cache.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-stage3d/pipeline-cache.patch')
+    'diagnostics/runtime/ruffle-stage3d/stage3d-timing.patch' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-stage3d/stage3d-timing.patch')
     'diagnostics/runtime/ruffle-input/gamepad_queue.rs' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/gamepad_queue.rs')
     'diagnostics/runtime/ruffle-input/InputTimingProbe.as' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/InputTimingProbe.as')
     'diagnostics/runtime/ruffle-input/BuildInputTimingProbe.java' = (Join-Path $PSScriptRoot 'diagnostics/runtime/ruffle-input/BuildInputTimingProbe.java')
