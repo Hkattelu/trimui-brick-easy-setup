@@ -31,7 +31,7 @@ using System.IO;
 using System.Security.Cryptography;
 public static class DDDAltarButtons {
     const string InputHash="8952b8ca7b5da2be30c18d6eab2bf33c757a9528d17e6bf6270a6413253c551e";
-    const string OutputHash="0e4e7bbe1f55829ce69e85411ba587d5d67c3e64a045cef3e95ca373773f54cd";
+    const string OutputHash="0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91";
     const int TagLength=27931473;
     static string Hash(byte[] b){return Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant();}
     static void Need(bool test,string why){if(!test)throw new InvalidDataException(why);}
@@ -62,7 +62,7 @@ public static class DDDAltarButtons {
         int[] lengths={33,623,467,188};
         string[] headers={"f2010101090a21","a42a04120809ef04","a52a06070809d303","cb2a03010809bc01"};
         string[] oldHashes={"ebfa495c536511e62d9ff52ab3da435de2a008a49672535cdc59140c1cabe980","0f4427a5ec2ebd91818bc2d385f630cb915e88fd68a20a6f99a70e31a7dff439","94a8431feed6d97745dd5f8a2704a4a980b6c46e63396bd70d6a1286268ee791","b148d35e2004461071925b44684b8dbdd82ea85b08b8db616db094025c760b46"};
-        string[] newHashes={"09ed133eec8a02e8e977fc00f31e048ef3004bc18c66e4b9d8f8a6a44fe6efc1","3b8237fb65081a0bb902eba47cd652b1d5bfc511a8d0675367f7dbe077cf5b4e","2b8da026b5e0e27314261e1aebe14a04bb667e2d8a2686fdee1b7a6ab1185c23","86142a926bb5227fac6c724f1fe8773524565214b653d20e021893cc5a1be6b2"};
+        string[] newHashes={"09ed133eec8a02e8e977fc00f31e048ef3004bc18c66e4b9d8f8a6a44fe6efc1","3b8237fb65081a0bb902eba47cd652b1d5bfc511a8d0675367f7dbe077cf5b4e","e1f908bc2e9d8262e84db355e160b45801896a34d4a40324cdd90e865f515b50","86142a926bb5227fac6c724f1fe8773524565214b653d20e021893cc5a1be6b2"};
         byte[][] before=new byte[4][],after=new byte[4][];
         for(int i=0;i<4;i++){
             byte[] header=Convert.FromHexString(headers[i]);
@@ -79,7 +79,8 @@ public static class DDDAltarButtons {
                 Patch(code,584,"14120000","29290202");
             }else if(i==2){
                 // Enable input unless the HUD has opened a modal this same update.
-                Patch(code,129,"60026692226002669022143b0100","d066e62066aa03113e0100020202");
+                // hasSubScene is a method: call it, rather than testing its function object.
+                Patch(code,129,"60026692226002669022143b0100","d066e62046aa0300113d01000202");
                 // Stats leaves the existing skill scroll target intact.
                 Patch(code,150,"11040100","11300100");
             }else{

@@ -32,7 +32,16 @@ Only four method bodies change: Scene's contextual Back getter (242), initial
 skill selection (5412), skill navigation (5413), and skill-tree HUD input (5451).
 Method metadata and constant pools remain unchanged. The output grows ten bytes
 to 28,620,982 bytes with SHA-256
-`0e4e7bbe1f55829ce69e85411ba587d5d67c3e64a045cef3e95ca373773f54cd`.
+`0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91`.
+
+The first hardware trial exposed an error in the new modal guard: it read the
+`hasSubScene` function object instead of calling the method, which blocked all
+directions. The corrected guard calls `hasSubScene()` and retains the same
+method length. On the corrected movie, native Brick checks passed directional
+selection and scrolling, character cycling, stats/Back, two purchases, changing
+the active skill, insufficient-funds dismissal and purchase persistence after
+restart. These checks used a silent, copied profile; physical feel is still
+awaiting Himan's review.
 
 Private independent preparation and the PowerShell helper produce identical
 bytes. Whole-file reverse recovery, four-method-only parsed identity, branch
