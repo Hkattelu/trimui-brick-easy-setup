@@ -56,6 +56,12 @@ upload-time reduction moved to presentation, leaving only a small total-loop
 improvement. It remains separate from the installed player candidate; the lag
 report is still open.
 
+The subsequent [merged render-pass experiment](diagnostics/runtime/ruffle-stage3d/MERGED-PASSES.md)
+passed an expanded 26-pixel fixture in both modes. A same-binary title comparison
+reduced measured main-loop wall time from 33.521 to 26.378 ms, with identical
+captured images and clean returns to NX. This supports a normal-play trial;
+it does not yet establish smoother combat or fix audio static.
+
 The table below retains the earlier focused checks and their remaining limits.
 
 | Area | Evidence and remaining work |
