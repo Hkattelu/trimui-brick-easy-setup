@@ -116,11 +116,55 @@ The smoke log records ten ALSA underrun messages and one POLLERR. Muting the
 application does not bypass decoding/output work. These errors are a concrete
 audio investigation lead, not proof of the cause of every reported static burst.
 
-The next untimed Tools → DDD Play Test uses runtime `f23f1233...`, movie
+The subsequent untimed Tools → DDD Play Test used runtime `f23f1233...`, movie
 `7406fc2c...`, original audio enabled, the short-chord helper and the canonical
 human profile. Its two save files were backed up and verified unchanged during
 installation, and all 461 candidate manifest entries passed. The device was
 left at NX and the reservation released. The transaction restores baseline
 files on exit and is one-shot; use fresh transaction paths for a future install.
-Physical quit behavior, combat smoothness, transitions and audible quality still
-need normal-play feedback. Do not represent the title timing as a combat result.
+The following feedback supersedes that pending assessment. Do not represent the
+title timing as a combat result.
+
+## Human combat feedback and remaining stalls
+
+Himan reports that the merged renderer is significantly smoother and feels fairly
+good, and he defeated the Monastery boss. Attacks still visibly drop frames,
+especially early in play; bonus screens produce harsh static. The exit chord
+eventually worked but felt frozen. This is acceptance of a substantial improvement,
+not acceptance of the remaining performance or audio quality.
+
+The completed session `run-20261026-132510-7956` contains 288 one-second runtime
+reports. Excluding reports within ten seconds of the first report leaves 278
+reports and 4,414 measured loop iterations. Totals are 212.133 seconds in
+`player.tick`, 34.589 seconds in later movie rendering, and 37.314 seconds in
+frontend GUI rendering. Tick and movie times are contained in the 247.867-second
+loop measurement; GUI rendering occurs separately from that measured loop.
+These are wall times, not additive CPU costs or presented frame rates.
+
+The largest remaining tick is 281.723 ms. Several early ticks exceed 180–230 ms;
+another reaches 276.349 ms near the end. The largest measured input-dispatch
+operation is 5.028 ms. Dispatch cost is not button-to-screen latency: a slow tick
+can delay the next input poll. The logs contain physical input edges but no
+authoritative attack markers, so individual stalls cannot be labeled attacks.
+
+Source inspection confirms that `player.tick` includes frame catch-up,
+ActionScript/Starling rendering, timers, stream work and audio maintenance.
+`movie_ms` measures a later render phase; a large tick does not by itself prove
+an interpreter bottleneck. The active pipeline cache already includes shader
+identity, compilation inputs, vertex layout and pipeline state. No cache defect
+was established by this inspection, and no speculative scheduling or cache
+change follows from these aggregate timings.
+
+The next useful ordinary-play capture can enable the already-built
+`RUFFLE_DDD_STAGE3D_TIMING=1` with `ddd_stage3d_timing=info`. Compare its command,
+present and pipeline-preparation totals and present counts with the matching
+tick intervals. This needs neither a new runtime nor a newly instrumented game
+movie. Different report boundaries prevent treating near timestamps as exact
+per-attack attribution. Retain normal play and the player's report of the first
+problem; do not resume timed combat choreography.
+
+The current installed candidate and quit behavior are documented in
+[`FLOAT-MIX.md`](../ruffle-audio/FLOAT-MIX.md). It preserves this renderer, adds
+opt-in saturated integer audio output, and keeps the candidate installed after
+quitting. Its human audio assessment is pending. Do not change that installation
+or interrupt a play session merely to enable additional measurements.
