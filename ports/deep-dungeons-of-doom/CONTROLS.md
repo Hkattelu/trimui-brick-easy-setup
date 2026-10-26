@@ -13,7 +13,7 @@ and the physical face-button labels still need testing on the Brick.
 | East | Escape | Back / main menu |
 | West | Space | Use item; return focus to map / close map entry panel |
 | North | C | Character information; focus map's stash/extras buttons |
-| Start + Select held together | Separate exit watcher | Quit to NX Redux after 800 ms |
+| Start + Select together | Separate exit watcher | Revised helper quits on the chord press; previous candidate required 800 ms |
 
 These face-button names are Ruffle's logical controls, not verified physical
 positions. In the October 25 ordinary run with NX's active Nintendo mapping,
@@ -78,7 +78,7 @@ interaction and save/reload checks remain outstanding.
 Start and Select are omitted from the launcher's game mapping so that the quit
 chord does not also confirm or back out of a game screen. In the pinned Ruffle
 source, a nonempty custom map replaces the default mapping. The separate watcher
-requires both buttons held, guards its runtime identity and handles controller
+accepts the second button's press, guards its runtime identity and handles controller
 resynchronization; it does not exclusively grab the controller.
 
 Controlled Brick tests established attack, floor navigation and the quit chord

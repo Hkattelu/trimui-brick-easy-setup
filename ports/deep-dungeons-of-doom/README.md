@@ -3,7 +3,8 @@
 This is a compatibility experiment for a locally supplied, purchased copy of
 Deep Dungeons of Doom on the original TrimUI Brick with NX Redux and PortMaster.
 The private build completed the first dungeon during a physical playtest.
-The player reported that it worked well, with lag and missing audio still unresolved.
+The player reports improved performance and working audio, with lag and intermittent
+static still unresolved.
 Full-game compatibility and a complete player installation remain unverified.
 The selected route uses ARM64 Ruffle and the existing PortMaster display runtime.
 It requires no Steam client on the Brick.
@@ -33,8 +34,18 @@ kill. Ten obsolete diagnostic staging folders occupied about 459 MiB in the
 RAM-backed `/tmp`; they have now been copied to the SD card, verified and removed
 from RAM. Available memory rose from 272 to 731 MiB. The next play session must
 check the transitions and exit again with that avoidable pressure removed.
-Other games have working speaker audio, according to the user. DDD's audio path
-is being revisited; audible playback is not yet confirmed.
+The next untimed session confirmed audible music and sound through normal
+PortMaster routing. Himan finds it much better with audio, but still reports lag,
+bursts of static and no visible selection on the dungeon-entry Back/Go buttons.
+The log records two ALSA POLLERR errors; their relationship to the static is not
+yet established. This remains partial progress, not acceptance of sound quality.
+
+Start+Select did not quit that session: the recorded short Select taps while
+Start was held did not meet the helper's 800 ms hold requirement. The session
+was recovered by signaling only the verified DDD process. NX returned and all
+461 ordinary installation entries passed. A revised press-based chord helper
+passes host and native disposable-process checks; player-launcher integration
+is next. Home is not currently wired to quit. Preserve the latest human save.
 
 The table below retains the earlier focused checks and their remaining limits.
 
@@ -46,7 +57,7 @@ The table below retains the earlier focused checks and their remaining limits.
 | Saves | The ARM64 runtime passed the save-reference regression. The startup-save correction preserved the 92.45-second checkpoint through two no-movement launches and saved 169.12 seconds after an ordinary floor move. Player values and all 32 reference aliases remained intact. The combined candidate later recorded a normal death and retained completed tutorial flags. These trials used separate profiles and preserved the ordinary save. Nonempty inventory and later progression remain unverified. |
 | Normal launcher | The ordinary entry is installed and launched through NX's existing Ports wrapper. The updated quit handling returned the actual termination status 143 on the Brick, restored NX and released owned processes, sockets and the Weston mount. |
 | Input performance | Short taps repeated with the older ordinary runtime. A frame probe localized most cost to Starling rendering. The pipeline-cache candidate recorded lower render times and passed focused short-tap checks; disabling the cache restored long render times. Varying CPU limits prevent a precise speedup claim. The human-play build uses this candidate and is still noticeably laggy. |
-| Audio | Earlier DDD and firmware tone tests were inaudible. The user now confirms other games have sound. An untimed follow-up is installed with normal PortMaster audio routing and standard application volume; audible playback still needs confirmation. |
+| Audio | The ordinary follow-up with normal PortMaster routing and standard application volume is audible, confirmed by the user. Music improves play, but intermittent static remains. |
 
 USB reconnected and the isolated ARM save regression passed on October 25.
 The combined startup-save/discard build was used for human play with a separate

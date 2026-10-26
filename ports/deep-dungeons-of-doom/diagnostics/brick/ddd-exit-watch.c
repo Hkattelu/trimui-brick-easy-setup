@@ -12,21 +12,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
-#include <time.h>
 #include <unistd.h>
 
-#define HOLD_NS 800000000LL
 #define COMMAND_BYTES 8192
 static volatile sig_atomic_t stopping;
 struct target { pid_t pid; unsigned long long start; size_t size; char command[COMMAND_BYTES]; };
-struct chord { int select_down, start_down, armed, dropped; int64_t since; };
+struct chord { int select_down, start_down, armed, dropped, requested; };
 
 static void stop_watch(int signal_number) { (void)signal_number; stopping = 1; }
-static int64_t now_ns(void) {
-    struct timespec value;
-    if (clock_gettime(CLOCK_MONOTONIC, &value)) return -1;
-    return (int64_t)value.tv_sec * 1000000000LL + value.tv_nsec;
-}
 static ssize_t proc_read(pid_t pid, const char *name, char *buffer, size_t capacity) {
     char path[64];
     snprintf(path, sizeof(path), "/proc/%ld/%s", (long)pid, name);
@@ -86,7 +79,7 @@ static int load_target(struct target *target, const char *runtime, const char *m
     }
     return runtime_count == 1 && movie_count == 1 && last && !strcmp(last, movie) && same_target(target);
 }
-static void update_chord(struct chord *chord, const struct input_event *event, int64_t now) {
+static void update_chord(struct chord *chord, const struct input_event *event) {
     if (chord->dropped) {
         if (event->type == EV_SYN && event->code == SYN_REPORT) chord->dropped = 0;
         return; /* Discard the entire stale packet, including key releases. */
@@ -96,7 +89,7 @@ static void update_chord(struct chord *chord, const struct input_event *event, i
         chord->select_down = chord->start_down = 1;
         chord->armed = 0;
         chord->dropped = 1;
-        chord->since = 0;
+        chord->requested = 0;
         return;
     }
     if (event->type != EV_KEY || event->value < 0 || event->value > 2) return;
@@ -104,8 +97,11 @@ static void update_chord(struct chord *chord, const struct input_event *event, i
     else if (event->code == BTN_START) chord->start_down = event->value != 0;
     else return;
     if (!chord->select_down && !chord->start_down) chord->armed = 1;
-    if (!chord->armed || !chord->select_down || !chord->start_down) chord->since = 0;
-    else if (!chord->since) chord->since = now;
+    /* Neither button is mapped into DDD. Accept a fresh second-button press,
+     * including Start held while Select is tapped, in either order. Latch it
+     * across a release in the same read; repeats alone must never request exit. */
+    if (chord->armed && chord->select_down && chord->start_down && event->value == 1)
+        chord->requested = 1;
 }
 static int watch_events(int fd, const struct target *target, pid_t parent, struct chord chord) {
     unsigned char bytes[sizeof(struct input_event) * 16];
@@ -116,8 +112,6 @@ static int watch_events(int fd, const struct target *target, pid_t parent, struc
         int ready = poll(&input, 1, 20);
         if (ready < 0) { if (errno == EINTR) continue; return 3; }
         if (input.revents & (POLLERR | POLLHUP | POLLNVAL)) return 3;
-        int64_t now = now_ns();
-        if (now < 0) return 3;
         if (input.revents & POLLIN) {
             ssize_t count = read(fd, bytes + used, sizeof(bytes) - used);
             if (count < 0) { if (errno == EAGAIN || errno == EINTR) continue; return 3; }
@@ -127,13 +121,13 @@ static int watch_events(int fd, const struct target *target, pid_t parent, struc
             while (used - at >= sizeof(struct input_event)) {
                 struct input_event event;
                 memcpy(&event, bytes + at, sizeof(event));
-                update_chord(&chord, &event, now);
+                update_chord(&chord, &event);
                 at += sizeof(event);
             }
             memmove(bytes, bytes + at, used - at);
             used -= at;
         }
-        if (chord.since && now - chord.since >= HOLD_NS) {
+        if (chord.requested) {
             if (stopping || getppid() != parent || !same_target(target)) return 4;
             if (kill(target->pid, SIGTERM)) return 4;
             fprintf(stderr, "DDD exit requested for the verified runtime process.\n");

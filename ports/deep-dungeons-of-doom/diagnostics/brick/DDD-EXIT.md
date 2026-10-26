@@ -1,9 +1,10 @@
 # Owned exit watcher
 
 `ddd-exit-watch.c` reads the named `TRIMUI Player1` evdev device without an
-exclusive grab. Holding Select (314) and Start (315) together for 800 ms requests
-`SIGTERM` for one verified runtime process. The game continues to receive both
-buttons; short presses and ordinary game input remain available.
+exclusive grab. Pressing Select (314) and Start (315) together requests `SIGTERM`
+for one verified runtime process. Holding either and tapping the other works;
+there is no hold timer. Neither button is mapped to a game action in the private
+player launcher. Single-button presses do not quit. Home is not a quit shortcut.
 
 The caller supplies the runtime PID, its `/proc/PID/stat` start-time field, the
 exact absolute runtime path, and the exact absolute movie path. The watcher
@@ -34,7 +35,7 @@ On the Brick's Linux 4.9 kernel, the identity check and `kill` are not atomic;
 the repeated checks narrow PID reuse races but cannot provide a pidfd guarantee.
 
 Exit codes: 0 means an exit request was sent or the watcher was stopped; 2 means
-invalid arguments; 3 means an input/clock error; 4 means target/parent identity
+invalid arguments; 3 means an input error; 4 means target/parent identity
 changed. A requested termination does not establish that the game saved its
 latest progress. Validate normal saving and relaunch separately in the isolated
 profile before offering this as the final player launcher.
@@ -51,8 +52,8 @@ cc -std=c11 -O2 -Wall -Wextra -Werror tests/test-exit-watch.c -o "$test_dir/test
 
 Use the absolute test executable path as shown: its own disposable child is the
 verified runtime fixture, and runtime paths must be absolute. The test supplies
-synthetic events through a pipe. It checks short and single presses, an 800 ms
-hold, repeats, split records, identity and parent mismatches, stopping the
+synthetic events through a pipe. It checks short chords in either order, single
+presses, repeats, split records, identity and parent mismatches, stopping the
 watcher, startup-held buttons, and stale events after `SYN_DROPPED`. It never
 opens a controller or launches a game. The deliberate `/dev/null` device check
 prints an expected device-rejection message. Do not compile these assertion
@@ -64,6 +65,21 @@ and library path, because the Brick firmware has GLIBC 2.33. No binary, game
 assets, or save data belong in this source package.
 
 ## Brick validation
+
+On October 26 the user could not quit the audio-enabled play session. The input
+trace recorded Start held while Select was tapped for about 160–216 ms, below
+the old 800 ms simultaneous-hold threshold. The watcher was alive, with no exit
+request logged. An identity-checked SIGTERM recovered the session, returned 143,
+released Weston and restored all 461 manifest entries; the captured NX Tools
+menu was inspected. The latest saved files were backed up without rollback.
+
+The revised source removes that hold requirement. Its disposable-process test
+passed on both the host and the Brick, including press/release in one read,
+single-button rejection, startup release and overrun guards. The production
+ARM64 binary loaded with the isolated loader. This is mechanical validation;
+the new helper still needs integration into the next ordinary play candidate.
+
+The following evidence describes the previous hold-based version:
 
 Private run `graphics-20261024-235918-27201` exercised the watcher on the actual
 `TRIMUI Player1` evdev device using guarded synthetic Select+Start events. The
