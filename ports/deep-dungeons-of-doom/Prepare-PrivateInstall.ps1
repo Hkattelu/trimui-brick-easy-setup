@@ -73,6 +73,8 @@ $variant=switch($gameHash){
     '1c69ba3ab597452348ab44ee5d372c1ba7689dd91d8aff8091364703f6e07233' {'combined-buttons-up-wrap-encyclopedia-back-candidate'}
     'a308ea6466305b6e9a553387f67c8f8b317edf0d0fa57f09bb47a1e0b537f3f7' {'combined-buttons-up-wrap-encyclopedia-back-silent-logo-candidate'}
     '7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05' {'combined-buttons-startup-save-discard-silent-logo-candidate'}
+    '0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91' {'accepted-combat-and-menus'}
+    'df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804' {'native-tested-stash-actions'}
     default {throw 'Use a recognized private WorldMap or combined button candidate; no original game file is overwritten.'}
 }
 $runtime=Read-File $RuntimeFile
@@ -86,7 +88,24 @@ if($dependency.target -ne 'aarch64-unknown-linux-gnu' -or @($dependency.missing)
 $runtimeHash=Get-Digest $runtime
 $brickPlayCandidate=$gameHash -ceq '7406fc2cb24c5b2faf218797b1d6fcc6690fb8522c6f0bc7daf63853ad141d05'
 if($brickPlayCandidate -and $runtimeHash -cne 'b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70'){
-    throw 'The current combined game candidate requires its tested pipeline-cache ARM64 runtime (b381ea22...).'
+    throw 'The legacy combined game candidate requires its tested pipeline-cache ARM64 runtime (b381ea22...).'
+}
+$currentPlayCandidate=$variant -in @('accepted-combat-and-menus','native-tested-stash-actions')
+if($currentPlayCandidate){
+    if($runtimeHash -cne '4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875' -or
+       $dependency.sourceCommit -cne 'd3978ccb84e10dabbbd8710caf74f0946eb56671' -or $dependency.profile -cne 'dist'){
+        throw 'The current movie requires the accepted GC-slices ARM64 dist runtime and its matching build report.'
+    }
+    $acceptedHelpers=@{
+        watcher='3f519514adf9abc55bfdfedd53be5a942796a0b3efc3262b7be2eb404473cb4b'
+        logger='2c7d3c43db29bba367ad65c52ef6beb7dd778bae7c91ec11727f58acda460593'
+        audio='f90be5aa32fbb9ff1dce495a2ffd86070320a778d248c5fb560a86a565e8fb7a'
+    }
+    foreach($helper in $acceptedHelpers.Keys){
+        if((Get-Digest (Get-Variable -Name $helper -ValueOnly)) -cne $acceptedHelpers[$helper]){
+            throw "The current candidate requires the tested $helper helper."
+        }
+    }
 }
 $runtimeRows=@($dependency.files | Where-Object { $_.alreadyInPortableRuntime -eq $false })
 if($runtimeRows.Count -ne 1 -or $runtimeRows[0].sha256 -cne $runtimeHash){throw 'Dependency report does not identify the supplied runtime.'}
@@ -192,6 +211,22 @@ export ALSA_CONFIG_PATH="$run/alsa-unavailable.conf"
 '@
             $body=$body.Replace($marker,$marker+"`n"+$candidateSettings.Replace("`r`n","`n"))
         }
+        if($currentPlayCandidate -and $entry.target -ceq 'run-game.sh'){
+            $marker='export GILRS_DISABLE_UDEV=1 RUST_LOG=warn RUST_LOG_STYLE=never'
+            if(([regex]::Matches($body,[regex]::Escape($marker))).Count -ne 1 -or
+               ([regex]::Matches($body,'--volume 0\.25')).Count -ne 1){
+                throw 'Ordinary launcher settings changed; review the accepted-runtime integration.'
+            }
+            $candidateSettings=@'
+# Accepted Brick runtime: preserve renderer, float audio mix and bounded GC work.
+export RUFFLE_DDD_GC_SLICES=1 RUFFLE_DDD_FLOAT_MIX=1
+export RUFFLE_DDD_DRAIN_GAMEPAD=1 RUFFLE_DDD_STAGE3D_PIPELINE_CACHE=1
+export RUFFLE_DDD_CONSTANT_RING=1 RUFFLE_DDD_SELECTIVE_BUFFER_BARRIERS=1 RUFFLE_DDD_MERGE_PASSES=1
+unset RUFFLE_DDD_TIMING RUFFLE_DDD_AUDIO_TIMING RUFFLE_DDD_CORE_TIMING RUFFLE_DDD_STAGE3D_TIMING RUFFLE_DDD_STAGE3D_BATCHING RUFFLE_DDD_ORDERED_SUBMISSIONS
+'@
+            $body=$body.Replace($marker,$marker+"`n"+$candidateSettings.Replace("`r`n","`n"))
+            $body=$body.Replace('--volume 0.25','--volume 1')
+        }
         [IO.File]::WriteAllText($dest,$body,[Text.UTF8Encoding]::new($false))
     } else { Copy-Item -LiteralPath $entry.source -Destination $dest }
     $hash=Get-Digest $dest
@@ -208,7 +243,8 @@ $result=[ordered]@{
     preparedAt=[DateTimeOffset]::Now.ToString('o');gameVariant=$variant;gameSha256=$gameHash;runtimeSha256=$runtimeHash
     upstreamCommit=$dependency.upstreamCommit;runtimeSourceCommit=$dependency.sourceCommit
     runtimeBuildProfile=$dependency.profile
-    brickPlaySettings=$brickPlayCandidate
+    brickPlaySettings=($brickPlayCandidate -or $currentPlayCandidate)
+    runtimeSettingsPreset=$(if($currentPlayCandidate){'accepted-gc-slices-float-mix'}elseif($brickPlayCandidate){'legacy-pipeline-cache-silent'}else{'historical'})
     audioMode=$(if($brickPlayCandidate){'NullAudio; deliberately silent pending audio diagnosis'}else{'Firmware ALSA route'})
     payloadFiles=$manifest.Count;copiedProfileFiles=$savePlan.Count
     deviceRoot='/mnt/SDCARD/.ports/deep-dungeons-of-doom'

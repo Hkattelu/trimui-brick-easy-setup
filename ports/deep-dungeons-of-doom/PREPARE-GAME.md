@@ -44,11 +44,11 @@ became the default after the October 26 native checks. See
 ## Runtime and installation boundary
 
 Movie preparation alone is not a playable installation. The current
-[private-install preparer](PRIVATE-INSTALL.md) still supports the legacy movie
-and runtime pair; it refuses the two newer variants. Its integration must be
-updated to preserve the accepted renderer, float audio mixing, sliced garbage
-collection, quick quit and normal audio output. Do not combine a newer movie
-with that old preset or describe the source archive as a PortMaster release.
+[private-install preparer](PRIVATE-INSTALL.md) supports the two current variants
+with their exact accepted runtime and helpers, preserving the renderer, float
+audio mixing, sliced garbage collection, quick quit and normal audio output.
+Legacy remains an explicit historical comparison. A newly prepared install still
+needs device validation; the source archive is not a PortMaster release.
 
 The accepted runtime is
 `4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875`.

@@ -23,8 +23,9 @@ The installed movie is `df2b4af6...`, using accepted runtime `4db2a603...`.
 and subsequent human acceptance for the earlier `0dbeb95b...` menu movie. The
 one-command movie preparer now defaults to the Brick-tested stash revision;
 the previous variants remain available for comparisons. Runtime installation
-and catalogue packaging remain separate
-release work; the private-install helper still uses a legacy preset.
+and catalogue packaging remain separate release work. The private-install helper
+now supports the accepted runtime and current movie, with normal audio; its new
+output still needs installation testing on the Brick.
 No PortMaster submission or publication has occurred.
 
 ## Earlier compatibility work

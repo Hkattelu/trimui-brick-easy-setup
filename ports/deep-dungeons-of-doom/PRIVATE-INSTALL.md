@@ -1,100 +1,85 @@
-# Prepare a private installation candidate
+# Prepare a private installation
 
-`Prepare-PrivateInstall.ps1` creates a new private folder on the PC. It does not
-contact the Brick, replace an installation or create a redistributable game
-package. Use PowerShell 7 and keep the output outside this source checkout.
+`Prepare-PrivateInstall.ps1` assembles a new private tree from an owned, prepared
+DDD movie, a verified ARM64 runtime, its dependency report, portable libraries
+and the compiled launcher helpers. It never contacts the Brick or changes an
+existing installation. Its output contains purchased game content and must stay
+private.
 
-This preparer currently supports the **legacy installation**, not the accepted
-October 26 combat/menu runtime or the new stash candidate. Those newer movie
-variants are deliberately refused. Updating the runtime/dependency preset and
-validating the resulting launcher is a remaining release gate.
+## Current build
 
-For a legacy comparison, supply `ddd.swf` from
-[Prepare-GameCandidate.ps1](PREPARE-GAME.md) with `-Candidate Legacy`, the pipeline-cache ARM64
-Ruffle build and its matching dependency report, the reviewed portable runtime
-tree, and the three compiled ARM64 helpers. Build provenance is recorded in the
-[save-fix notes](diagnostics/runtime/ruffle-amf/README.md),
-[exit-watcher notes](diagnostics/brick/DDD-EXIT.md),
-[audio recovery notes](diagnostics/brick/ALSA-RECOVERY.md) and
-[launcher source](launcher/README.md).
+The preparer accepts both `StashActions` (`df2b4af6...`, the default movie-preparation
+output) and the previous `AcceptedMenus` (`0dbeb95b...`). Both require the exact
+accepted runtime `4db2a603...`, source checkpoint `d3978ccb...`, and the tested
+quick-quit, log-drain and ALSA recovery helpers. The build report must identify the
+same runtime and a complete dependency graph.
+
+The generated child launcher enables the accepted pipeline cache, constant ring,
+selective barriers, merged render passes, float audio mixing, bounded garbage
+collection and controller draining. Normal firmware audio routing and application
+volume 1 are preserved. Diagnostic timing and alternative renderer experiments
+are disabled. It leaves the device's saved volume settings alone.
 
 ```powershell
 ./Prepare-PrivateInstall.ps1 `
   -PrivateGameFile C:/private/game-candidate/ddd.swf `
-  -RuntimeFile C:/private/arm64-dist/ruffle-ddd-pipeline-cache-dist `
-  -RuntimeDependencyReport C:/private/arm64-dist/dependency-report.json `
+  -RuntimeFile C:/private/gc-build/ruffle-ddd-gc-slices-dist `
+  -RuntimeDependencyReport C:/private/gc-build/dependency-report.json `
   -PortableDirectory C:/private/portable `
-  -ExitWatcherFile C:/private/ddd-exit-watch-arm64 `
+  -ExitWatcherFile C:/private/ddd-exit-watch `
   -LogDrainFile C:/private/ddd-log-drain `
   -AudioRecoveryFile C:/private/libddd_alsa_poll_recovery.so `
   -OutputDirectory C:/private/ddd-install-candidate
 ```
 
-The legacy movie, `7406fc2c...`, requires runtime SHA-256
-`b381ea2275a9b9b720115cf7620965036227001e2fbc2761bc9084700f8ffd70`.
-The preparer enables its tested Stage3D cache and controller draining, disables
-diagnostic timing/batching and keeps logging at warning level. It also selects
-NullAudio, matching that historical silent human-play build. The later accepted
-build has working audio and performance fixes; this preset does not include them.
-Earlier recognized movies retain the older
-launcher settings; this preset is restricted to the recorded movie/runtime pair.
+The output directory must be new and outside the source checkout/package and
+input profile. Unknown game revisions, mismatched runtime/helper builds, linked
+paths, changed dependencies and incomplete or ambiguous reports are refused.
+The ELF symbol-version audit belongs to the runtime build; the preparer verifies
+its identities and coverage rather than substituting a JSON report for that audit.
 
-Optionally pass `-ProfileDirectory` for a complete, inactive profile root
-containing `localhost/ddd-offline/ddd-offline.swf/`. Only `saveSlotData.sol` and
-`userdata.sol`/`userdata1.sol` are accepted. Bank zero has no numeric suffix in
-the game's `getBank` method; a real Brick save rotation confirmed these names.
-The bank selector and at least one
-userdata bank are required. Copying preserves bytes; it does not establish that
-the save data is semantically valid. The original profile stays untouched.
-Omitting the argument creates an empty profile for a fresh game.
+## Saves
 
-The preparer refuses existing output, output within the source checkout or
-input profile, linked paths, unknown game revisions, non-ARM64 binaries, changed
-portable dependencies and incomplete/ambiguous dependency reports. Report
-coverage and file hashes are checked; ELF symbol-version correctness relies on
-the recorded build audit. Re-audit a newly built runtime before supplying it.
+Optionally pass `-ProfileDirectory` for a complete, inactive profile containing
+`localhost/ddd-offline/ddd-offline.swf/`. The supported files are `saveSlotData.sol`
+and `userdata.sol`/`userdata1.sol`; bank zero has no numeric suffix. The selector
+and at least one bank are required. Copies are hash-verified and the original
+profile remains unchanged. Omitting the argument creates an empty profile.
 
-The output contains:
+Keep the movie's save origin `file:///ddd-offline/ddd-offline.swf` unchanged when
+moving the installation. A backup from before tonight's play is not a substitute
+for the player's latest save. Do not replace an existing profile during install
+or update, and do not copy while the game is running.
 
-- `payload/`: the eight fixed launcher/runtime/movie files, all portable files,
-  `manifest.sha256` and the separate persistent `profile/`.
-- `menu/Deep Dungeons of Doom.sh`: the ordinary Ports menu entry.
-- `preparation.json`: exact game/runtime identities, runtime build profile and explicit uninstalled,
-  hardware-unvalidated status.
+## Output and validation boundary
 
-The launcher uses `/mnt/SDCARD/.ports/deep-dungeons-of-doom` and the menu entry
-belongs in `/mnt/SDCARD/Roms/Ports (PORTS)/`. These are prospective destinations,
-not evidence that installation happened. When staging on a connected Brick,
-first confirm the target paths are unused, retain the existing diagnostic setup,
-copy into a new location and verify every manifest hash. Ensure the loader,
-runtime, helpers and shell entries are executable. Never overwrite an active
-profile or an existing installation as part of a test.
+- `payload/` contains the runtime, movie, launcher, portable dependencies and
+  immutable-file manifest. `profile/` is separate from that manifest.
+- `menu/Deep Dungeons of Doom.sh` is the existing NX Ports entry.
+- `preparation.json` records the exact identities, selected settings and explicit
+  uninstalled/hardware-unvalidated status.
 
-The current movie/runtime pair completed the Sewer during human play, but this
-newly generated ordinary installation has not been run on the Brick. Its next
-focused check must cover ordinary startup with the copied profile, owned quit,
-cleanup and reload. Remaining adapted menus and earned-item persistence still
-need their own evidence. This preparation does not certify full-game playability.
+This helper still targets the existing private NX layout at
+`/mnt/SDCARD/.ports/deep-dungeons-of-doom`. PortMaster catalogue layout and portable
+runtime discovery are separate work. Do not copy a private output into a public
+release or overwrite the working DDD Play Test installation to test it.
 
-## Current candidate preparation — October 26, 2026
+The original runtime/movie behavior has native and human-play evidence, described
+in [attack fixes](diagnostics/runtime/ruffle-core/ATTACK-HITCHES.md) and
+[stash checks](diagnostics/offline/STASH-ACTIONS.md). A newly prepared installation
+still needs an ordinary launch, quit and save/reload check on the target device.
+The preparer does not certify full-game or cross-firmware compatibility.
 
-The generated candidate contains 461 immutable manifest entries and two copied
-save files from the completed human play session. The ordinary launcher's
-manifest validator accepted the payload; shell syntax passed and both save
-copies matched their inactive inputs byte for byte. Supplying the separate
-diagnostic runtime instead of the tested runtime was rejected before creating
-output. No device was contacted or existing installation changed.
+`tests/Test-PrivateInstall.ps1` takes an external JSON file containing the input
+arguments above (plus an inactive copied profile), and a new private output path.
+It checks the actual assembled manifest, save copies, accepted settings, rejection
+of wrong runtime/helper/provenance and duplicate providers, and input preservation.
+It never mounts a display or contacts a device.
 
-## Local preparation evidence — October 25, 2026
+## Historical comparisons
 
-The reviewed candidate contains 461 manifest entries and two copied save files.
-The actual launcher's `ddd_validate_manifest` accepted it under WSL; the copied
-saves are byte-identical, and normalized launcher scripts match current source.
-The original purchased movie retains SHA256
-`595142a1136f286e1d76913722b46bf7dd207a5a326fe174170feab90325b4e0`.
-
-Focused refusal checks covered existing output, output in the source checkout,
-an unknown movie, output inside the input profile, a missing dependency provider,
-a duplicate provider and an invalid helper ELF. Refused preparations created no
-new output. The independent four-case safety review also rehashed all 461 input
-files and confirmed the profile tree unchanged. No device was contacted.
+The recognized legacy movie `7406fc2c...` still requires runtime `b381ea22...` and
+its old silent pipeline-cache preset. Earlier recognized probes retain their
+historical settings. These options exist for diagnosis; use the current movie
+and accepted runtime for packaging work. The former silent preset is no longer
+the only supported integration.

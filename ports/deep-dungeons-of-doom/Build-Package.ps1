@@ -17,6 +17,7 @@ $entries = [ordered]@{
     'PREPARE-GAME.md' = (Join-Path $PSScriptRoot 'PREPARE-GAME.md')
     'Prepare-GameCandidate.ps1' = (Join-Path $PSScriptRoot 'Prepare-GameCandidate.ps1')
     'Prepare-PrivateInstall.ps1' = (Join-Path $PSScriptRoot 'Prepare-PrivateInstall.ps1')
+    'tests/Test-PrivateInstall.ps1' = (Join-Path $PSScriptRoot 'tests/Test-PrivateInstall.ps1')
     'launcher/.gitattributes' = (Join-Path $PSScriptRoot 'launcher/.gitattributes')
     'launcher/README.md' = (Join-Path $PSScriptRoot 'launcher/README.md')
     'launcher/Deep Dungeons of Doom.sh' = (Join-Path $PSScriptRoot 'launcher/Deep Dungeons of Doom.sh')

@@ -26,10 +26,11 @@ on this stash revision remains open. See [stash evidence](diagnostics/offline/ST
 
 ## Remaining release work
 
-1. Update runtime installation. The private-install helper still binds the legacy
-   `7406fc2c...`/`b381ea22...` pair and silent audio. Integrate the accepted runtime,
-   dependency report, renderer/float-mix/GC settings and current quit helper, then
-   verify a new installation. A successful movie build does not satisfy this gate.
+1. Verify a new installation. The private-install helper now accepts the current
+   movie with the pinned `4db2a603...` runtime, matching dependency report and
+   tested helpers. It preserves renderer/float-mix/GC settings and normal audio.
+   Host assembly, integrity and refusal checks pass; device startup/reload remains
+   a separate gate. The old silent preset is retained for legacy comparisons only.
 2. Adapt the launcher to PortMaster discovery and runtime interfaces. Replace
    hardcoded research paths and the NX Weston location while retaining process
    ownership, cleanup, button controls and the persistent save origin. Make any
