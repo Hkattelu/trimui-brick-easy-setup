@@ -43,11 +43,18 @@ on this stash revision remains open. See [stash evidence](diagnostics/offline/ST
    was absent from the catalogue lookup on October 27; no name is reserved.
    The actual archive passed clean extraction, real integrity/refusal checks and
    save-preserving update checks on the host. Device installation is still open.
-4. Audit distributed files and test clean-package installation. Trace every
-   runtime/library to its source, version and license; provide required notices
-   and source. Exclude purchased SWFs, game/extension bytecode, proprietary
-   libraries, saves and private logs. Check missing files, unsupported versions,
-   interrupted preparation, updates, ordinary launch/quit and save preservation.
+4. Finish redistribution review and native installation. The local source bundle
+   now retains the complete accepted Ruffle diff, eight exact crate sources,
+   helper sources and all 16 Ubuntu source packages. The notice inventory keeps
+   969 texts and explicitly records RealFFT's missing standalone notice.
+   PortMaster's own catalogue readers and packager passed; the packaged tools
+   reproduced the exact working movie from purchased inputs. Public source
+   availability, license review and ordinary native installation still remain.
+
+See [the desktop validation record](portmaster/HOST-VALIDATION.md) for exact
+artifact identities, checks and limits. The player ZIP contains no purchased
+game movie, proprietary extensions, saves or private logs. Neither the preview
+nor its separate source-materials archive has been uploaded.
 
 The standard catalogue WestonPack archive differs from the NX-provided runtime
 used in accepted play. The adapter deliberately retains the tested runtime pin.

@@ -23,6 +23,7 @@ $entries = [ordered]@{
     'tests/Test-SaveImport.ps1' = (Join-Path $PSScriptRoot 'tests/Test-SaveImport.ps1')
     'portmaster/.gitattributes' = (Join-Path $PSScriptRoot 'portmaster/.gitattributes')
     'portmaster/README.md' = (Join-Path $PSScriptRoot 'portmaster/README.md')
+    'portmaster/HOST-VALIDATION.md' = (Join-Path $PSScriptRoot 'portmaster/HOST-VALIDATION.md')
     'portmaster/Deep Dungeons of Doom.sh' = (Join-Path $PSScriptRoot 'portmaster/Deep Dungeons of Doom.sh')
     'portmaster/test-launcher.py' = (Join-Path $PSScriptRoot 'portmaster/test-launcher.py')
     'portmaster/build-preview.py' = (Join-Path $PSScriptRoot 'portmaster/build-preview.py')

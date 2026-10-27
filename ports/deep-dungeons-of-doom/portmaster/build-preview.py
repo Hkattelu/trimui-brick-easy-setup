@@ -153,7 +153,7 @@ def build(payload, notices, screenshot, output):
     if width < 640 or height < 480 or width * 3 != height * 4:
         raise ValueError('Use an unedited 4:3 gameplay capture, at least 640x480.')
     metadata = json.loads((HERE / 'port.json').read_text())
-    if metadata['name'] != GAME_DIRECTORY + '.zip' or metadata['items'] != [MENU, GAME_DIRECTORY]:
+    if metadata['name'] != GAME_DIRECTORY + '.zip' or metadata['items'] != [MENU, GAME_DIRECTORY + '/']:
         raise ValueError('Catalogue folder, archive and entry must agree.')
     # All preflight checks precede creation. Nothing overwrites an older preview.
     output.mkdir()
@@ -178,9 +178,8 @@ def build(payload, notices, screenshot, output):
     (catalogue / MENU).chmod(0o755)
     for name in ('port.json', 'gameinfo.xml'):
         shutil.copyfile(HERE / name, catalogue / name)
-    for root in (catalogue, game):
-        shutil.copyfile(HERE / 'PLAYER-README.md', root / 'README.md')
-        shutil.copyfile(screenshot, root / 'screenshot.jpg')
+    shutil.copyfile(HERE / 'PLAYER-README.md', catalogue / 'README.md')
+    shutil.copyfile(screenshot, catalogue / 'screenshot.jpg')
     shutil.copyfile(HERE / 'SOURCE-AND-LICENSES.md', game / 'SOURCE-AND-LICENSES.md')
     shutil.copyfile(HERE / 'RUNTIME-SOURCE.md', game / 'RUNTIME-SOURCE.md')
     license_file = SOURCES.parent.parent / 'LICENSE'
@@ -202,6 +201,12 @@ def build(payload, notices, screenshot, output):
     entries = {MENU: (catalogue / MENU).read_bytes()}
     entries.update({GAME_DIRECTORY + '/' + p.relative_to(game).as_posix(): p.read_bytes()
                     for p in game.rglob('*') if p.is_file()})
+    # PortMaster moves catalogue metadata/artwork into the installed directory.
+    # Keep one canonical source copy so its own packager cannot add duplicates.
+    entries[GAME_DIRECTORY + '/port.json'] = json.dumps(metadata, indent=4).encode()
+    entries[GAME_DIRECTORY + '/gameinfo.xml'] = (catalogue / 'gameinfo.xml').read_bytes()
+    entries[GAME_DIRECTORY + '/screenshot.jpg'] = (catalogue / 'screenshot.jpg').read_bytes()
+    entries[GAME_DIRECTORY + '/' + GAME_DIRECTORY + '.md'] = (catalogue / 'README.md').read_bytes()
     prohibited = ('.swf', '.sol', '.dll', '.ane', '.log')
     for name in entries:
         if name.lower().endswith(prohibited) or any(part in ('profile', 'save-backups', 'logs') for part in name.split('/')):

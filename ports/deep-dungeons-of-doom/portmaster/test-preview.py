@@ -11,6 +11,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -57,6 +58,15 @@ def check(preview, movie, runtime, output):
         assert (ports / MENU).stat().st_mode & 0o111
         assert (game / 'ruffle').stat().st_mode & 0o111
         assert (game / 'portable/lib/ld-linux-aarch64.so.1').stat().st_mode & 0o111
+        metadata = json.loads(z.read(FOLDER + '/port.json'))
+        assert metadata == json.loads((HERE / 'port.json').read_text())
+        assert set(metadata['items']) == {MENU, FOLDER + '/'}
+        assert z.read(FOLDER + '/' + FOLDER + '.md') == (HERE / 'PLAYER-README.md').read_bytes()
+        assert z.read(FOLDER + '/gameinfo.xml') == (HERE / 'gameinfo.xml').read_bytes()
+        gameinfo = ET.fromstring(z.read(FOLDER + '/gameinfo.xml')).find('game')
+        assert (ports / gameinfo.findtext('path')).is_file()
+        assert (ports / gameinfo.findtext('image')).is_file()
+        assert FOLDER + '/README.md' not in names
         with zipfile.ZipFile(io.BytesIO(z.read(FOLDER + '/setup/ddd-preparation-tools.zip'))) as setup:
             spec = importlib.util.spec_from_file_location('builder', HERE / 'build-preview.py')
             module = importlib.util.module_from_spec(spec)
@@ -112,7 +122,8 @@ def check(preview, movie, runtime, output):
     assert all(checksum(p) == expected for p, expected in before.items())
     assert checksum(movie) == movie_before and checksum(runtime) == runtime_before
     result = {'passed': True, 'archiveSha256': report['sha256'], 'archiveFiles': len(names),
-              'missingGameRefused': True, 'realManifestPassed': True, 'corruptRuntimeRefused': True,
+              'installedMetadataPresent': True, 'missingGameRefused': True,
+              'realManifestPassed': True, 'corruptRuntimeRefused': True,
               'updatePreservedMovieProfileBackup': True, 'sourceInputsUnchanged': True,
               'gameExecuted': False, 'deviceContacted': False, 'hardwareValidated': False}
     (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')

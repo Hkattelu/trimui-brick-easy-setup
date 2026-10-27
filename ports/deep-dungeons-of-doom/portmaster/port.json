@@ -1,8 +1,8 @@
 {
   "version": 4,
   "name": "deepdungeonsofdoom.zip",
-  "items": ["Deep Dungeons of Doom.sh", "deepdungeonsofdoom"],
-  "items_opt": [],
+  "items": ["Deep Dungeons of Doom.sh", "deepdungeonsofdoom/"],
+  "items_opt": null,
   "attr": {
     "title": "Deep Dungeons of Doom",
     "porter": ["Hkattelu"],
@@ -11,7 +11,7 @@
     "inst": "Unpack setup/ddd-preparation-tools.zip on a Windows PC with PowerShell 7.2 or later. Follow README.md to prepare your purchased game, then copy the generated ddd.swf into ports/deepdungeonsofdoom. This preview requires NX Redux's tested WestonPack revision; the standard catalogue runtime is still unverified. No Steam client is required on the handheld.",
     "inst_md": null,
     "genres": ["rpg", "action"],
-    "image": null,
+    "image": {},
     "rtr": false,
     "exp": true,
     "runtime": ["weston_pkg_0.2.squashfs"],

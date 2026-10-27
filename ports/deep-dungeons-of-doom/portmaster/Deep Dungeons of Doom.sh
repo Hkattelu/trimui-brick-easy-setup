@@ -46,16 +46,16 @@ ddd_message() {
     if declare -F pm_message >/dev/null; then pm_message "$1"; else printf '%s\n' "$1" >&2; fi
 }
 if [ ! -f "$ddd_game_root/ddd.swf" ] || [ -L "$ddd_game_root/ddd.swf" ]; then
-    ddd_message 'Game files are required. Follow README.md to prepare your purchased Windows copy, then copy ddd.swf into deepdungeonsofdoom.'
+    ddd_message 'Game files are required. Follow deepdungeonsofdoom.md to prepare your purchased Windows copy, then copy ddd.swf into deepdungeonsofdoom.'
     exit 2
 fi
 export DDD_WESTON_RUNTIME="$controlfolder/libs/weston_pkg_0.2.squashfs"
 if [ ! -f "$DDD_WESTON_RUNTIME" ]; then
-    ddd_message 'Install the WestonPack runtime with PortMaster, then start Deep Dungeons of Doom again.'
+    ddd_message 'This preview needs the tested WestonPack runtime supplied with NX Redux. See deepdungeonsofdoom.md for details.'
     exit 2
 fi
 if [ "$(sha256sum "$DDD_WESTON_RUNTIME" | cut -d ' ' -f1)" != 4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b ]; then
-    ddd_message 'This build needs the tested WestonPack 0.2 runtime revision. See README.md before changing runtimes.'
+    ddd_message 'This build needs the tested WestonPack 0.2 runtime revision. See deepdungeonsofdoom.md before changing runtimes.'
     exit 2
 fi
 if [ "$ddd_mode" = check ]; then

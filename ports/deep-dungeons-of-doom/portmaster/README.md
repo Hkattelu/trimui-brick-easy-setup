@@ -4,6 +4,7 @@ This is an unpublished preview for the original TrimUI Brick with NX Redux.
 The existing private playtest has native and human acceptance evidence. The new
 PortMaster entry has host checks only; it still needs ordinary startup, quit and
 save reload on the Brick. Other devices and firmware are unverified.
+The dated checks and exact archive identities are in [HOST-VALIDATION.md](HOST-VALIDATION.md).
 
 The conventional layout is `Deep Dungeons of Doom.sh` alongside
 `deepdungeonsofdoom/`. PortMaster supplies the ports directory and
@@ -77,16 +78,37 @@ python3 build-preview.py --payload /private/install/payload \
 ```
 
 The output contains a conventional catalogue tree, `deepdungeonsofdoom.zip` and
-a checksum/report. The output directory must be new. No game, profile, backup or
-log is included, so unpacking an update preserves those files. Source preparation
-still writes private movies outside the extracted tools folder.
+a checksum/report. The output directory must be new. The player ZIP places
+`port.json`, `gameinfo.xml`, `screenshot.jpg` and `deepdungeonsofdoom.md` inside
+the installed game directory, matching PortMaster's packager. The catalogue keeps
+one source copy of each item so that repackaging cannot create duplicate entries.
+No game, profile, backup or log is included, so unpacking an update preserves
+those files. Source preparation still writes private movies outside the extracted
+tools folder.
 
-`collect-notices.py` takes locked Cargo metadata, the accepted clean Ruffle
-checkout, portable libraries and optional checksum-verified upstream notices.
+`fetch-notices.py --output /private/upstream-notices` retrieves 49 checksum-pinned
+texts omitted by published crates. Pass that folder as `--supplement` to
+`collect-notices.py`, together with locked Cargo metadata, the accepted clean
+Ruffle checkout and portable libraries. The collected inventory retains source
+locations, nested third-party notices and the unresolved RealFFT notice gap.
+
 `collect-native-sources.py` fetches the exact Ubuntu source package versions
-identified by the pinned binary indexes. It verifies archive/index hashes and
-records its verification limits. Both retain any unresolved license/source work
-explicitly. Their outputs belong outside this source repository.
+identified by the pinned binary indexes. `collect-runtime-sources.py` collects
+the complete accepted Ruffle patch and locked source crates. Run the latter in
+the environment containing the accepted clean checkout and Cargo cache:
+
+```sh
+python3 collect-runtime-sources.py --ruffle-source /private/ruffle \
+  --cargo-home /private/cargo --inventory /private/collected-notices/inventory.json \
+  --output /private/runtime-sources
+python3 build-source-materials.py --native-sources /private/native-sources \
+  --runtime-sources /private/runtime-sources --output /private/ddd-source-materials.zip
+```
+
+The source archive is separate from the player ZIP. The builders verify hashes,
+record their limits and keep outputs outside this source repository. See
+`RUNTIME-SOURCE.md` for reconstruction instructions and `SOURCE-AND-LICENSES.md`
+for the remaining release review.
 
 `test-preview.py` takes a built preview, private prepared movie, tested Weston
 archive and fresh output directory. On Linux it unpacks the actual ZIP, checks
