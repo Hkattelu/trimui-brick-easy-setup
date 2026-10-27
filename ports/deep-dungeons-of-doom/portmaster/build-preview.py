@@ -16,8 +16,8 @@ SOURCES = HERE.parent
 GAME_DIRECTORY = 'deepdungeonsofdoom'
 MENU = 'Deep Dungeons of Doom.sh'
 GAME_HASH = 'df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804'
-RUNTIME_HASH = '4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875'
-SOURCE_COMMIT = 'd3978ccb84e10dabbbd8710caf74f0946eb56671'
+RUNTIME_HASH = '9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1'
+SOURCE_COMMIT = 'ddb9a7c16792378837d95d62ee69927015882c6f'
 PREPARATION = [
     'Prepare-GameCandidate.ps1', 'Prepare-AirLibraryProbe.ps1',
     'Import-Save.ps1', 'Save-Profile.ps1',
@@ -182,6 +182,8 @@ def build(payload, notices, screenshot, output):
     shutil.copyfile(screenshot, catalogue / 'screenshot.jpg')
     shutil.copyfile(HERE / 'SOURCE-AND-LICENSES.md', game / 'SOURCE-AND-LICENSES.md')
     shutil.copyfile(HERE / 'RUNTIME-SOURCE.md', game / 'RUNTIME-SOURCE.md')
+    for name in ('WESTON-COMPATIBILITY.md', 'MODIFYING-RUNTIME.md', 'refresh-runtime-manifest.py'):
+        shutil.copyfile(HERE / name, game / name)
     license_file = SOURCES.parent.parent / 'LICENSE'
     shutil.copyfile(license_file, game / 'LICENSE')
     for name, path in notice_files.items():

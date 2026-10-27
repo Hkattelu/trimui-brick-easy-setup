@@ -79,14 +79,14 @@ restore the named file from the same package version. Runtime/library files are
 checked at launch; saves are deliberately outside that manifest. Logs are kept
 under `logs/` and may contain private game/session details.
 
-The required WestonPack archive SHA256 is
+The supported NX WestonPack archive SHA256 is
 `4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b`.
 It identifies NX's 0.2.8 Preview 1 build. The catalogue's tested 0.2.7.1 build is
 `0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93`.
 The package supplies its required EGL compatibility library locally; it does not
 replace firmware libraries or include a WestonPack image.
 The modified Ruffle executable SHA256 is
-`4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875`.
+`9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1`.
 It uses its own bundled glibc loader and does not replace firmware libraries.
 The metadata's glibc 2.33 value describes the tested host firmware, not the bundled
 glibc 2.39. No lower host version is claimed to work.
@@ -109,5 +109,5 @@ for component notices and `SOURCE-AND-LICENSES.md` for source preparation and
 remaining release checks. The screenshot is an unedited private native gameplay
 capture; its inclusion here does not grant rights to the game's artwork.
 
-This preview has not been submitted to PortMaster. Do not redistribute it as a
-finished release before the hardware and source/license review gates are closed.
+This local review draft has not been submitted to PortMaster. Publication awaits
+the final audio check and review of the package and accompanying source materials.

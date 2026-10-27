@@ -1,10 +1,24 @@
-# Local packaging checks — October 27, 2026
+# Current package validation — October 27, 2026
 
-This records desktop preparation and archive checks. The Brick was with the
+The current local player preview is 23,186,793 bytes, SHA256 `c0ae1b6ecbc648e88082ed81f299d7adf29e9da88b32eee4f796b53f73567960`. It contains 1,451 files, including 22 nested preparation files. The separate source archive is 181,125,818 bytes, SHA256 `bb3ebf94b60902929808e966f7bdae7719cd980ec5fe01f1351929e94eb97548`. It contains 94 files, including 17 native source packages and eight Rust crates. All archive hashes were checked. Both archives remain local.
+
+The actual player ZIP passed safe extraction, executable mode and installed metadata checks. It refused missing game data and a corrupted runtime, and its real manifest passed with the standard WestonPack. An update overlay preserved the prepared movie, profile and backup sentinels. Inputs remained unchanged. The current private installation passed its 465-pin checks, and focused save-import tests passed. The actual ZIP is now installed in an isolated candidate entry; all 465 manifest entries passed a static checksum check on the device. The original human profile was unchanged before and after installation.
+
+PortMaster's upstream reader, gameinfo parser and packager reported zero errors and three existing generic warnings for the internal `launch.sh`, `launcher-common.sh` and `run-game.sh` helpers. All 1,451 file contents matched. The inspected upstream tool hashes are recorded in the historical section below.
+
+The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Final candidate audio listening remains open: silent native tests logged ALSA poll errors and underruns, including at startup. They do not establish audible quality.
+
+## Historical archive
+
+The following record applies only to the earlier archives identified in that section. Its pending hardware, Weston and notice statements describe the state at that time and have been superseded by the current evidence above and the release plan.
+
+### Earlier packaging checks — October 27, 2026
+
+The following section records an earlier archive and its desktop checks. At that time, the Brick was with the
 player throughout this work. No device connection, installation, game run or
 save replacement was attempted. The new PortMaster entry is not hardware tested.
 
-## Artifacts
+### Artifacts
 
 | Local artifact | Bytes | SHA256 |
 | --- | ---: | --- |
@@ -18,7 +32,7 @@ capture. The source bundle contains 78 files: the complete accepted Ruffle patch
 eight exact source crates, all 16 native source packages and original helper
 sources. These archives remain local and unpublished.
 
-## What passed
+### What passed
 
 - The private-install helper assembled the accepted runtime and verified all
   461 input manifest entries. Wrong runtime/helper/provenance and malformed
@@ -61,7 +75,7 @@ Their inspected contents were hashed in the local audit:
 | `build_gameinfo.py` | `6c6ca53858dd9cff46d4206a3380731e15260bd7501b1aacd2b31c87f8f93e77` |
 | `libs/util.py` | `86f9e923e66bf42a3093e26de3350cc1ff822f0cfaed8a4b3f0a3984348893ff` |
 
-## Still required
+### Open items at that earlier checkpoint
 
 1. When the player has finished, export and back up the latest complete inactive
    profile. Never replace it with an older desktop snapshot. Install separately,

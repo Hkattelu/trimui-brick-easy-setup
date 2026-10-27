@@ -19,7 +19,7 @@ if($source.profile -ieq $destination -or $source.profile.StartsWith($port+[IO.Pa
 $manifest=Join-Path $port 'manifest.sha256'
 $null=Assert-DDDOrdinaryPath $manifest
 $lines=Get-Content -LiteralPath $manifest
-if($lines -cnotcontains '4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875  ruffle' -or
+if($lines -cnotcontains '9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1  ruffle' -or
    !($lines -cmatch '^(df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804|0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91)  ddd.swf$')){
     throw 'Destination does not identify the current DDD runtime and game.'
 }

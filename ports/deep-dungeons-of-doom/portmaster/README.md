@@ -1,34 +1,19 @@
 # PortMaster adapter and save migration
 
-This is an unpublished preview for the original TrimUI Brick with NX Redux.
-The existing private playtest has native and human acceptance evidence. The new
-PortMaster entry has host checks only; it still needs ordinary startup, quit and
-save reload on the Brick. Other devices and firmware are unverified.
-The dated checks and exact archive identities are in [HOST-VALIDATION.md](HOST-VALIDATION.md).
+This unpublished preview targets the original TrimUI Brick with NX Redux. Himan accepted combat, audio, quick quit and menus in the earlier private playtest. The isolated candidate has since passed copied-profile save, Exit and reload checks. It has not replaced the human playtest. Final candidate audio listening remains open. The rebuilt player preview passed the archive checks recorded in [HOST-VALIDATION.md](HOST-VALIDATION.md). Other devices and firmware are untested. See [the release plan](../PORTMASTER-PLAN.md) for current evidence and limits.
 
-The conventional layout is `Deep Dungeons of Doom.sh` alongside
-`deepdungeonsofdoom/`. PortMaster supplies the ports directory and
-`libs/weston_pkg_0.2.squashfs`; the latter must match the tested SHA256
-`4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b`.
-The core retains the accepted renderer, audio settings and process-owned quit
-cleanup. The adapter does not launch gptokeyb or call its global process cleanup.
-It retains PortMaster's message-close exit hook. NX still performs its normal
-outer Ports setup and cleanup.
+The conventional layout places `Deep Dungeons of Doom.sh` alongside `deepdungeonsofdoom/`. PortMaster supplies the ports directory and WestonPack. The adapter accepts these pinned archives:
 
-Run `bash "Deep Dungeons of Doom.sh" --check` within an appropriate PortMaster
-environment for an integrity check without graphics, input or DDD execution.
-Missing purchased game data is reported before display setup. An ordinary launch
-has no test deadline. This preview requires an aarch64 system with the original
-Brick's privileged display setup and controller; the architecture check alone
-does not establish device support.
+- Standard PortMaster WestonPack: `0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93`.
+- NX WestonPack: `4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b`.
+
+The standard pack passed a native menu, Adventure and Exit check on the original Brick with NX Redux, including return to NX and cleanup. WestonPack is supplied separately, not bundled. The adapter retains PortMaster's message-close exit hook and does not use gptokeyb or its global process cleanup.
+
+Run `bash "Deep Dungeons of Doom.sh" --check` in a configured PortMaster environment to check integrity without starting the game. Missing purchased game data is reported before display setup. This check does not test graphics, input, sound or save loading.
 
 ## Carry forward playtest progress
 
-Wait until the player has finished and exited the game. Copy the **latest complete
-profile**, including `localhost/ddd-offline/ddd-offline.swf/`, to a separate PC
-directory. Do not use an earlier diagnostic snapshot or copy a running save.
-Keep the original installation and export until the new entry loads the expected
-progress in-game.
+After the player exits the game, export the latest complete inactive profile, including `localhost/ddd-offline/ddd-offline.swf/`, to a separate PC directory. Keep the original installation and export until the new entry loads the expected progress. Do not use an older diagnostic snapshot.
 
 With PowerShell 7.2 or later, from the parent source directory:
 
@@ -37,39 +22,19 @@ With PowerShell 7.2 or later, from the parent source directory:
   -PortDirectory E:/ports/deepdungeonsofdoom
 ```
 
-Use the actual unpacked port location on a mounted SD card or an inactive staging
-tree. This helper does not connect to or stop the handheld. The destination must
-have the current runtime/movie identities in its manifest and an absent or empty
-`profile/`. It will never replace an existing populated profile.
+Use the actual unpacked port location on a mounted SD card or inactive staging tree. The helper does not connect to or stop the handheld. The destination must have the current runtime and movie identities in its manifest and an absent or empty `profile/`. It refuses to overwrite existing progress.
 
-The importer checks SOL headers and the selected save bank, makes a hash-verified
-backup under `save-backups/`, stages another verified copy and moves it into
-`profile/`. It preserves the original export and records a receipt. The source
-must remain inactive. A lock prevents a new launch during import; it does not stop
-an already running game. Native reload is a separate check. The stable save origin
-remains `file:///ddd-offline/ddd-offline.swf`.
+The importer validates SOL framing and the selected save bank, creates a hash-verified backup under `save-backups/`, and stages a verified copy in `profile/`. It preserves the export and records a receipt. It does not repair malformed AMF references in an old save. A private recovered copy was tested separately; this is not an automatic repair service. Keep the source inactive throughout import. The lock prevents a new launch during import but cannot stop a game already running. The save origin remains `file:///ddd-offline/ddd-offline.swf`.
 
-Package updates must exclude `profile/`, `save-backups/` and logs. If the
-destination already has progress, stop and compare the two saves; do not delete
-one to force an import. Keep both copies until the player chooses.
+Package updates must exclude `profile/`, `save-backups/` and logs. If the destination already has progress, keep both copies and compare them before choosing which to use.
 
 ## Host checks
 
-`python3 test-launcher.py` uses fake platform services and disposable files. It
-checks discovery, setup, relocation, NX rewrites, corrupt/missing-file refusal,
-exit propagation and preservation of PortMaster's exit hook. No display or input
-device is opened. `../tests/Test-SaveImport.ps1` takes an external inactive profile
-and checks exact copying, backup retention and failure paths. Both bank formats
-passed on October 27, 2026. These checks do not establish rendered or audible
-behavior through the new entry.
+`python3 test-launcher.py` exercises discovery, relocation, NX script rewriting, integrity refusals, exit propagation and the PortMaster exit hook with fake platform services. It does not open a display or input device. `../tests/Test-SaveImport.ps1` checks copying, backups and refusal paths using an external inactive profile. Host checks do not establish audible behavior or a successful installation on every device.
 
 ## Build an unpublished preview
 
-Use Python 3.11 or later. Prepare a current private installation first, without
-an imported player profile. `build-preview.py` checks every input against
-`payload.lock.json`, then copies only that allowlist, excluding `ddd.swf`. It
-replaces local package-download paths with public provenance records, includes
-the minimal preparation tool sources and creates executable archive modes.
+Use Python 3.11 or later and a current private installation without an imported profile. `build-preview.py` verifies the allowlisted inputs in `payload.lock.json` and excludes `ddd.swf`:
 
 ```sh
 python3 build-preview.py --payload /private/install/payload \
@@ -77,54 +42,21 @@ python3 build-preview.py --payload /private/install/payload \
   --output /private/new-preview
 ```
 
-The output contains a conventional catalogue tree, `deepdungeonsofdoom.zip` and
-a checksum/report. The output directory must be new. The player ZIP places
-`port.json`, `gameinfo.xml`, `screenshot.jpg` and `deepdungeonsofdoom.md` inside
-the installed game directory, matching PortMaster's packager. The catalogue keeps
-one source copy of each item so that repackaging cannot create duplicate entries.
-No game, profile, backup or log is included, so unpacking an update preserves
-those files. Source preparation still writes private movies outside the extracted
-tools folder.
+The output directory must be new. It contains the catalogue tree, player ZIP and checksum report. The ZIP includes an unenhanced native gameplay screenshot, but no purchased game executable content, proprietary AIR extensions, music files, profile, backup or log. Prepare game files privately using the included tools.
 
-`fetch-notices.py --output /private/upstream-notices` retrieves 49 checksum-pinned
-texts omitted by published crates. Pass that folder as `--supplement` to
-`collect-notices.py`, together with locked Cargo metadata, the accepted clean
-Ruffle checkout and portable libraries. The collected inventory retains source
-locations, nested third-party notices and the unresolved RealFFT notice gap.
+`fetch-notices.py --output /private/upstream-notices` retrieves 50 checksum-pinned supplemental texts. Pass that folder as `--supplement` to `collect-notices.py`. The current inventory contains 971 notice texts and reports zero missing. It includes the upstream RealFFT license that resolves the previously recorded notice gap.
 
-`collect-native-sources.py` fetches the exact Ubuntu source package versions
-identified by the pinned binary indexes. `collect-runtime-sources.py` collects
-the complete accepted Ruffle patch and locked source crates. Run the latter in
-the environment containing the accepted clean checkout and Cargo cache:
+`fetch-weston-egl.py --output /private/weston-egl` retrieves the exact Ubuntu EGL library and source used with the standard pack. Pass that directory with `--weston-egl` to both `collect-notices.py` and `build-source-materials.py`. `collect-native-sources.py` collects the pinned Ubuntu sources, and `collect-runtime-sources.py` collects the Ruffle diff and locked crate sources. For example:
 
 ```sh
 python3 collect-runtime-sources.py --ruffle-source /private/ruffle \
   --cargo-home /private/cargo --inventory /private/collected-notices/inventory.json \
   --output /private/runtime-sources
 python3 build-source-materials.py --native-sources /private/native-sources \
-  --runtime-sources /private/runtime-sources --output /private/ddd-source-materials.zip
+  --runtime-sources /private/runtime-sources --weston-egl /private/weston-egl \
+  --output /private/ddd-source-materials.zip
 ```
 
-The source archive is separate from the player ZIP. The builders verify hashes,
-record their limits and keep outputs outside this source repository. See
-`RUNTIME-SOURCE.md` for reconstruction instructions and `SOURCE-AND-LICENSES.md`
-for the remaining release review.
+The source archive is separate from the player ZIP. See [runtime source instructions](RUNTIME-SOURCE.md), [source and license review](SOURCE-AND-LICENSES.md), and [runtime modification instructions](MODIFYING-RUNTIME.md). Corresponding sources must be made available alongside any eventual binary publication.
 
-`test-preview.py` takes a built preview, private prepared movie, tested Weston
-archive and fresh output directory. On Linux it unpacks the actual ZIP, checks
-its closed contents and executable modes, exercises the real shell integrity
-check, refuses absent game data and a corrupt runtime, then overlays an update
-and verifies preservation of private progress, backup and game-file sentinels.
-It does not start Ruffle or contact the handheld.
-
-## Runtime compatibility still to verify
-
-On October 27 the official catalogue supplied WestonPack 0.2.7.1, SHA256
-`0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93`.
-The tested NX build identifies itself as 0.2.8 Preview 1. A read-only comparison
-found 3332 identical files/links, three entries absent from the catalogue build
-and four changed entries. The additional NX `cm_compat/libEGL.so.1` matters to the
-graphics compatibility review. The new adapter currently accepts only the tested
-NX digest. Do not interpret the standard runtime name in `port.json` as evidence
-that both revisions work. Resolve this through an isolated hardware check before
-submitting the package for general installation.
+`test-preview.py` checks an actual built ZIP using a private prepared movie, a tested Weston archive and a fresh output directory. It tests extraction, contents, modes, integrity refusals and update preservation. It does not start Ruffle or contact the handheld. The current rebuilt player preview passed these archive checks. Neither archive has been published.

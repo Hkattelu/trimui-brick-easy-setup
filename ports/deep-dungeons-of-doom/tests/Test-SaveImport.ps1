@@ -16,7 +16,7 @@ function New-TestPort([string]$Name){
     $target=Join-Path $testRoot $Name
     $null=[IO.Directory]::CreateDirectory($target)
     @'
-4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875  ruffle
+9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1  ruffle
 df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804  ddd.swf
 '@ | Set-Content (Join-Path $target 'manifest.sha256')
     return $target

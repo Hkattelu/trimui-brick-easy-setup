@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeSourceCommit": "d3978ccb84e10dabbbd8710caf74f0946eb56671",
+  "runtimeSourceCommit": "ddb9a7c16792378837d95d62ee69927015882c6f",
   "upstreamCommit": "159d7dbbca40bd475c8693df011b3dbf66213844",
   "runtimeBuildProfile": "dist",
   "saveOrigin": "file:///ddd-offline/ddd-offline.swf",
@@ -1684,7 +1684,7 @@
     },
     {
       "path": "ruffle",
-      "sha256": "4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875"
+      "sha256": "9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1"
     },
     {
       "path": "portable/usr/share/X11/xkb/symbols/gb",
@@ -1828,7 +1828,7 @@
     },
     {
       "path": "launch.sh",
-      "sha256": "590db4158a4c6ae048baaa77528e92befd4e1803f9d787d9db88932eddb35f21"
+      "sha256": "cd281dc653b09e792408e3a79988b3283dc01ac73aa9c4c587d678eaaf1bcbbe"
     },
     {
       "path": "portable/usr/share/alsa/cards/HdmiLpeAudio.conf",
@@ -1849,6 +1849,22 @@
     {
       "path": "portable/lib/libasound.so.2.0.0",
       "sha256": "ffcf03bddf79f3a3d9b9b93b3548cec3a8bd6f6f495dcf0e3bff2dd7e6e34d2f"
+    },
+    {
+      "path": "portable/lib/libCRU.so",
+      "sha256": "6f7f283ca44d461a46e1f8c4825a4879d93959d40eca55f55a4285484c268f48"
+    },
+    {
+      "path": "portable/xwayland-compat/copyright",
+      "sha256": "b0cc79d79748eb168aa6be6bdef1ced2d6e848e388aae687112b4aa2205b24e0"
+    },
+    {
+      "path": "portable/xwayland-compat/egl-provenance.json",
+      "sha256": "12c818c983899500dfb5ff534cdecef96639b7ca509050cfd9d4b428a2d8efb6"
+    },
+    {
+      "path": "portable/xwayland-compat/libEGL.so.1",
+      "sha256": "af6b268d80f2b940dbef0df080b51a927ac8ec41d06626eea4151a189e6b75a7"
     }
   ]
 }

@@ -93,9 +93,9 @@ if($brickPlayCandidate -and $runtimeHash -cne 'b381ea2275a9b9b720115cf7620965036
 }
 $currentPlayCandidate=$variant -in @('accepted-combat-and-menus','native-tested-stash-actions')
 if($currentPlayCandidate){
-    if($runtimeHash -cne '4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875' -or
-       $dependency.sourceCommit -cne 'd3978ccb84e10dabbbd8710caf74f0946eb56671' -or $dependency.profile -cne 'dist'){
-        throw 'The current movie requires the accepted GC-slices ARM64 dist runtime and its matching build report.'
+    if($runtimeHash -cne '9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1' -or
+       $dependency.sourceCommit -cne 'ddb9a7c16792378837d95d62ee69927015882c6f' -or $dependency.profile -cne 'dist'){
+        throw 'The current movie requires the save-writer and Exit ARM64 dist runtime and its matching build report.'
     }
     $acceptedHelpers=@{
         watcher='3f519514adf9abc55bfdfedd53be5a942796a0b3efc3262b7be2eb404473cb4b'

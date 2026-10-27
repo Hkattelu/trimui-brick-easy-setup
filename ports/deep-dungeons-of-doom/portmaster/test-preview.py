@@ -31,7 +31,8 @@ def check(preview, movie, runtime, output):
     assert checksum(archive) == report['sha256']
     movie_before, runtime_before = checksum(movie), checksum(runtime)
     assert movie_before == 'df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804'
-    assert runtime_before == '4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b'
+    assert runtime_before in ('4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b',
+                              '0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93')
     output.mkdir(exist_ok=False)
     ports = output / 'roms with spaces/ports'
     ports.mkdir(parents=True)

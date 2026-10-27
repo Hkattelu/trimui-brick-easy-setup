@@ -67,6 +67,8 @@ def build(native, runtime, output, weston_egl=None):
     add(HERE.parent.parent.parent, 'LICENSE', 'helpers/LICENSE')
     add(HERE, 'RUNTIME-SOURCE.md', 'README.md')
     add(HERE, 'WESTON-COMPATIBILITY.md', 'WESTON-COMPATIBILITY.md')
+    add(HERE, 'MODIFYING-RUNTIME.md', 'MODIFYING-RUNTIME.md')
+    add(HERE, 'refresh-runtime-manifest.py', 'refresh-runtime-manifest.py')
     add(HERE, 'common-licenses/Minerva-ISC', 'runtime/Minerva-ISC')
     add(HERE, 'common-licenses/Minerva-SOURCE.json', 'runtime/Minerva-SOURCE.json')
     if weston_egl:
