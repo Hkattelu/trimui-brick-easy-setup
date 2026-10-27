@@ -182,6 +182,7 @@ def build(payload, notices, screenshot, output):
         shutil.copyfile(HERE / 'PLAYER-README.md', root / 'README.md')
         shutil.copyfile(screenshot, root / 'screenshot.jpg')
     shutil.copyfile(HERE / 'SOURCE-AND-LICENSES.md', game / 'SOURCE-AND-LICENSES.md')
+    shutil.copyfile(HERE / 'RUNTIME-SOURCE.md', game / 'RUNTIME-SOURCE.md')
     license_file = SOURCES.parent.parent / 'LICENSE'
     shutil.copyfile(license_file, game / 'LICENSE')
     for name, path in notice_files.items():

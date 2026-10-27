@@ -61,7 +61,7 @@ def collect(metadata_path, source, portable, output, supplement=None):
             path = supplement / row['file']
             if not path.resolve().is_relative_to(supplement.resolve()) or digest(path) != row['sha256']:
                 raise ValueError('Invalid supplemental notice: ' + row['file'])
-    rows, missing = [], []
+    rows, missing, review_notes = [], [], []
     for key in sorted(reached):
         package = packages[key]
         root = Path(package['manifest_path']).parent
@@ -90,25 +90,44 @@ def collect(metadata_path, source, portable, output, supplement=None):
         folder = re.sub('[^a-zA-Z0-9_.+-]', '_', package['name'] + '-' + package['version'])
         folder += '-' + hashlib.sha256(reference.encode()).hexdigest()[:8]
         listed = []
+        origins = []
+        primary = False
         for path in sorted(set(notices)):
             filename = hashlib.sha256(os.path.relpath(path, root).encode()).hexdigest()[:10]
             filename += '-' + re.sub('[^a-zA-Z0-9_.+-]', '_', path.name)
             relative = 'rust/' + folder + '/' + filename
             copy(path, relative)
             listed.append(relative)
+            origin = os.path.relpath(path, root)
+            origins.append({'notice': relative, 'packageRelativeSource': origin})
+            if path.parent == root or path.parent in root.parents or path.parent.name.lower() in ('licenses', 'licences') or package.get('license_file'):
+                primary = True
         for extra in supplements:
             if package['name'] + '@' + package['version'] in extra['crates']:
                 relative = 'upstream/' + extra['file']
                 if relative not in {row['path'] for row in copied}:
                     copy(supplement / extra['file'], relative)
                 listed.append(relative)
-        if not listed and package.get('source') is None:
-            listed = ['Ruffle-LICENSE.md']
-        if not listed:
+                origins.append({'notice': relative, 'url': extra['url']})
+                if '/fonts/' not in extra['url']:
+                    primary = True
+        if not primary and package.get('source') is None:
+            listed.append('Ruffle-LICENSE.md')
+            primary = True
+        if not primary:
             missing.append(package['name'] + '@' + package['version'])
+            if package['name'] == 'realfft' and package['version'] == '3.5.0':
+                declaration = root / 'README.md'
+                if 'License: MIT' not in declaration.read_text():
+                    raise ValueError('RealFFT license declaration changed.')
+                relative = 'declarations/realfft-3.5.0-README.md'
+                copy(declaration, relative)
+                review_notes.append({'package': 'realfft@3.5.0', 'declaration': relative,
+                                     'note': 'Cargo metadata and upstream README declare MIT, but this version includes no standalone copyright/license notice. The exact source crate is retained for release review.'})
         rows.append({'name': package['name'], 'version': package['version'],
                      'license': package['license'], 'source': reference,
-                     'notices': listed})
+                     'notices': listed, 'noticeOrigins': origins,
+                     'primaryNoticeIdentified': primary})
     locks = json.loads((Path(__file__).resolve().parent.parent / 'diagnostics/brick/packages.lock.json').read_text())
     native = []
     for package in locks:
@@ -126,7 +145,7 @@ def collect(metadata_path, source, portable, output, supplement=None):
         native.append(package)
     # Debian copyright files refer to these canonical complete license texts.
     for name in ['Apache-2.0', 'BSD', 'CC0-1.0', 'GPL-2', 'GPL-3', 'LGPL-2', 'LGPL-2.1', 'LGPL-3']:
-        path = (supplement / 'common-licenses' / name) if supplement and (supplement / 'common-licenses' / name).is_file() else Path('/usr/share/common-licenses') / name
+        path = Path(__file__).resolve().parent / 'common-licenses' / name
         if path.is_file():
             copy(path, 'common-licenses/' + name)
         else:
@@ -135,6 +154,7 @@ def collect(metadata_path, source, portable, output, supplement=None):
               'scope': 'Conservative normal/build dependency closure from Cargo metadata for aarch64; includes build tools and may include workspace feature unions.',
               'rust': sorted(rows, key=lambda x: (x['name'], x['version'])), 'native': native,
               'files': sorted(copied, key=lambda x: x['path']), 'missingNotices': missing,
+              'reviewNotes': review_notes,
               'supplementalSources': [{k:v for k,v in row.items() if k != 'crates'} for row in supplements],
               'redistributionReviewComplete': False,
               'remaining': ['Review license choices and source availability against the actual distributed binaries.']}

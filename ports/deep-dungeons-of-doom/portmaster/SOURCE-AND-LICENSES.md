@@ -30,6 +30,13 @@ separately by PortMaster and is not included in this archive.
 Original project sources are in the public source checkout under
 `ports/deep-dungeons-of-doom`; local checkpoints have not necessarily been pushed.
 The package includes the required original preparation and migration sources in
-`setup/ddd-preparation-tools.zip`. Runtime patches and rebuild instructions belong
-in the accompanying source materials before a public release. No private game
-movie is part of that source offer.
+`setup/ddd-preparation-tools.zip`. The local source-materials bundle contains the
+complete accepted runtime diff, its locked MPL/font crate sources, helper sources
+and all 16 exact Ubuntu source packages. See `RUNTIME-SOURCE.md` for reconstruction
+instructions and validation limits. No private game movie is part of that source
+bundle. It remains unpublished alongside the player preview.
+
+One explicit notice gap remains: RealFFT 3.5.0 declares MIT in its Cargo metadata
+and upstream README but contains no standalone copyright/license notice. The
+declaration and exact crate source have been retained for review. Do not silently
+treat a successful collection run as closing this release-review item.
