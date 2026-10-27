@@ -39,8 +39,9 @@ produce different bytes. Do not claim a rebuilt binary is the accepted binary
 without comparing it and testing the changed artifact.
 
 The source-materials archive includes exact, Cargo.lock-verified source crates
-for the MPL dependencies and default fonts. It also retains RealFFT 3.5.0's source
-and MIT declaration because upstream omitted a standalone notice. Other
+for the MPL dependencies and default fonts. It also retains RealFFT 3.5.0's source.
+The notice fetcher supplies the MIT notice added upstream for 3.5.1, whose
+implementation is unchanged from 3.5.0. Other
 dependencies can be fetched from the locked Cargo sources before an offline
 build; no game data is needed to build Ruffle. The full notice inventory includes
 normal/build dependencies and may overinclude workspace feature unions.

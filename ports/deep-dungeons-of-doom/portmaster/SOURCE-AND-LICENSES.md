@@ -36,7 +36,9 @@ and all 16 exact Ubuntu source packages. See `RUNTIME-SOURCE.md` for reconstruct
 instructions and validation limits. No private game movie is part of that source
 bundle. It remains unpublished alongside the player preview.
 
-One explicit notice gap remains: RealFFT 3.5.0 declares MIT in its Cargo metadata
-and upstream README but contains no standalone copyright/license notice. The
-declaration and exact crate source have been retained for review. Do not silently
-treat a successful collection run as closing this release-review item.
+RealFFT 3.5.0 omitted its standalone MIT notice. The supplement now pins the
+[notice added upstream](https://github.com/HEnquist/realfft/commit/9fdcf59c60c7ecacbf75774d378a068811a2e6ea)
+for 3.5.1. Comparing that commit with the 3.5.0 tag changes only the version,
+changelog and license file; the implementation is unchanged. The exact 3.5.0
+crate remains in the source bundle. This resolves the missing-notice item;
+it does not close the remaining source, library replacement or hardware checks.
