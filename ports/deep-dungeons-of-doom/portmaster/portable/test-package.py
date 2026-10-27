@@ -65,6 +65,7 @@ def check(preview, output):
         metadata = json.loads(z.read(folder + '/port.json'))
         assert metadata['attr']['min_glibc'] == '2.31'
         assert metadata['items'] == [builder.preview.MENU, folder + '/']
+        assert z.read(folder + '/TESTING-MATRIX.md') == (HERE.parent / 'TESTING-MATRIX.md').read_bytes()
         info = ET.fromstring(z.read(folder + '/gameinfo.xml')).find('game')
         assert (ports / info.findtext('path')).is_file() and (ports / info.findtext('image')).is_file()
         assert builder.preview.jpeg_size(game / 'screenshot.jpg') == (640, 480)

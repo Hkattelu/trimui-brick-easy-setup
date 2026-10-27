@@ -12,9 +12,9 @@ The source collector verified the complete patch of 285 changed files and 84 pub
 
 ## Portable package — October 27, 2026
 
-The final local player ZIP is 17,001,877 bytes, SHA256 `474c7e38536c94d030ef47457e7c62c1655010e759b23246158efc3624d59452`, with 640 entries. Focused archive checks passed. PortMaster's upstream reader and packager matched all 640 files, with zero errors and one generic warning for internal `run-game.sh`. All eight ARM64 ELF files passed audit with no RPATH or RUNPATH and a maximum GLIBC requirement of 2.30. The clean Ruffle tree and build-script syntax were confirmed.
+The final local player ZIP is 17,003,047 bytes, SHA256 `14367af7d15405b9dc391c4c01b4bf45fbc5e6005ca22188afa6266afa873f85`, with 641 entries. Focused archive checks passed. The upstream reader and packager matched all 641 files with zero errors and one generic warning for the internal run-game.sh helper. All eight ARM64 ELF files passed audit with no RPATH or RUNPATH and a maximum GLIBC requirement of 2.30. The clean Ruffle tree and build-script syntax were confirmed.
 
-The matching source ZIP remains 21,502,797 bytes, SHA256 `d76ef6863aa25abf770d7ba079fef12135c026d6f6eda30a3645218b96c26253`. No new hardware game run was performed for these archives. The same runtime and helpers had the silent native checks described below; audible quality, performance and broader device support remain open.
+The matching source ZIP remains 21,502,797 bytes, SHA256 `d76ef6863aa25abf770d7ba079fef12135c026d6f6eda30a3645218b96c26253`. The preceding portable ZIP was installed separately with a verified copy of the latest profile; the accepted installation and original profile remained unchanged. The matrix and updated contents record were copied to the isolated installation without changing its game, runtime or save. No new hardware game run was performed for these archives. The same runtime and helpers had the silent native checks described below; audible quality, performance and broader device support remain open.
 
 ## Separate Focal runtime candidate
 
