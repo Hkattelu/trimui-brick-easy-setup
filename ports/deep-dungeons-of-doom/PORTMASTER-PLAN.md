@@ -17,6 +17,12 @@ check. Its ARM64 build and dependency audit passed; ARM execution and actual
 menu/cleanup validation remain pending. Keep the working playtest and latest
 save while that candidate is checked.
 
+The next native check exposed a later-game save-writer defect on both runtimes.
+The [AMF3 writer correction](diagnostics/runtime/ruffle-amf-writer/README.md)
+passes its original regression and existing headless checks. The frozen backup
+has a separately verified recovery copy; repeated native save/reload validation
+is required before promoting the runtime or player package.
+
 ## Current evidence
 
 Himan accepted combat, audio, quick quit, the skill tree, Encyclopedia and Options
