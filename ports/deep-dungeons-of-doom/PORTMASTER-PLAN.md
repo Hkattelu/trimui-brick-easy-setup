@@ -10,6 +10,13 @@ client is needed on the Brick. PortMaster documents runners that use original
 game data and WestonPack display support, which fit this technical approach.
 Catalogue acceptance and redistribution review remain outstanding.
 
+October 27 follow-up: the in-game Exit Game action is broken in the accepted
+runtime because its AIR exit method is a stub. The [runtime fix and original
+regression](diagnostics/runtime/ruffle-exit/README.md) pass the focused headless
+check. Its ARM64 build and dependency audit passed; ARM execution and actual
+menu/cleanup validation remain pending. Keep the working playtest and latest
+save while that candidate is checked.
+
 ## Current evidence
 
 Himan accepted combat, audio, quick quit, the skill tree, Encyclopedia and Options
