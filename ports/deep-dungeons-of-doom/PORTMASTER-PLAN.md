@@ -21,3 +21,15 @@ Host checks cover package assembly, integrity, save-import safeguards and PortMa
 3. Review the draft with Himan, establish corresponding source links alongside any binary publication, and then seek PortMaster maintainer review. The source and notice materials are prepared, but this is not blanket legal approval or catalogue acceptance.
 
 No PR, upload or publication has occurred. See [source and licenses](portmaster/SOURCE-AND-LICENSES.md) for the collected materials and remaining publication work.
+
+## PortMaster contribution compliance
+
+The earlier archive passed PortMaster's structural readers and packager. Those checks do not establish compliance with the upstream contribution rules. Build and test a separate candidate while preserving the accepted private candidate.
+
+- Rebuild the native runtime against an appropriately low glibc baseline and remove bundled core system, SDL and graphics libraries, including EGL, as required by the upstream rules. Verify the resulting dependencies and test on supported hardware.
+- Replace NX-specific launcher assumptions with portable firmware helpers and use `pm_finish`. Simplify launcher validation to the checks needed for the port, and verify executable modes.
+- Flatten the license notices and prepare a 640×480 screenshot. Keep the underlying sources and notices available for review.
+- Document an accurate device, firmware and resolution matrix based on actual tests. The current native evidence covers the original Brick with NX Redux only.
+- Assess the offline bootstrap change against the upstream prohibition on DRM bypass and Steam-emulation tooling. It removes the exit after failed Steam initialization while leaving the successful-initialization ownership branch unchanged. This description does not establish policy acceptance or a legal conclusion.
+
+Do not open a pull request until this work and its checks are ready for review. Keep local checkpoints; the earlier PR body remains a private provisional draft.
