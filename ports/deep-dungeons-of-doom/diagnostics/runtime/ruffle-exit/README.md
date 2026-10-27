@@ -58,7 +58,14 @@ An ELF audit checked 16 objects against the existing portable libraries, with
 no missing dependencies or symbol versions and no additional libraries needed.
 That audit does not execute ARM code or test libraries loaded at runtime.
 
-Actual menu shutdown, launcher cleanup and save reload are still untested on
-hardware. The installed playtest and packaged runtime remain at their accepted
-identities until the candidate has passed those checks. Preserve the player's
-latest save before installing or testing a new runtime.
+The October 27 native check reached the main menu using a recovered private save
+copy. It exposed a separate graphics-wrapper teardown panic. With the original
+[Crusty compatibility proxy](../../brick/EGL-SHUTDOWN.md), the in-game Exit action
+returned to NX in about two seconds, both processes reported status 0, and the
+Weston mount was released. The menu, selected action and returned NX screen were
+inspected. The live save remained byte-identical to its backup.
+
+The new AMF writer and repeated save/reload checks remain pending; its ARM build
+is blocked by host disk space. The silent candidate also logged ALSA errors.
+The installed playtest and packaged runtime remain at their previous identities
+until those checks pass. Preserve the player's latest save before changing them.

@@ -37,5 +37,8 @@ reference bytes and no other bytes. This is evidence for that specific backup,
 not a general save-repair guarantee. Player saves and recovery copies are private
 and are not included here.
 
-ARM execution, normal menu exit and repeated save/reload checks are pending.
-The accepted runtime pins have not yet been promoted to this candidate.
+The recovered copy reached the main menu on the Brick with the Exit-only runtime.
+Its normal menu exit passed after the separate Crusty shutdown fix. The writer
+fix's ARM build is blocked by host disk space, so its native execution and
+repeated save/reload checks remain pending. The accepted runtime pins have not
+yet been promoted to this candidate.

@@ -13,15 +13,18 @@ Catalogue acceptance and redistribution review remain outstanding.
 October 27 follow-up: the in-game Exit Game action is broken in the accepted
 runtime because its AIR exit method is a stub. The [runtime fix and original
 regression](diagnostics/runtime/ruffle-exit/README.md) pass the focused headless
-check. Its ARM64 build and dependency audit passed; ARM execution and actual
-menu/cleanup validation remain pending. Keep the working playtest and latest
-save while that candidate is checked.
+check. Its ARM64 build and dependency audit passed. Native menu exit exposed a
+graphics-wrapper panic; a [local EGL proxy](diagnostics/brick/EGL-SHUTDOWN.md)
+then allowed the candidate to return cleanly to NX with status 0 and release
+the Weston mount. The existing playtest and latest save are preserved.
 
 The next native check exposed a later-game save-writer defect on both runtimes.
 The [AMF3 writer correction](diagnostics/runtime/ruffle-amf-writer/README.md)
 passes its original regression and existing headless checks. The frozen backup
-has a separately verified recovery copy; repeated native save/reload validation
-is required before promoting the runtime or player package.
+has a separately verified recovery copy that reaches the native main menu.
+The corrected writer's ARM build is blocked by host disk space. Repeated native
+save/reload validation is required before promoting the runtime or player
+package. ALSA errors in the silent package-path test also need investigation.
 
 ## Current evidence
 
