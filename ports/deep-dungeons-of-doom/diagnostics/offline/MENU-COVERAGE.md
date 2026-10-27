@@ -43,5 +43,7 @@ audit. It does not certify every nested screen, every encyclopedia entry, new
 audio quality, or a full campaign. Combat, audio and the quit chord retain their
 earlier human acceptance. Himan subsequently reported that these three screens
 "worked pretty well" during ordinary play and accepted this menu pass. His
-remaining menu concern is the stash; its investigation and uninstalled candidate
-are tracked in [STASH-ACTIONS.md](STASH-ACTIONS.md).
+remaining menu concern was the stash. Its visible action menu subsequently passed
+native transactions, capacity handling, save/reload and a separate rendered
+cleanup pass, and is installed for private play. Human feedback on that revision
+is still open; see [STASH-ACTIONS.md](STASH-ACTIONS.md).

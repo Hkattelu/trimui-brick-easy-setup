@@ -17,43 +17,39 @@ on the original TrimUI Brick with NX Redux. Copied-profile tests cover ordinary
 launch/quit, dungeon checkpoint reload and skill purchases/activation. These are
 scoped observations, not a claim that every dungeon or firmware works.
 
-The accepted movie is `0dbeb95b...`, paired with runtime `4db2a603...`.
-The stash action-panel candidate `df2b4af6...` has PC checks but awaits native
-rendered interaction and save/transaction checks. The requested final autonomous
-play pass remains pending while Himan has the Brick unplugged. On reconnect,
-first verify whether the interrupted launcher restoration completed.
+The installed movie is `df2b4af6...`, paired with accepted runtime `4db2a603...`.
+The stash action panel passed native transfers, equipment swap, discard,
+full-chest handling and save/reload on a disposable profile. The bounded final
+ordinary-play check and separate rendered cleanup pass are complete. The normal
+Tools entry retains the unchanged human save, audio and quick quit. Human feedback
+on this stash revision remains open. See [stash evidence](diagnostics/offline/STASH-ACTIONS.md).
 
 ## Remaining release work
 
-1. Finish the stash checks on a disposable profile: Move/Discard selection,
-   transfers both ways, equipment swapping, cancellation, full-chest handling,
-   save/reload and Back. Inspect the rendered result and do the separate cleanup
-   pass. Reuse accepted combat/audio evidence unless a new regression appears.
-2. Keep owned-file preparation reproducible. The one-command preparer now defaults
-   to `AcceptedMenus`; `StashActions` is explicit opt-in and `Legacy` retains the
-   old comparison path. Promote the stash variant only after native validation.
-3. Update runtime installation. The private-install helper still binds the legacy
+1. Update runtime installation. The private-install helper still binds the legacy
    `7406fc2c...`/`b381ea22...` pair and silent audio. Integrate the accepted runtime,
    dependency report, renderer/float-mix/GC settings and current quit helper, then
    verify a new installation. A successful movie build does not satisfy this gate.
-4. Adapt the launcher to PortMaster discovery and runtime interfaces. Replace
+2. Adapt the launcher to PortMaster discovery and runtime interfaces. Replace
    hardcoded research paths and the NX Weston location while retaining process
    ownership, cleanup, button controls and the persistent save origin. Make any
    save migration verified and reversible; never overwrite the player's profile.
-5. Assemble the catalogue layout. A provisional name is `deepdungeonsofdoom`;
+3. Assemble the catalogue layout. A provisional name is `deepdungeonsofdoom`;
    uniqueness is unverified. The current research folder's hyphens do not meet
    the catalogue naming rules. Include metadata, matching folder/launcher,
    instructions, developer credits, gameplay screenshot and dependency licenses.
    The official guide requires a 4:3 screenshot of at least 640x480. Claim only
    hardware/firmware support established by testing.
-6. Audit distributed files and test clean-package installation. Trace every
+4. Audit distributed files and test clean-package installation. Trace every
    runtime/library to its source, version and license; provide required notices
    and source. Exclude purchased SWFs, game/extension bytecode, proprietary
    libraries, saves and private logs. Check missing files, unsupported versions,
    interrupted preparation, updates, ordinary launch/quit and save preservation.
 
-The source archive uses an explicit allowlist and now includes the accepted
-movie helpers, optional stash helper and runtime fix sources. It remains a
+Owned-file preparation now defaults to `StashActions`; `AcceptedMenus` and `Legacy`
+retain the comparison paths. Each step pins its input, source helper and output.
+The source archive uses an explicit allowlist and includes the accepted
+movie helpers, native-tested stash helper and runtime fix sources. It remains a
 research/source archive, not the player catalogue ZIP. Its build does not prove
 playability, installation correctness or distribution permission.
 

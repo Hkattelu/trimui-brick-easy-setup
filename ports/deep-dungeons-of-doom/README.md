@@ -4,23 +4,26 @@ This is a compatibility experiment for a locally supplied, purchased copy of
 Deep Dungeons of Doom on the original TrimUI Brick with NX Redux and PortMaster.
 The player has accepted combat responsiveness, audio, quick quit, the skill tree,
 Encyclopedia and Options after successive private playtests.
-Full-game compatibility and a complete player installation remain unverified.
+Full-game compatibility and clean installation for other players remain unverified.
 The selected route uses ARM64 Ruffle and the existing PortMaster display runtime.
 It requires no Steam client on the Brick.
 
 ## Current status — October 26, 2026
 
-The remaining reported concern is stash usability. Its controller information
-panel hid the game's Move and Discard buttons. A [focused candidate](diagnostics/offline/STASH-ACTIONS.md)
-now exposes those native actions and uses steady selection feedback. It is
-mechanically checked on PC; native rendered review and the requested final play
-pass remain pending while the user has the Brick unplugged.
+The stash information panel now exposes the game's Move and Discard buttons,
+with steady selection feedback. [Native checks](diagnostics/offline/STASH-ACTIONS.md)
+passed transfers both ways, equipment swapping, discard cancel/confirm,
+full-chest handling and save/reload on a disposable profile. The requested bounded
+ordinary-play and separate rendered cleanup passes are complete. The revision is
+installed in Tools → DDD Play Test with normal audio and the unchanged human save;
+Himan has not yet given feedback on this stash revision.
 
-The accepted menu movie is `0dbeb95b...`, using runtime `4db2a603...`.
+The installed movie is `df2b4af6...`, using accepted runtime `4db2a603...`.
 [Menu coverage](diagnostics/offline/MENU-COVERAGE.md) records the automated checks
-and subsequent human acceptance. The one-command movie preparer now targets this
-accepted version by default, with the untested stash candidate available only by
-explicit selection. Runtime installation and catalogue packaging remain separate
+and subsequent human acceptance for the earlier `0dbeb95b...` menu movie. The
+one-command movie preparer now defaults to the Brick-tested stash revision;
+the previous variants remain available for comparisons. Runtime installation
+and catalogue packaging remain separate
 release work; the private-install helper still uses a legacy preset.
 No PortMaster submission or publication has occurred.
 

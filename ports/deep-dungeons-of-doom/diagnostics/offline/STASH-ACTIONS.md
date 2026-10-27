@@ -1,4 +1,4 @@
-# Stash action-menu candidate
+# Stash action menu
 
 October 26, 2026. Himan accepted combat, audio, quick quit, the skill tree,
 Encyclopedia and Options, but found the stash confusing. The accepted menu movie
@@ -12,7 +12,7 @@ and discard could be cancelled. Captures showed the missing action buttons.
 The test exited through Start+Select in about 1.35 seconds. This was baseline
 evidence, not a test of the new candidate.
 
-## Proposed interaction
+## Installed interaction
 
 `Prepare-StashActions.ps1` makes Return and C open the original mouse action
 panel for the selected item. It reuses the game's existing labels, artwork and
@@ -53,18 +53,44 @@ panel creation, fresh/held Confirm, direction selection, Back priority, fading,
 unexpected child structures and nested modal ownership. Display and native event
 callbacks in this check are stand-ins, so it does not prove real transactions.
 
-**This is prepared and mechanically checked, not installed or visually accepted.**
-Himan unplugged the Brick for his own use. The new action panel still needs its
-native rendered interaction and separate cleanup pass, including transfers both
-ways, occupied-equipment swapping, discard cancel/confirm on a disposable save,
-full-chest handling and save/reload. The final autonomous play pass remains open.
+## Native validation
+
+After Himan reconnected the Brick on October 26, four silent runs started through
+the ordinary NX Tools entry, using the accepted `4db2a603...` runtime and a copied
+profile. The agent inspected framebuffer captures after actual controller input.
+
+| Check | Observed result |
+| --- | --- |
+| Item actions | Confirm and Inspect open the original item panel with visible Move and Discard buttons. Directions change the steady highlight. Empty chest slots ignore Confirm. |
+| Transfers | Equipment moves to the chest and back; an item moves from chest to inventory. A one-second Confirm hold performs one transfer without reopening the panel. |
+| Discard and Back | The original confirmation appears. Back cancels to item information; another Back closes it. Confirm removes exactly the selected item on the disposable profile. Leaving the stash returns to the map. |
+| Capacity | A separate full-chest fixture opens the original warning when storing equipment. Direction input does not change selection behind it; Confirm dismisses it once. Discarding one chest item makes room, and a subsequent transfer fills that slot. |
+| Equipment swap | Retrieving a different equipment item replaces the carried equipment and returns the old equipment to the same chest slot. No gold changes. |
+| Save/reload | Ordinary restart shows the first run's transferred equipment and discarded item state. A later restart shows the full chest with the swapped equipment and newly stored ring in their exact slots. Parsed copied saves agree. |
+| Ordinary play | The same candidate reaches the map, enters Infested Sewers, renders the introductory sequence and practice encounter, applies attack damage/XP, and opens/resumes Pause. This bounded pass does not establish a new floor transition or campaign completion. |
+| Quit | All four Start+Select exits return to NX in 1.23–1.47 seconds and release the Weston mount. No new AVM exception or runtime panic was found on these paths. |
+
+The separate cleanup pass inspected the settled empty inventory, full chest,
+item actions and return to map after restart. Existing labels fit at the Brick's
+1024x768 resolution. No extra help panel, duplicate controls, game prose or
+decorative effects were added. The original confirmation and warning layouts
+remain. Screenshots and automated input do not establish physical feel or human
+acceptance; Himan has not yet tried this stash revision.
+
+Private runs: `run-20261026-231327-15780`, `run-20261026-232142-27037`,
+`run-20261026-233306-23212` and `run-20261026-234237-22847`.
+Captures, fixtures, saves and generated movies remain outside this repository.
+The full cached logs still contain font fallback and ALSA POLLERR diagnostics;
+audio callback reports continue afterward. These muted runs do not establish
+whether a dropout was audible. The existing human audio acceptance is retained,
+without claiming that the logs are error-free or that sound was retested.
 
 ## Device handoff
 
-The baseline test used a separate profile and preserved the canonical save.
-Its quit was confirmed, but USB disconnected during the subsequent restoration
-command; no restoration success marker was received. On reconnect, inspect actual
-runtime, launcher and visible Tools-entry hashes before proceeding. Complete the
-guarded restoration if necessary. Never promote the disposable profile to the
-human profile. Private paths and current hashes are recorded outside this source
-repository in `stash-final-20261026/DEVICE-HANDOFF.json`.
+The interrupted earlier restoration was verified and completed on reconnect.
+After the checks, the smoke entry was restored before installing the stash movie
+in untimed Tools → DDD Play Test with normal audio and the canonical human profile.
+The canonical save remains byte-identical to its pre-test backup. No disposable
+profile was promoted. The accepted runtime, audio configuration and quick quit
+are retained. Private installation identities and cleanup evidence are recorded
+in `stash-native-20261026/NATIVE-VALIDATION.json` outside this source repository.

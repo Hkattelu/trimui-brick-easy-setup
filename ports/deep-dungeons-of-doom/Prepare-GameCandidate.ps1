@@ -9,7 +9,7 @@ Keep the output private: it contains the purchased game and AIR bytecode.
 param(
     [Parameter(Mandatory)][string]$GameFile,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [ValidateSet('Legacy','AcceptedMenus','StashActions')][string]$Candidate = 'AcceptedMenus'
+    [ValidateSet('Legacy','AcceptedMenus','StashActions')][string]$Candidate = 'StashActions'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -189,7 +189,7 @@ try {
         candidateEvidence = $(switch ($Candidate) {
             'Legacy' {'Historical movie; predates the accepted combat and menu fixes.'}
             'AcceptedMenus' {'Movie used with runtime 4db2a603... in accepted combat/audio/menu playtests; full-game coverage is not established.'}
-            'StashActions' {'Uninstalled stash candidate; PC checks only. Native rendered interactions and save/reload remain pending.'}
+            'StashActions' {'Stash actions, transfers, equipment swap, discard, full-chest handling and save/reload passed copied-profile Brick checks with runtime 4db2a603...; installed for private play. Human stash feedback and full-game coverage are not established.'}
         })
         originalUnchanged = $true; sourceInputs = $sourceInputs; helpers = $helperPins; steps = $completed.ToArray()
         helperDigestRule = 'Strict UTF-8 source text with CRLF normalized to LF only; game and asset digests are raw bytes.'
