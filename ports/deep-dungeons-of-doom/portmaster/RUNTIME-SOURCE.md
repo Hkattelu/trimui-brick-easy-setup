@@ -1,4 +1,4 @@
-# Reconstruct the accepted runtime source
+# Reconstruct the save-writer and Exit runtime source
 
 The source-materials archive accompanies the local preview. It is separate from
 the player ZIP and contains no purchased game movie or player profile.
@@ -16,14 +16,25 @@ git apply --check /path/to/runtime/ruffle-ddd-complete.patch
 git apply /path/to/runtime/ruffle-ddd-complete.patch
 ```
 
-The complete diff includes the GC fork, save compatibility, renderer, audio and
-controller changes. Its accepted local source commit is
-`d3978ccb84e10dabbbd8710caf74f0946eb56671`; the tracked tree identity is
-`0b99b4f3cb8d1aabff640dded7826940264ef5ac`. The source collector checked the reverse
+The complete diff includes the GC fork, save compatibility, renderer, audio,
+controller and AIR Exit changes. Its local source commit is
+`ddb9a7c16792378837d95d62ee69927015882c6f`; the tracked tree identity is
+`c4deba3cdc60e4889f9e14539652c2b2fdd90490`. The source collector checked the reverse
 patch against that clean committed index, including files omitted by the sparse
 working checkout. This is a source correspondence check, not a new clean build.
+The ARM64 build succeeded and passed its dynamic dependency audit. A copied
+profile completed native save, menu Exit and reload checks on the original Brick.
+This candidate has not replaced the human playtest installation.
 
-The accepted build used Rust/Cargo 1.99.1, an AArch64 GNU cross toolchain based on
+The complete patch includes the modified `flash-lso` source and its original
+regression tests. Its public upstream fixtures are checked against commit
+`61b717248aae853a4f5d8a103eba704268d286c8` before inclusion. Binary fixtures must
+match exactly; the provenance separately records Git's CRLF normalization of
+Rust text. This exception does not admit private game files or player saves.
+The fixtures identified in the dependency's `tests/README.md` come from Minerva;
+their ISC notice and pinned upstream source are retained separately in the archive.
+
+The build used Rust/Cargo 1.99.1, an AArch64 GNU cross toolchain based on
 GCC 13.2.1, the pinned `Cargo.lock`, and:
 
 ```sh
@@ -33,7 +44,7 @@ cargo build --locked --offline --profile dist -p ruffle_desktop \
 
 The `dist` profile uses fat LTO and one codegen unit. Set the AArch64 linker, C/C++
 compiler, archiver, pkg-config sysroot and libclang paths for your environment.
-The accepted build ran two jobs. Its exact runtime/dependency identities are in
+The build ran two jobs. Its exact runtime/dependency identities are in
 the preparation reports and `build-provenance.json`. Different toolchains may
 produce different bytes. Do not claim a rebuilt binary is the accepted binary
 without comparing it and testing the changed artifact.
@@ -57,7 +68,9 @@ those index records for review.
 
 The original launcher helpers are included under `helpers/`, with their MIT
 license. They are built for AArch64: the exit watcher and log drain are C programs,
-and the ALSA recovery shim is a shared object linked with `libdl`. Their detailed
+and the ALSA recovery shim is a shared object linked with `libdl`. The EGL shutdown
+proxy source and build script are included too; it links to the pinned Crusty
+library supplied separately by WestonPack. Their detailed
 source comments and the public diagnostics explain their behavior. Build with
 the same cross sysroot and keep the resulting dependency audit alongside them.
 

@@ -53,7 +53,7 @@ def build(native, runtime, output):
         add(native, suite + '-Sources.xz', 'native/indexes/' + suite + '-Sources.xz', index['sha256'])
         add(native, suite + '-InRelease', 'native/indexes/' + suite + '-InRelease')
     runtime_report = json.loads((runtime / 'source-provenance.json').read_text())
-    if runtime_report['sourceCommit'] != 'd3978ccb84e10dabbbd8710caf74f0946eb56671' or not runtime_report['reverseApplyCheckPassed']:
+    if runtime_report['sourceCommit'] != 'ddb9a7c16792378837d95d62ee69927015882c6f' or not runtime_report['reverseApplyCheckPassed']:
         raise ValueError('Runtime source correspondence check is missing.')
     add(runtime, runtime_report['patch'], 'runtime/' + runtime_report['patch'], runtime_report['patchSha256'])
     add(runtime, 'Cargo.lock', 'runtime/Cargo.lock', runtime_report['cargoLockSha256'])
@@ -61,10 +61,13 @@ def build(native, runtime, output):
         add(runtime, name, 'runtime/' + name)
     for item in runtime_report['crateSources']:
         add(runtime, item['file'], 'runtime/' + item['file'], item['sha256'])
-    for name in ('launcher/ddd-log-drain.c', 'diagnostics/brick/ddd-exit-watch.c', 'diagnostics/brick/alsa-poll-recovery.c'):
+    for name in ('launcher/ddd-log-drain.c', 'diagnostics/brick/ddd-exit-watch.c', 'diagnostics/brick/alsa-poll-recovery.c',
+                 'diagnostics/brick/egl-shutdown.c', 'diagnostics/brick/build-egl-shutdown.sh', 'diagnostics/brick/EGL-SHUTDOWN.md'):
         add(HERE.parent, name, 'helpers/' + Path(name).name)
     add(HERE.parent.parent.parent, 'LICENSE', 'helpers/LICENSE')
     add(HERE, 'RUNTIME-SOURCE.md', 'README.md')
+    add(HERE, 'common-licenses/Minerva-ISC', 'runtime/Minerva-ISC')
+    add(HERE, 'common-licenses/Minerva-SOURCE.json', 'runtime/Minerva-SOURCE.json')
     with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_STORED) as archive:
         for name, (path, _) in sorted(entries.items()):
             info = zipfile.ZipInfo(name, date_time=(2026, 10, 27, 0, 0, 0))

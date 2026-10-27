@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 
-SOURCE_COMMIT = 'd3978ccb84e10dabbbd8710caf74f0946eb56671'
+SOURCE_COMMIT = 'ddb9a7c16792378837d95d62ee69927015882c6f'
 
 
 def digest(path):

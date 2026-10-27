@@ -8,9 +8,11 @@ import re
 import shutil
 import subprocess
 
-COMMIT = 'd3978ccb84e10dabbbd8710caf74f0946eb56671'
+COMMIT = 'ddb9a7c16792378837d95d62ee69927015882c6f'
 UPSTREAM = '159d7dbbca40bd475c8693df011b3dbf66213844'
-TREE = '0b99b4f3cb8d1aabff640dded7826940264ef5ac'
+TREE = 'c4deba3cdc60e4889f9e14539652c2b2fdd90490'
+FLASH_COMMIT = '61b717248aae853a4f5d8a103eba704268d286c8'
+VENDOR = 'core/vendor/flash-lso/'
 
 
 def sha(path):
@@ -25,11 +27,36 @@ def collect(source, cargo_home, inventory_file, output):
     if git('rev-parse', 'HEAD^{tree}').decode().strip() != TREE:
         raise ValueError('Unexpected source tree identity.')
     changed = git('diff', '--name-only', UPSTREAM, COMMIT).decode().splitlines()
-    if any(p.lower().endswith(('.swf', '.sol', '.dll', '.ane', '.exe')) for p in changed):
+    # The vendored dependency includes public AMF test fixtures. Allow only
+    # byte-identical blobs from its pinned upstream commit, never private saves.
+    caches = list((cargo_home / 'git/checkouts').glob('rust-flash-lso-*/61b7172'))
+    if len(caches) != 1:
+        raise ValueError('Expected the exact pinned flash-lso source cache.')
+    cache = caches[0]
+    if subprocess.check_output(['git', '-C', str(cache), 'rev-parse', 'HEAD']).decode().strip() != FLASH_COMMIT:
+        raise ValueError('Unexpected flash-lso upstream commit.')
+    patched = {'src/amf3/write.rs', 'src/amf3/element_cache.rs', 'LICENSE',
+               'DDD-PATCH.md', 'tests/ddd_inline_references.rs'}
+    verified_vendor = {}
+    normalized_text = []
+    for path in changed:
+        if not path.startswith(VENDOR) or path[len(VENDOR):] in patched:
+            continue
+        original = subprocess.check_output(['git', '-C', str(cache), 'show', FLASH_COMMIT + ':flash-lso/' + path[len(VENDOR):]])
+        current = git('show', COMMIT + ':' + path)
+        if original != current and path.endswith('.rs') and original.replace(b'\r\n', b'\n') == current:
+            normalized_text.append(path)
+        elif original != current:
+            raise ValueError('Unexpected vendor modification: ' + path)
+        verified_vendor[path] = hashlib.sha256(current).hexdigest()
+    if len(verified_vendor) != 209:
+        raise ValueError('Unexpected upstream vendor file set.')
+    if any(p.lower().endswith(('.swf', '.sol', '.dll', '.ane', '.exe')) and p not in verified_vendor for p in changed):
         raise ValueError('Unexpected binary/game content in source changes.')
+    binary_paths = [line.split('\t', 2)[2] for line in git('diff', '--numstat', '--no-renames', UPSTREAM, COMMIT).decode().splitlines() if line.startswith('-\t-\t')]
+    if any(path not in verified_vendor for path in binary_paths):
+        raise ValueError('Binary source changes are not verified upstream fixtures.')
     patch = git('diff', '--binary', '--full-index', '--no-renames', UPSTREAM, COMMIT)
-    if b'GIT binary patch' in patch:
-        raise ValueError('Review binary changes before creating source materials.')
     output.mkdir(exist_ok=False)
     patch_file = output / 'ruffle-ddd-complete.patch'
     patch_file.write_bytes(patch)
@@ -64,6 +91,9 @@ def collect(source, cargo_home, inventory_file, output):
     report = {'schema': 1, 'upstreamCommit': UPSTREAM, 'sourceCommit': COMMIT, 'sourceTree': TREE,
               'patch': patch_file.name, 'patchSha256': sha(patch_file), 'changedFiles': changed,
               'reverseApplyCheckPassed': True, 'cargoLockSha256': sha(output / 'Cargo.lock'),
+              'vendoredFlashLso': {'upstreamCommit': FLASH_COMMIT, 'verifiedUnmodifiedFiles': verified_vendor,
+                                  'crlfNormalizedRustFiles': normalized_text,
+                                  'locallyChangedOrAdded': sorted(patched), 'verifiedBinaryFixtures': binary_paths},
               'crateSources': archives, 'gameIncluded': False, 'cleanRebuildPerformed': False, 'published': False}
     (output / 'source-provenance.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({'sourceCommit': COMMIT, 'patchBytes': len(patch), 'changedFiles': len(changed),
