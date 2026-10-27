@@ -170,6 +170,11 @@ def collect(output):
             shutil.copyfile(destination, target)
         else:
             target.symlink_to(os.path.relpath(destination, target.parent))
+    # Prevent the compiler's newer libgcc runtime from winning -lgcc_s.
+    gcc_runtime = root / 'usr/lib/aarch64-linux-gnu/libgcc_s.so.1'
+    if not gcc_runtime.is_file():
+        raise ValueError('Missing target libgcc runtime')
+    (gcc_runtime.parent / 'libgcc_s.so').symlink_to('libgcc_s.so.1')
     result = {'packages': len(records), 'sysrootBytes': written, 'glibc': selected['libc6']['Version'],
               'sysroot': str(root), 'packageScriptsExecuted': False, 'filesInstalledOnHost': False}
     (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
