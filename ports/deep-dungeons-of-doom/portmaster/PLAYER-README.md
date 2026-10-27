@@ -2,8 +2,9 @@
 
 Unpublished PortMaster preview for the **original TrimUI Brick with NX Redux**.
 The game, music, combat controls and quick quit work in the private playtest.
-This new package entry still needs an ordinary launch and save/reload check on
-the Brick. Other devices and firmware have not been tested.
+The package entry has passed focused launch, save/reload and Exit checks on
+the Brick. The final audio check remains open. Other devices and firmware have
+not been tested.
 
 ## Supply your game
 
@@ -27,10 +28,9 @@ does not contain the game. No Steam client runs on the handheld.
    supported original revision and leaves the purchased installation unchanged.
 3. Copy **only the resulting `ddd.swf`** into the port's `deepdungeonsofdoom`
    folder. Keep the prepared game and all intermediate files private.
-4. Use the tested WestonPack runtime supplied with NX Redux, then launch Deep
-   Dungeons of Doom from the normal Ports menu. This preview pins the runtime
-   revision listed below. The current standard PortMaster download has a
-   different checksum and is not yet supported by this preview.
+4. Install WestonPack 0.2 through PortMaster, then launch Deep Dungeons of Doom
+   from the normal Ports menu. NX Redux's tested WestonPack also works. This
+   preview pins the revisions listed below.
 
 The expected prepared movie SHA256 is
 `df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804`.
@@ -81,9 +81,10 @@ under `logs/` and may contain private game/session details.
 
 The required WestonPack archive SHA256 is
 `4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b`.
-It identifies NX's 0.2.8 Preview 1 build. The catalogue's 0.2.7.1 build has a
-different EGL compatibility layout; its hardware check is still open. Keep the
-working runtime while testing this preview.
+It identifies NX's 0.2.8 Preview 1 build. The catalogue's tested 0.2.7.1 build is
+`0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93`.
+The package supplies its required EGL compatibility library locally; it does not
+replace firmware libraries or include a WestonPack image.
 The modified Ruffle executable SHA256 is
 `4db2a60317634a43c81b510ec7ac6c3db6644240defcca13fbad20a2d1317875`.
 It uses its own bundled glibc loader and does not replace firmware libraries.

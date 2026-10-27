@@ -17,7 +17,7 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def build(native, runtime, output):
+def build(native, runtime, output, weston_egl=None):
     if output.exists() or not output.parent.is_dir():
         raise ValueError('Use a new source archive path with an existing parent.')
     entries = {}
@@ -66,8 +66,17 @@ def build(native, runtime, output):
         add(HERE.parent, name, 'helpers/' + Path(name).name)
     add(HERE.parent.parent.parent, 'LICENSE', 'helpers/LICENSE')
     add(HERE, 'RUNTIME-SOURCE.md', 'README.md')
+    add(HERE, 'WESTON-COMPATIBILITY.md', 'WESTON-COMPATIBILITY.md')
     add(HERE, 'common-licenses/Minerva-ISC', 'runtime/Minerva-ISC')
     add(HERE, 'common-licenses/Minerva-SOURCE.json', 'runtime/Minerva-SOURCE.json')
+    if weston_egl:
+        egl = json.loads((weston_egl / 'egl-provenance.json').read_text())
+        if egl['sourcePackage'] != 'libglvnd' or egl['version'] != '1.3.2-1~ubuntu0.20.04.2':
+            raise ValueError('Unexpected Weston EGL source package.')
+        for row in egl['sources'] + egl['indexes']:
+            add(weston_egl, row['file'], 'weston-egl/' + row['file'], row['sha256'])
+        for name in ('egl-provenance.json', 'copyright', 'focal-updates-InRelease'):
+            add(weston_egl, name, 'weston-egl/' + name)
     with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_STORED) as archive:
         for name, (path, _) in sorted(entries.items()):
             info = zipfile.ZipInfo(name, date_time=(2026, 10, 27, 0, 0, 0))
@@ -83,7 +92,7 @@ def build(native, runtime, output):
                 if hashlib.file_digest(stream, 'sha256').hexdigest() != expected or sha(path) != expected:
                     raise ValueError('Source archive verification failed: ' + name)
     report = {'archive': output.name, 'sha256': sha(output), 'bytes': output.stat().st_size,
-              'files': len(entries), 'nativeSourcePackages': len(native_report['sources']),
+              'files': len(entries), 'nativeSourcePackages': len(native_report['sources']) + bool(weston_egl),
               'runtimeCrateSources': len(runtime_report['crateSources']),
               'allArchivedHashesVerified': True, 'inputsUnchanged': True,
               'gameIncluded': False, 'published': False}
@@ -96,5 +105,6 @@ if __name__ == '__main__':
     parser.add_argument('--native-sources', type=Path, required=True)
     parser.add_argument('--runtime-sources', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--weston-egl', type=Path)
     args = parser.parse_args()
-    build(args.native_sources, args.runtime_sources, args.output)
+    build(args.native_sources, args.runtime_sources, args.output, args.weston_egl)

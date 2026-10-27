@@ -95,7 +95,11 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 ddd_validate_manifest "$root" "$work" || exit 2
-[ "$(sha256sum "$runtime" | cut -d ' ' -f 1)" = "$expected" ] || { ddd_fail 'Weston checksum mismatch'; exit 2; }
+runtime_hash=$(sha256sum "$runtime" | cut -d ' ' -f 1)
+case "$runtime_hash" in
+    "$expected"|0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93) ;;
+    *) ddd_fail 'Weston checksum mismatch'; exit 2 ;;
+esac
 [ ! -L "$root/logs" ] && [ ! -L "$root/profile" ] || exit 2
 mkdir -p "$root/logs" "$root/profile"
 run=$root/logs/run-$(date +%Y%m%d-%H%M%S)-$$
@@ -141,7 +145,7 @@ fi
 export CRUSTY_WLMODE=0 CRUSTY_WLDISP=wayland-5 CRUSTY_SHOW_CURSOR=0
 # Preserve this isolated child path when NX scans and normalizes port scripts.
 # Its LD_LIBRARY_PATH rewrite would otherwise also alter XWAYLAND's variable.
-xwayland_libraries="$weston/lib_aarch64/graphics/mesa_x11_stub:$weston/cm_compat"
+xwayland_libraries="$root/portable/xwayland-compat:$weston/lib_aarch64/graphics/mesa_x11_stub:$weston/cm_compat"
 export XWAYLAND_LD_LIBRARY_PATH=$xwayland_libraries
 cd "$weston"
 ddd_start_log seatd "$work" "$run" "$root"

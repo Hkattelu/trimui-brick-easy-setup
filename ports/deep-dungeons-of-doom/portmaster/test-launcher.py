@@ -85,6 +85,8 @@ exit 143
     result, log = run(['--check'])
     assert 'integrity passed' in result.stdout and 'controls' not in log and 'launch:' not in log
     assert log.splitlines() == ['mod', 'message-close']
+    result, log = run(['--check'], DDD_TEST_RUNTIME_HASH='0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93')
+    assert 'integrity passed' in result.stdout and 'launch:' not in log
     result, log = run(expected=143)
     assert f'launch:{runtime}:fixture-map' in log and 'controls' in log and 'platform:' in log
     assert 'unexpected-global-finish' not in log

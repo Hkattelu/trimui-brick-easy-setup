@@ -65,6 +65,9 @@ Debian/Ubuntu packaging patches and `.dsc` files. SHA256 values match official
 Ubuntu source indexes, whose compressed hashes match HTTPS-fetched InRelease
 records. OpenPGP signatures were not independently verified. The archive preserves
 those index records for review.
+`weston-egl/` adds the seventeenth source package, libglvnd, for the EGL library
+needed by the standard WestonPack. It includes the exact Ubuntu source and
+packaging archives, copyright notice and index verification records.
 
 The original launcher helpers are included under `helpers/`, with their MIT
 license. They are built for AArch64: the exit watcher and log drain are C programs,
@@ -75,6 +78,7 @@ source comments and the public diagnostics explain their behavior. Build with
 the same cross sysroot and keep the resulting dependency audit alongside them.
 
 This source bundle supports inspection and rebuilding. It does not establish
-public-release permission, a bit-for-bit rebuild, native startup through the new
-entry, or compatibility with the standard catalogue WestonPack runtime. Those
-limits remain explicit in the preview reports.
+public-release permission or a bit-for-bit rebuild. Focused native startup,
+save/reload and Exit checks passed on the original Brick with NX Redux, including
+the standard catalogue WestonPack. Audio quality and broader device support are
+separate validation questions. See `WESTON-COMPATIBILITY.md` for that test's scope.

@@ -17,7 +17,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def collect(metadata_path, source, portable, output, supplement=None):
+def collect(metadata_path, source, portable, output, supplement=None, weston_egl=None):
     source = source.resolve(strict=True)
     if subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip() != SOURCE_COMMIT:
         raise ValueError('Use the accepted Ruffle source checkpoint.')
@@ -143,6 +143,14 @@ def collect(metadata_path, source, portable, output, supplement=None):
             copy(portable / 'usr/share/doc/gcc-14-base/copyright', 'debian/libgcc-s1/copyright')
             missing.remove('Debian:' + name)
         native.append(package)
+    if weston_egl:
+        egl = json.loads((weston_egl / 'egl-provenance.json').read_text())
+        copyright_row = next(row for row in egl['extracted'] if row['file'] == 'copyright')
+        if digest(weston_egl / 'copyright') != copyright_row['sha256']:
+            raise ValueError('EGL notice checksum mismatch.')
+        copy(weston_egl / 'copyright', 'debian/libegl1/copyright')
+        native.append({'package': 'libegl1', 'version': egl['version'], 'sourcePackage': egl['sourcePackage'],
+                       'sha256': egl['binary']['sha256'], 'url': egl['binary']['url']})
     # Debian copyright files refer to these canonical complete license texts.
     for name in ['Apache-2.0', 'BSD', 'CC0-1.0', 'GPL-2', 'GPL-3', 'LGPL-2', 'LGPL-2.1', 'LGPL-3']:
         path = Path(__file__).resolve().parent / 'common-licenses' / name
@@ -171,5 +179,6 @@ if __name__ == '__main__':
     parser.add_argument('--portable', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--supplement', type=Path)
+    parser.add_argument('--weston-egl', type=Path)
     args = parser.parse_args()
-    collect(args.metadata, args.ruffle_source, args.portable, args.output, args.supplement)
+    collect(args.metadata, args.ruffle_source, args.portable, args.output, args.supplement, args.weston_egl)
