@@ -10,11 +10,17 @@ PortMaster's upstream reader, gameinfo parser and packager reported zero errors 
 
 The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Himan reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. Earlier silent diagnostic runs logged ALSA poll errors and underruns, including at startup. No new audio defect was reported in this playtest.
 
+## NX staging correction — October 27, 2026
+
+The first user launch of the separately installed portable candidate exited immediately. The private installer had placed the game directly under `ports/`, but the NX Ports wrapper binds `ROM_DIR/.ports` and does not relocate it. No Ruffle process or runtime log was created. The candidate was moved to the expected `.ports/deepdungeonsofdoom` location, and the private installer was corrected. The generic PortMaster ZIP and source archive were unchanged.
+
+After correction, the normal Tools → DDD PortMaster Test entry rendered the logos and main menu. Injected A-button input confirmed, and Start+Select returned to NX with expected status 143. This silent check used a disposable profile. The accepted profile and the user's candidate profile were verified unchanged; the normal volume and profile were restored. The focused host fixture also verified NX's bind lookup, paths with spaces, save preservation and refusal to replace an existing installation. Human audio and performance review remains open.
+
 ## Portable package — October 27, 2026
 
 The final local player ZIP is 17,003,047 bytes, SHA256 `14367af7d15405b9dc391c4c01b4bf45fbc5e6005ca22188afa6266afa873f85`, with 641 entries. Focused archive checks passed. The upstream reader and packager matched all 641 files with zero errors and one generic warning for the internal run-game.sh helper. All eight ARM64 ELF files passed audit with no RPATH or RUNPATH and a maximum GLIBC requirement of 2.30. The clean Ruffle tree and build-script syntax were confirmed.
 
-The matching source ZIP remains 21,502,797 bytes, SHA256 `d76ef6863aa25abf770d7ba079fef12135c026d6f6eda30a3645218b96c26253`. The preceding portable ZIP was installed separately with a verified copy of the latest profile; the accepted installation and original profile remained unchanged. The matrix and updated contents record were copied to the isolated installation without changing its game, runtime or save. No new hardware game run was performed for these archives. The same runtime and helpers had the silent native checks described below; audible quality, performance and broader device support remain open.
+The matching source ZIP remains 21,502,797 bytes, SHA256 `d76ef6863aa25abf770d7ba079fef12135c026d6f6eda30a3645218b96c26253`. The preceding portable ZIP was installed separately with a verified copy of the latest profile; the accepted installation and original profile remained unchanged. The matrix and updated contents record were copied to the isolated installation without changing its game, runtime or save. The later installed-package startup check is recorded above. Earlier runtime checks are described below; audible quality, performance and broader device support remain open.
 
 ## Separate Focal runtime candidate
 

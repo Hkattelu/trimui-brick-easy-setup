@@ -32,3 +32,7 @@ python3 ../build-source-materials.py --portable \
 The existing runtime source collector supplies the complete patch and locked source crates; see [runtime reconstruction](RUNTIME-SOURCE.md). Source URLs must be available alongside an eventual approved release. These builders create local archives and do not submit anything.
 
 The launcher has no whole-package checksum gate: users can replace the runtime or dynamic libraries when rebuilding or exercising their license rights. `manifest.sha256` identifies a supported destination for the separate save-import helper; it does not prevent a modified runtime from launching. Keep private game files and profiles outside public source archives.
+
+## Manual NX staging for development
+
+Normal PortMaster installation handles the port layout. For a manually extracted preview staged on NX, use `bash ../../diagnostics/brick/stage-nx-preview.sh EXTRACTED_PORTS_DIR` from this directory. The helper prepares the layout expected by NX's Ports wrapper; it is a development tool, not part of the player ZIP.
