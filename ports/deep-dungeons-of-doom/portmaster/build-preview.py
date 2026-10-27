@@ -10,6 +10,7 @@ import shutil
 import stat
 import struct
 import zipfile
+from license_layout import assemble as assemble_licenses
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE.parent
@@ -63,7 +64,7 @@ def json_bytes(value):
 
 
 def executable(name):
-    return name.endswith('.sh') or name.rsplit('/', 1)[-1] in (
+    return name.rsplit('/', 1)[-1] in (
         'ruffle', 'ddd-exit-watch', 'ddd-log-drain', 'ld-linux-aarch64.so.1')
 
 
@@ -150,8 +151,17 @@ def build(payload, notices, screenshot, output):
             raise ValueError('Notice checksum mismatch: ' + row['path'])
         notice_files[row['path']] = path
     width, height = jpeg_size(screenshot)
-    if width < 640 or height < 480 or width * 3 != height * 4:
-        raise ValueError('Use an unedited 4:3 gameplay capture, at least 640x480.')
+    if (width, height) != (640, 480):
+        raise ValueError('Resize the original gameplay capture to exactly 640x480.')
+    flat_licenses, license_index = assemble_licenses(inventory, notice_files)
+    license_file = SOURCES.parent.parent / 'LICENSE'
+    port_license = license_file.read_bytes()
+    flat_licenses['LICENSE.port.txt'] = port_license
+    license_index['files'].append({'path': 'LICENSE.port.txt', 'component': 'port',
+                                  'sha256': hashlib.sha256(port_license).hexdigest(),
+                                  'sections': [{'source': 'port/LICENSE', 'offset': 0,
+                                                'bytes': len(port_license),
+                                                'sha256': hashlib.sha256(port_license).hexdigest()}]})
     metadata = json.loads((HERE / 'port.json').read_text())
     if metadata['name'] != GAME_DIRECTORY + '.zip' or metadata['items'] != [MENU, GAME_DIRECTORY + '/']:
         raise ValueError('Catalogue folder, archive and entry must agree.')
@@ -175,7 +185,7 @@ def build(payload, notices, screenshot, output):
     updated['ddd.swf'] = GAME_HASH
     (game / 'manifest.sha256').write_text(''.join(f'{updated[name]}  {name}\n' for name in sorted(updated)), newline='\n')
     shutil.copyfile(HERE / MENU, catalogue / MENU)
-    (catalogue / MENU).chmod(0o755)
+    (catalogue / MENU).chmod(0o644)
     for name in ('port.json', 'gameinfo.xml'):
         shutil.copyfile(HERE / name, catalogue / name)
     shutil.copyfile(HERE / 'PLAYER-README.md', catalogue / 'README.md')
@@ -184,13 +194,11 @@ def build(payload, notices, screenshot, output):
     shutil.copyfile(HERE / 'RUNTIME-SOURCE.md', game / 'RUNTIME-SOURCE.md')
     for name in ('WESTON-COMPATIBILITY.md', 'MODIFYING-RUNTIME.md', 'refresh-runtime-manifest.py'):
         shutil.copyfile(HERE / name, game / name)
-    license_file = SOURCES.parent.parent / 'LICENSE'
-    shutil.copyfile(license_file, game / 'LICENSE')
-    for name, path in notice_files.items():
+    for name, data in flat_licenses.items():
         target = game / 'licenses' / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
-    shutil.copyfile(notices / 'inventory.json', game / 'licenses/inventory.json')
+        target.write_bytes(data)
+    (game / 'license-inventory.json').write_bytes(json_bytes(license_index))
     setup = {name: ordinary(SOURCES / name).read_bytes() for name in PREPARATION}
     setup.update({'README.md': (HERE / 'PLAYER-README.md').read_bytes(), 'LICENSE': license_file.read_bytes()})
     (game / 'setup').mkdir()

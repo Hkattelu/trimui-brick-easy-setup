@@ -1,0 +1,16 @@
+# Testing matrix
+
+Record actual results before claiming device, firmware or display support. The installed PortMaster Test has been played on the original TrimUI Brick with NX Redux at 1024×768. Himan reported that it played well, with all buttons and in-game Exit working. The newer layout-only archive is uninstalled and has no hardware result.
+
+| Device | Firmware | Resolution | Status |
+| --- | --- | --- | --- |
+| Original TrimUI Brick | NX Redux | 1024×768 | Confirmed on installed PortMaster Test |
+| Not yet available | Rocknix (Wayland/Sway, Panfrost or libmali) | Not tested | Not tested |
+| Not yet available | muOS (fbdev, libmali) | Not tested | Not tested |
+| Not yet available | dArkOS (kmsdrm, current libmali) | Not tested | Not tested |
+| Not yet available | Knulli (kmsdrm, libmali) | Not tested | Not tested |
+| Not yet available | AmberELEC (legacy libmali) | Not tested | Not tested |
+
+Only the A133P has hardware evidence. RK3326, RK3566, H700, Snapdragon 865/662 and Amlogic S922X are untested. The required 640×480, 1280×720 and 720×720 gameplay checks remain open. Resizing catalogue artwork does not validate gameplay at that resolution.
+
+The contribution candidate still needs tests on the relevant supported firmware and hardware combinations and their native resolutions. Record launch, controls, gameplay, audio, save/reload and Exit results for each combination; do not infer a pass from architecture or display size alone.

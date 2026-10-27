@@ -6,7 +6,13 @@ The actual player ZIP passed safe extraction, executable mode and installed meta
 
 PortMaster's upstream reader, gameinfo parser and packager reported zero errors and three existing generic warnings for the internal `launch.sh`, `launcher-common.sh` and `run-game.sh` helpers. All 1,451 file contents matched. The inspected upstream tool hashes are recorded in the historical section below.
 
-The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Final candidate audio listening remains open: silent native tests logged ALSA poll errors and underruns, including at startup. They do not establish audible quality.
+The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Himan reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. Earlier silent diagnostic runs logged ALSA poll errors and underruns, including at startup. No new audio defect was reported in this playtest.
+
+## Uninstalled layout-only preview
+
+The layout-only ZIP is 23,426,614 bytes, SHA256 `74ce8046b3f382abce741cd2df52bab2c32b94cf143aa7fa492d410e4cbec367`, with 1,037 files. Its 640×480 screenshot was resized from an actual capture. Notices are flat component files with an inventory outside that directory; original notice bytes were verified. Shell scripts use mode 644. Linux extraction, manifest and update-preservation checks passed.
+
+This preview retains the working `9df2b904...` runtime and dependencies. It has not been installed or hardware-tested and is not yet contribution-compliant. The separate lower-baseline runtime build is ongoing.
 
 ## Historical archive
 
