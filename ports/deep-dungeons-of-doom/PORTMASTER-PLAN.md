@@ -1,6 +1,6 @@
 # Path to a PortMaster release
 
-Updated October 26, 2026 against the official
+Updated October 27, 2026 against the official
 [porting guide](https://portmaster.games/porting.html) and
 [packaging guide](https://portmaster.games/packaging.html).
 
@@ -31,10 +31,12 @@ on this stash revision remains open. See [stash evidence](diagnostics/offline/ST
    tested helpers. It preserves renderer/float-mix/GC settings and normal audio.
    Host assembly, integrity and refusal checks pass; device startup/reload remains
    a separate gate. The old silent preset is retained for legacy comparisons only.
-2. Adapt the launcher to PortMaster discovery and runtime interfaces. Replace
-   hardcoded research paths and the NX Weston location while retaining process
-   ownership, cleanup, button controls and the persistent save origin. Make any
-   save migration verified and reversible; never overwrite the player's profile.
+2. Verify the portable launcher and save migration on hardware. The adapter now
+   discovers PortMaster, uses its conventional game directory and supplies the
+   Weston runtime path. Host fixtures pass setup, relocation, integrity refusals,
+   NX script normalization and exit propagation. The inactive-profile importer
+   passed both bank formats, preserves a backup and refuses existing progress.
+   Ordinary native startup/quit/reload through the new entry remains open.
 3. Assemble the catalogue layout. A provisional name is `deepdungeonsofdoom`;
    uniqueness is unverified. The current research folder's hyphens do not meet
    the catalogue naming rules. Include metadata, matching folder/launcher,

@@ -1,13 +1,18 @@
 # DDD launcher source
 
 These original launcher sources adapt the existing private Weston/Ruffle test
-setup to the NX Redux Ports menu. They contain no game movie or runtime binary.
+setup to the NX Redux Ports menu and the separate PortMaster adapter. They contain
+no game movie or runtime binary.
 The installer supplies the purchased-copy movie, reviewed ARM64 runtime and full
 portable dependency tree, then creates the integrity manifest locally.
 
 Install `Deep Dungeons of Doom.sh` in `/mnt/SDCARD/Roms/Ports (PORTS)/`. The existing
-Ports runner supplies its normal setup. This entry calls `launch.sh` directly at
+Ports runner supplies its normal setup. This legacy entry calls `launch.sh` directly at
 `/mnt/SDCARD/.ports/deep-dungeons-of-doom`; it does not start another Ports runner.
+For the portable package layout use the entry in `../portmaster/`. Both supply
+`DDD_WESTON_RUNTIME`; the core derives its root from its own script location.
+The PortMaster entry preserves NX's conventional `GAMEDIR` discovery. Core script
+syntax also survives NX's library-path normalization without invalidating hashes.
 
 The private install root contains:
 

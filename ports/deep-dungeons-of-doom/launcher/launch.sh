@@ -1,8 +1,10 @@
 #!/bin/sh
-# Entry from the existing NX Redux Ports runner; owns one isolated display session.
+# Owns one isolated display session; the menu adapter supplies the runtime path.
 set -eu
 unset LD_PRELOAD
-root=/mnt/SDCARD/.ports/deep-dungeons-of-doom
+[ ! -L "$0" ] || exit 2
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 2
+[ ! -e "$root/.save-import.lock" ] || exit 2
 . "$root/launcher-common.sh"
 seconds=0
 case "$#" in
@@ -14,7 +16,7 @@ case "$#" in
         seconds=$2 ;;
     *) exit 2 ;;
 esac
-runtime=/mnt/SDCARD/Emus/shared/PortMaster/libs/weston_pkg_0.2.squashfs
+runtime=${DDD_WESTON_RUNTIME:?The menu entry must supply the PortMaster Weston runtime}
 expected=4c929287617b1276b5cbffcd188eea77aa979a2a84524fd222d03ed3d408c82b
 for path in /tmp/fonts /tmp/share /tmp/.X11-unix /tmp/.X0-lock /tmp/drmpipe /run/seatd.sock; do
     if [ -e "$path" ] || [ -L "$path" ]; then ddd_fail "Runtime path is in use: $path"; exit 3; fi
@@ -137,7 +139,10 @@ if [ -n "$gbm" ]; then
     export CRUSTY_LIBGBM="$gbm" CRUSTY_LIBDRM
 fi
 export CRUSTY_WLMODE=0 CRUSTY_WLDISP=wayland-5 CRUSTY_SHOW_CURSOR=0
-export XWAYLAND_LD_LIBRARY_PATH="$weston/lib_aarch64/graphics/mesa_x11_stub:$weston/cm_compat"
+# Preserve this isolated child path when NX scans and normalizes port scripts.
+# Its LD_LIBRARY_PATH rewrite would otherwise also alter XWAYLAND's variable.
+xwayland_libraries="$weston/lib_aarch64/graphics/mesa_x11_stub:$weston/cm_compat"
+export XWAYLAND_LD_LIBRARY_PATH=$xwayland_libraries
 cd "$weston"
 ddd_start_log seatd "$work" "$run" "$root"
 "$weston/seatd" > "$work/seatd.pipe" 2>&1 &

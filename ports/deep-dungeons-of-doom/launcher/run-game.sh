@@ -2,7 +2,8 @@
 # Internal child of launch.sh; display acquisition belongs to that parent.
 set -eu
 unset LD_PRELOAD
-root=/mnt/SDCARD/.ports/deep-dungeons-of-doom
+[ ! -L "$0" ] || exit 2
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 2
 . "$root/launcher-common.sh"
 [ "$#" = 3 ] || exit 2
 run=$1 work=$2 parent_token=$3
@@ -17,6 +18,8 @@ loader=$root/portable/lib/ld-linux-aarch64.so.1
 swf=$root/ddd.swf
 profile=$root/profile
 [ -d "$profile" ] && [ ! -L "$profile" ] || exit 2
+[ "$(cd "$profile" && pwd -P)" = "$profile" ] || exit 2
+[ -z "$(find "$profile" -type l -print)" ] || exit 2
 mkdir "$run/config" "$run/cache"
 # Disable the optional codec fetch before the runtime initializes.
 printf 'enable_openh264 = false\n' > "$run/config/preferences.toml"
@@ -46,7 +49,7 @@ export GILRS_DISABLE_UDEV=1 RUST_LOG=warn RUST_LOG_STYLE=never
 library_path="$root/portable/lib:${LD_LIBRARY_PATH:-}:/usr/trimui/lib:/usr/lib:/lib"
 ddd_start_log ruffle "$work" "$run" "$root"
 # Supplying this nonempty map replaces Ruffle's map. Start/Select have no game
-# actions; the separate evdev watcher reserves their held chord for quitting.
+# actions; the separate evdev watcher reserves their chord press for quitting.
 LD_PRELOAD="$root/libddd_alsa_poll_recovery.so:$DDD_CRUSTY_PRELOAD" \
 "$loader" --inhibit-cache --library-path "$library_path" "$root/ruffle" \
     --player-runtime air --graphics gl --no-gui --fullscreen --width 1024 --height 768 --volume 0.25 \

@@ -43,7 +43,8 @@ its identities and coverage rather than substituting a JSON report for that audi
 Optionally pass `-ProfileDirectory` for a complete, inactive profile containing
 `localhost/ddd-offline/ddd-offline.swf/`. The supported files are `saveSlotData.sol`
 and `userdata.sol`/`userdata1.sol`; bank zero has no numeric suffix. The selector
-and at least one bank are required. Copies are hash-verified and the original
+and its selected bank are required. SOL headers, names, lengths and the bank
+selector are validated. Copies are hash-verified and the original
 profile remains unchanged. Omitting the argument creates an empty profile.
 
 Keep the movie's save origin `file:///ddd-offline/ddd-offline.swf` unchanged when
@@ -59,10 +60,18 @@ or update, and do not copy while the game is running.
 - `preparation.json` records the exact identities, selected settings and explicit
   uninstalled/hardware-unvalidated status.
 
-This helper still targets the existing private NX layout at
-`/mnt/SDCARD/.ports/deep-dungeons-of-doom`. PortMaster catalogue layout and portable
-runtime discovery are separate work. Do not copy a private output into a public
-release or overwrite the working DDD Play Test installation to test it.
+The legacy menu entry targets `/mnt/SDCARD/.ports/deep-dungeons-of-doom`. The core
+launcher now resolves its directory from its own location. The separate
+[PortMaster adapter](portmaster/README.md) supplies platform discovery and the
+Weston runtime path for the conventional `deepdungeonsofdoom` layout. Do not copy
+a private output into a public release or overwrite the working DDD Play Test
+installation to test it.
+
+For migration into a new unpacked port, use `Import-Save.ps1` with a fresh,
+inactive exported profile and `-PortDirectory` pointing to `deepdungeonsofdoom`.
+It refuses an existing populated profile, retains a verified backup, and stages
+the full selected bank before moving it into place. Read the adapter instructions
+for the exact command and native reload boundary.
 
 The original runtime/movie behavior has native and human-play evidence, described
 in [attack fixes](diagnostics/runtime/ruffle-core/ATTACK-HITCHES.md) and

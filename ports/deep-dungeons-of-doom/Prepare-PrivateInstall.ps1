@@ -13,6 +13,7 @@ param(
     [string]$ProfileDirectory
 )
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Save-Profile.ps1')
 function Assert-OrdinaryPath([string]$Path) {
     for($p=[IO.Path]::GetFullPath($Path);$p;$p=Split-Path -Parent $p){
         if((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){
@@ -166,6 +167,7 @@ $menu=Read-File (Join-Path $PSScriptRoot 'launcher/Deep Dungeons of Doom.sh')
 $menuHash=Get-Digest $menu
 $savePlan=@()
 if($ProfileDirectory){
+    $null=Get-DDDProfileSnapshot $ProfileDirectory
     $savePlan=@(Get-ChildItem -LiteralPath $profile -Recurse -Force -File | ForEach-Object {
         Assert-OrdinaryPath $_.FullName
         $relative=[IO.Path]::GetRelativePath($profile,$_.FullName).Replace('\','/')
