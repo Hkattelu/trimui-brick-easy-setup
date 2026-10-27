@@ -84,6 +84,11 @@ exit "${DDD_TEST_EXIT:-0}"
     missing = run(1)
     assert 'mount' not in missing
     (game / 'ddd.swf').write_bytes(b'fixture, not a game')
+    lock = game / '.save-import.lock'
+    lock.write_text('active import')
+    assert 'mount' not in run(1)
+    assert lock.read_text() == 'active import'
+    lock.unlink()
     failed = run(1, DDD_TEST_MOUNT_FAIL='1')
     assert 'runtime' not in failed
     successful = run(0)

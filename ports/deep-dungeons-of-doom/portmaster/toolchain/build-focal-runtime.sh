@@ -5,7 +5,7 @@ set -euo pipefail
 : "${DDD_PM_TOOLCHAIN:?Supply the AArch64 GNU toolchain directory}"
 : "${CARGO_TARGET_DIR:?Supply a private build directory}"
 cd "$DDD_PM_SOURCE"
-[ "$(git rev-parse HEAD)" = ddb9a7c16792378837d95d62ee69927015882c6f ]
+[ "$(git rev-parse 'HEAD^{tree}')" = c4deba3cdc60e4889f9e14539652c2b2fdd90490 ]
 [ -z "$(git status --porcelain)" ]
 scripts=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 wrappers="$CARGO_TARGET_DIR/ddd-toolchain"

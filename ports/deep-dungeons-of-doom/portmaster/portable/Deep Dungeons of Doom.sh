@@ -20,6 +20,11 @@ get_controls
 GAMEDIR="/$directory/ports/deepdungeonsofdoom"
 cd "$GAMEDIR" || exit 1
 exec >log.txt 2>&1
+if [ -e .save-import.lock ]; then
+  pm_message 'Finish the save import before starting DDD.'
+  pm_finish
+  exit 1
+fi
 if [ ! -f ddd.swf ]; then
   pm_message 'Prepare your purchased game on the PC and copy ddd.swf here. See deepdungeonsofdoom.md.'
   pm_finish

@@ -4,7 +4,7 @@ These scripts build a separate PortMaster compliance candidate against an isolat
 
 ## Requirements and inputs
 
-Use a Linux build environment with Python 3.9 or later, `ar`, CMake, pkg-config, Clang for bindgen, a stable Rust toolchain with the `aarch64-unknown-linux-gnu` target, and an external AArch64 GNU cross toolchain. The current bindgen include path expects GCC 13.2.1 in that toolchain. The offline Cargo build also needs the locked dependencies in its cache. Supply the clean Ruffle checkout at commit `ddb9a7c16792378837d95d62ee69927015882c6f`; the build script refuses a different or dirty checkout.
+Use a Linux build environment with Python 3.9 or later, `ar`, CMake, pkg-config, Clang for bindgen, a stable Rust toolchain with the `aarch64-unknown-linux-gnu` target, and an external AArch64 GNU cross toolchain. The current bindgen include path expects GCC 13.2.1 in that toolchain. The offline Cargo build also needs the locked dependencies in its cache. Supply the clean Ruffle checkout with tracked tree `c4deba3cdc60e4889f9e14539652c2b2fdd90490`; the build script refuses a different or dirty tree. This permits reconstruction from the published upstream revision and complete patch without requiring the private commit ID.
 
 ```sh
 python3 fetch-focal-sysroot.py --output /private/focal
@@ -26,4 +26,17 @@ Focal's FreeType is too old for this build. `build-freetype.sh` verifies the pin
 
 Firmware and Focal ALSA returned invalid available-frame counts, including about `4.23e18` frames for a 3,763-frame buffer. The recovery helper checks the buffer count, attempts one `snd_pcm_prepare` reset, and backs off after persistent invalid counts or errors. Real-preload host tests passed. Firmware ALSA still needed hundreds of resets and was rejected.
 
-The candidate uses ALSA 1.2.11-1ubuntu0.3 rebuilt against Focal with matching configuration. Its ELF SHA256 begins `b108687`, requires at most GLIBC 2.29 and has no RPATH. The complete `build-alsa.sh` build passed with pinned hashes and patched source. The helper SHA256 begins `024b11ac` and requires at most GLIBC 2.17. Focal OpenSSL 1.1 and zlib 1.2.11 are also needed; firmware zlib lacks `inflateValidate` used by Weston PNG. Exact dependency provenance is being added.
+The candidate uses ALSA 1.2.11-1ubuntu0.3 rebuilt against Focal with matching configuration. Its ELF SHA256 begins `b108687`, requires at most GLIBC 2.29 and has no RPATH. The complete `build-alsa.sh` build passed with pinned hashes and patched source. The helper SHA256 begins `024b11ac` and requires at most GLIBC 2.17. Focal OpenSSL 1.1 and zlib 1.2.11 are also needed; firmware zlib lacks `inflateValidate` used by Weston PNG. `required-libraries.json` records package versions, library hashes and the failures that justify each dependency. Original package notices are retained beside it.
+
+With the sysroot and toolchain variables above still set, build ALSA and the small helpers:
+
+```sh
+export DDD_PM_ALSA_SOURCE=/private/source-archive/native/alsa-lib_1.2.11-1ubuntu0.3
+export DDD_PM_ALSA_WORK=/private/alsa-build
+bash build-alsa.sh
+export DDD_PM_WESTON=/private/extracted-westonpack
+export DDD_PM_HELPERS=/private/helper-build
+bash build-helpers.sh
+```
+
+Copy the built `libasound.so.2.0.0` as `libs.aarch64/libasound.so.2`, and copy the matching `install/usr/share/alsa` tree as `alsa/`. The helper script uses the preserved `launcher/` and `diagnostics/brick/` source paths. WestonPack supplies `libcrusty` for linking `libCRU.so` and stays separate from the player ZIP. The launcher uses the firmware's core libraries, SDL and EGL.

@@ -1,6 +1,8 @@
-# Current package validation — October 27, 2026
+# Package validation — October 27, 2026
 
-The current local player preview is 23,186,793 bytes, SHA256 `c0ae1b6ecbc648e88082ed81f299d7adf29e9da88b32eee4f796b53f73567960`. It contains 1,451 files, including 22 nested preparation files. The separate source archive is 181,125,818 bytes, SHA256 `bb3ebf94b60902929808e966f7bdae7719cd980ec5fe01f1351929e94eb97548`. It contains 94 files, including 17 native source packages and eight Rust crates. All archive hashes were checked. Both archives remain local.
+## Accepted PortMaster Test archive
+
+The accepted player preview is 23,186,793 bytes, SHA256 `c0ae1b6ecbc648e88082ed81f299d7adf29e9da88b32eee4f796b53f73567960`. It contains 1,451 files, including 22 nested preparation files. The separate source archive is 181,125,818 bytes, SHA256 `bb3ebf94b60902929808e966f7bdae7719cd980ec5fe01f1351929e94eb97548`. It contains 94 files, including 17 native source packages and eight Rust crates. All archive hashes were checked. Both archives remain local.
 
 The actual player ZIP passed safe extraction, executable mode and installed metadata checks. It refused missing game data and a corrupted runtime, and its real manifest passed with the standard WestonPack. An update overlay preserved the prepared movie, profile and backup sentinels. Inputs remained unchanged. The current private installation passed its 465-pin checks, and focused save-import tests passed. The actual ZIP is now installed in an isolated candidate entry; all 465 manifest entries passed a static checksum check on the device. The original human profile was unchanged before and after installation.
 
@@ -8,15 +10,21 @@ PortMaster's upstream reader, gameinfo parser and packager reported zero errors 
 
 The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Himan reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. Earlier silent diagnostic runs logged ALSA poll errors and underruns, including at startup. No new audio defect was reported in this playtest.
 
+## Portable package — October 27, 2026
+
+The final local player ZIP is 17,001,877 bytes, SHA256 `474c7e38536c94d030ef47457e7c62c1655010e759b23246158efc3624d59452`, with 640 entries. Focused archive checks passed. PortMaster's upstream reader and packager matched all 640 files, with zero errors and one generic warning for internal `run-game.sh`. All eight ARM64 ELF files passed audit with no RPATH or RUNPATH and a maximum GLIBC requirement of 2.30. The clean Ruffle tree and build-script syntax were confirmed.
+
+The matching source ZIP remains 21,502,797 bytes, SHA256 `d76ef6863aa25abf770d7ba079fef12135c026d6f6eda30a3645218b96c26253`. No new hardware game run was performed for these archives. The same runtime and helpers had the silent native checks described below; audible quality, performance and broader device support remain open.
+
 ## Separate Focal runtime candidate
 
 On the original Brick with NX Redux, process maps confirmed firmware libc 2.33, SDL and EGL; the candidate did not bundle those core libraries. Both NX Weston 0.2.8 and catalogue Weston 0.2.7.1 opened. With NX Weston, silent checks rendered the title, main menu and Adventure on a copied profile, then exercised Back and Exit; Exit returned 0.
 
 A later catalogue-Weston run used the production recovery helper, forced a 0.4-second audio underrun, then exercised menu input and Start+Select. SIGTERM 143 was expected, and processes and mounts were cleaned up. These silent checks do not establish audible quality, performance or user acceptance.
 
-Firmware and Focal ALSA returned invalid available-frame counts. The helper detects invalid counts, tries one prepare reset and backs off on persistent errors; real-preload host tests passed. Firmware ALSA required hundreds of resets and was rejected. The candidate uses Focal-built ALSA 1.2.11-1ubuntu0.3 and matching configuration, plus Focal OpenSSL 1.1 and zlib 1.2.11. Exact dependency provenance is being added.
+Firmware and Focal ALSA returned invalid available-frame counts. The helper detects invalid counts, tries one prepare reset and backs off on persistent errors; real-preload host tests passed. Firmware ALSA required hundreds of resets and was rejected. The candidate uses Focal-built ALSA 1.2.11-1ubuntu0.3 and matching configuration, plus Focal OpenSSL 1.1 and zlib 1.2.11. Exact dependency provenance is recorded in `toolchain/required-libraries.json` and the matching source archive.
 
-The accepted PortMaster Test and latest player profile remain unchanged. The temporary compliance entry was archived and NX restored. No new player package or source archive has been assembled for this candidate.
+The accepted PortMaster Test and latest player profile remained unchanged through these runs. The temporary compliance entry was archived and NX restored. The later player and source archives are recorded in the portable-package section above.
 
 ## Uninstalled layout-only preview
 

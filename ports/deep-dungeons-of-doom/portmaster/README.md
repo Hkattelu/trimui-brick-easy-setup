@@ -1,5 +1,11 @@
 # PortMaster adapter and save migration
 
+The current contribution candidate is in [`portable/`](portable/). Its [player guide](portable/PLAYER-README.md), [source and license notes](portable/SOURCE-AND-LICENSES.md), and [runtime reconstruction guide](portable/RUNTIME-SOURCE.md) describe the portable route. The local player and source archives passed their focused checks; the upstream reader and packager matched all 640 files with zero errors and one generic internal-helper warning. The candidate still needs audible and performance review, broader firmware and resolution tests, and an offline-bootstrap policy assessment. See [the release plan](../PORTMASTER-PLAN.md).
+
+The material below describes the earlier adapter and archive. It is retained as historical build and migration context, not instructions for the current portable package. That earlier route bundled core libraries; the portable candidate uses firmware core libraries, SDL and EGL.
+
+## Earlier adapter and save migration
+
 This unpublished preview targets the original TrimUI Brick with NX Redux. Himan accepted combat, audio, quick quit and menus in the earlier private playtest, then reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. The obsolete playtest menu entry is archived. Its original installation and save are preserved. The uninstalled layout-only preview passed the archive checks recorded in [HOST-VALIDATION.md](HOST-VALIDATION.md). Other devices and firmware are untested. See [the release plan](../PORTMASTER-PLAN.md) for current evidence and limits.
 
 The conventional layout places `Deep Dungeons of Doom.sh` alongside `deepdungeonsofdoom/`. PortMaster supplies the ports directory and WestonPack. The adapter accepts these pinned archives:
