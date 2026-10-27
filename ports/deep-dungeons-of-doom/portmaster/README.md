@@ -61,3 +61,48 @@ device is opened. `../tests/Test-SaveImport.ps1` takes an external inactive prof
 and checks exact copying, backup retention and failure paths. Both bank formats
 passed on October 27, 2026. These checks do not establish rendered or audible
 behavior through the new entry.
+
+## Build an unpublished preview
+
+Use Python 3.11 or later. Prepare a current private installation first, without
+an imported player profile. `build-preview.py` checks every input against
+`payload.lock.json`, then copies only that allowlist, excluding `ddd.swf`. It
+replaces local package-download paths with public provenance records, includes
+the minimal preparation tool sources and creates executable archive modes.
+
+```sh
+python3 build-preview.py --payload /private/install/payload \
+  --notices /private/collected-notices --screenshot /private/native-gameplay.jpg \
+  --output /private/new-preview
+```
+
+The output contains a conventional catalogue tree, `deepdungeonsofdoom.zip` and
+a checksum/report. The output directory must be new. No game, profile, backup or
+log is included, so unpacking an update preserves those files. Source preparation
+still writes private movies outside the extracted tools folder.
+
+`collect-notices.py` takes locked Cargo metadata, the accepted clean Ruffle
+checkout, portable libraries and optional checksum-verified upstream notices.
+`collect-native-sources.py` fetches the exact Ubuntu source package versions
+identified by the pinned binary indexes. It verifies archive/index hashes and
+records its verification limits. Both retain any unresolved license/source work
+explicitly. Their outputs belong outside this source repository.
+
+`test-preview.py` takes a built preview, private prepared movie, tested Weston
+archive and fresh output directory. On Linux it unpacks the actual ZIP, checks
+its closed contents and executable modes, exercises the real shell integrity
+check, refuses absent game data and a corrupt runtime, then overlays an update
+and verifies preservation of private progress, backup and game-file sentinels.
+It does not start Ruffle or contact the handheld.
+
+## Runtime compatibility still to verify
+
+On October 27 the official catalogue supplied WestonPack 0.2.7.1, SHA256
+`0bccaeebc11296bb1fe4278c9677cb82965c5a04bcd63745fa09d78228bc1a93`.
+The tested NX build identifies itself as 0.2.8 Preview 1. A read-only comparison
+found 3332 identical files/links, three entries absent from the catalogue build
+and four changed entries. The additional NX `cm_compat/libEGL.so.1` matters to the
+graphics compatibility review. The new adapter currently accepts only the tested
+NX digest. Do not interpret the standard runtime name in `port.json` as evidence
+that both revisions work. Resolve this through an isolated hardware check before
+submitting the package for general installation.

@@ -37,17 +37,22 @@ on this stash revision remains open. See [stash evidence](diagnostics/offline/ST
    NX script normalization and exit propagation. The inactive-profile importer
    passed both bank formats, preserves a backup and refuses existing progress.
    Ordinary native startup/quit/reload through the new entry remains open.
-3. Assemble the catalogue layout. A provisional name is `deepdungeonsofdoom`;
-   uniqueness is unverified. The current research folder's hyphens do not meet
-   the catalogue naming rules. Include metadata, matching folder/launcher,
-   instructions, developer credits, gameplay screenshot and dependency licenses.
-   The official guide requires a 4:3 screenshot of at least 640x480. Claim only
-   hardware/firmware support established by testing.
+3. Validate the assembled preview. The local builder now creates the conventional
+   `deepdungeonsofdoom` catalogue tree and ZIP with metadata, credits, a 1024x768
+   native gameplay capture, dependency notices and preparation sources. The name
+   was absent from the catalogue lookup on October 27; no name is reserved.
+   The actual archive passed clean extraction, real integrity/refusal checks and
+   save-preserving update checks on the host. Device installation is still open.
 4. Audit distributed files and test clean-package installation. Trace every
    runtime/library to its source, version and license; provide required notices
    and source. Exclude purchased SWFs, game/extension bytecode, proprietary
    libraries, saves and private logs. Check missing files, unsupported versions,
    interrupted preparation, updates, ordinary launch/quit and save preservation.
+
+The standard catalogue WestonPack archive differs from the NX-provided runtime
+used in accepted play. The adapter deliberately retains the tested runtime pin.
+The source comparison is in [adapter notes](portmaster/README.md); stock-runtime
+compatibility is a concrete release gate, not an established capability.
 
 Owned-file preparation now defaults to `StashActions`; `AcceptedMenus` and `Legacy`
 retain the comparison paths. Each step pins its input, source helper and output.
