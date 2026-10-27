@@ -8,11 +8,21 @@ PortMaster's upstream reader, gameinfo parser and packager reported zero errors 
 
 The source collector verified the complete patch of 285 changed files and 84 public binary fixtures. The clean ARM build and native copied-profile save, reload and Exit results are described in [the release plan](../PORTMASTER-PLAN.md). Himan reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. Earlier silent diagnostic runs logged ALSA poll errors and underruns, including at startup. No new audio defect was reported in this playtest.
 
+## Separate Focal runtime candidate
+
+On the original Brick with NX Redux, process maps confirmed firmware libc 2.33, SDL and EGL; the candidate did not bundle those core libraries. Both NX Weston 0.2.8 and catalogue Weston 0.2.7.1 opened. With NX Weston, silent checks rendered the title, main menu and Adventure on a copied profile, then exercised Back and Exit; Exit returned 0.
+
+A later catalogue-Weston run used the production recovery helper, forced a 0.4-second audio underrun, then exercised menu input and Start+Select. SIGTERM 143 was expected, and processes and mounts were cleaned up. These silent checks do not establish audible quality, performance or user acceptance.
+
+Firmware and Focal ALSA returned invalid available-frame counts. The helper detects invalid counts, tries one prepare reset and backs off on persistent errors; real-preload host tests passed. Firmware ALSA required hundreds of resets and was rejected. The candidate uses Focal-built ALSA 1.2.11-1ubuntu0.3 and matching configuration, plus Focal OpenSSL 1.1 and zlib 1.2.11. Exact dependency provenance is being added.
+
+The accepted PortMaster Test and latest player profile remain unchanged. The temporary compliance entry was archived and NX restored. No new player package or source archive has been assembled for this candidate.
+
 ## Uninstalled layout-only preview
 
 The layout-only ZIP is 23,426,614 bytes, SHA256 `74ce8046b3f382abce741cd2df52bab2c32b94cf143aa7fa492d410e4cbec367`, with 1,037 files. Its 640×480 screenshot was resized from an actual capture. Notices are flat component files with an inventory outside that directory; original notice bytes were verified. Shell scripts use mode 644. Linux extraction, manifest and update-preservation checks passed.
 
-This preview retains the working `9df2b904...` runtime and dependencies. It has not been installed or hardware-tested and is not yet contribution-compliant. The separate lower-baseline runtime build is ongoing.
+This preview retains the working `9df2b904...` runtime and dependencies. It has not been installed or hardware-tested and is not yet contribution-compliant. The separate lower-baseline runtime candidate is described above.
 
 ## Historical archive
 

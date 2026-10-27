@@ -14,3 +14,5 @@ Record actual results before claiming device, firmware or display support. The i
 Only the A133P has hardware evidence. RK3326, RK3566, H700, Snapdragon 865/662 and Amlogic S922X are untested. The required 640×480, 1280×720 and 720×720 gameplay checks remain open. Resizing catalogue artwork does not validate gameplay at that resolution.
 
 The contribution candidate still needs tests on the relevant supported firmware and hardware combinations and their native resolutions. Record launch, controls, gameplay, audio, save/reload and Exit results for each combination; do not infer a pass from architecture or display size alone.
+
+The separate Focal candidate has silent native checks on the original Brick with NX Redux using both NX and catalogue Weston. Menu, Adventure, Back and Exit were exercised with NX Weston; a forced underrun, menu input and Start+Select were exercised with catalogue Weston. These checks do not establish audible quality, performance or user acceptance. Other firmware and hardware remain untested.
