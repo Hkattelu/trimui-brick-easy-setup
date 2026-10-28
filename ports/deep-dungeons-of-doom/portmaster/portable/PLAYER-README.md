@@ -54,4 +54,4 @@ When reporting a problem, include the testing-build version or ZIP checksum, dev
 
 The launcher uses firmware core libraries, SDL and EGL, plus the separately supplied WestonPack. It writes `log.txt` and a bounded `runtime.log` in the game folder; these logs may contain private session information. The modified Ruffle runtime SHA256 is `29735ea9dc077bf8e1253da74bde1cb9c71906cde18334d5e4ef6434bfe7f3ab`.
 
-Thanks to Bossa Studios for Deep Dungeons of Doom and to the Ruffle contributors for the Flash runtime. This unofficial project is not endorsed by Bossa Studios or PortMaster. Port helpers are MIT licensed. See `licenses/` and `SOURCE-AND-LICENSES.md` for component notices and source information. This preview has not been submitted or published.
+Thanks to Bossa Studios for Deep Dungeons of Doom and to the Ruffle contributors for the Flash runtime. This unofficial project is not endorsed by Bossa Studios or PortMaster. Port helpers are MIT licensed. See `licenses/` and `SOURCE-AND-LICENSES.md` for component notices and source information. This build is for community testing and has not been accepted into PortMaster.
