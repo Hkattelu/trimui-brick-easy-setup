@@ -12,7 +12,7 @@ buttons. Local Missions remains available. Other firmware support is unproven.
 ## Before sending a build
 
 Discuss the offline startup adaptation with maintainers in
-[#testing-n-dev](https://discord.com/channels/1122861252088172575/1122885073507733625).
+[#testing-threads](https://discord.com/channels/1122861252088172575/1122885073507733625).
 Keep their policy answer with the testing thread. Ask which combinations and
 results they require before accepting a submission, including older firmware
 whose system libraries may not meet the declared minimum.
@@ -31,7 +31,10 @@ actual gameplay testing requires the tester's own supported files.
 2. Back up an existing DDD installation and profile before replacing anything.
    Use a fresh installation for initial compatibility testing. Follow the
    included player guide to prepare the purchased game on the PC.
-3. Install WestonPack 0.2 through PortMaster. Use the firmware's normal Ports
+3. Put only the player `deepdungeonsofdoom.zip` in your firmware's
+   `PortMaster/autoinstall/` folder and open PortMaster to install it. The source
+   archive is for developers and must not go in autoinstall. Install WestonPack
+   0.2 through PortMaster. Use the firmware's normal Ports
    launcher. For manual ZIP installation, ask the firmware's maintainers for its
    correct Ports location; NX uses a different hidden layout. Do not copy our
    private NX Tools wrapper to other firmware.

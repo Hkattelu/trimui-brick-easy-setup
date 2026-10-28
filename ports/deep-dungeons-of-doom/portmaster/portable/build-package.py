@@ -99,6 +99,8 @@ def build(payload, notices, screenshot, output):
     game_files['build-provenance.json'] = preview.json_bytes(provenance)
     metadata = json.loads((PM / 'port.json').read_text())
     metadata['attr']['min_glibc'] = '2.31'
+    # Testing status belongs in the matrix, not the catalogue's visibility filter.
+    metadata['attr']['exp'] = False
     if metadata['name'] != preview.GAME_DIRECTORY + '.zip' or metadata['items'] != [preview.MENU, preview.GAME_DIRECTORY + '/']:
         raise ValueError('Catalogue identity mismatch.')
     if preview.jpeg_size(screenshot) != (640, 480):

@@ -64,6 +64,7 @@ def check(preview, output):
                         'libEGL', 'libGL.', 'libGLX', 'libGLES', 'ld-linux', 'libm.')) for n in names)
         metadata = json.loads(z.read(folder + '/port.json'))
         assert metadata['attr']['min_glibc'] == '2.31'
+        assert metadata['attr']['exp'] is False
         assert metadata['items'] == [builder.preview.MENU, folder + '/']
         assert z.read(folder + '/TESTING-MATRIX.md') == (HERE.parent / 'TESTING-MATRIX.md').read_bytes()
         info = ET.fromstring(z.read(folder + '/gameinfo.xml')).find('game')

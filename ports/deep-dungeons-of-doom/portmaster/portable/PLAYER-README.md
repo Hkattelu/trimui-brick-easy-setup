@@ -1,6 +1,12 @@
 # Deep Dungeons of Doom
 
-This unpublished compatibility preview targets the original TrimUI Brick with NX Redux. Silent tests of this candidate covered the menu, Exit, a forced audio underrun and quick quit. Audible quality and performance have not been assessed by the player on this candidate. Other firmware and devices remain untested, and the offline bootstrap still needs a PortMaster policy assessment. The earlier accepted playtest remains unchanged.
+This unofficial testing build uses native ARM64 Ruffle. Ordinary play on the original TrimUI Brick with NX Redux confirmed working startup and buttons, with improved perceived performance. The latest change disables unavailable Steam menu options and passed muted menu checks on that device. Audio quality, save/reload and Exit were not separately confirmed by the player on this runtime. See `TESTING-MATRIX.md` for the exact scope. Other firmware and devices remain untested, and the offline startup change has not received a DDD-specific PortMaster policy decision.
+
+## Install the testing package
+
+Download `deepdungeonsofdoom.zip`, place it in your firmware's `PortMaster/autoinstall/` folder, then open PortMaster to install it. Use the location documented for your firmware. Do not put the corresponding source ZIP in autoinstall. Back up an existing DDD installation, including its profile, before updating.
+
+The port requires ARM64 Linux, glibc 2.31 or later and WestonPack 0.2. Preparation of your purchased game requires a Windows PC with PowerShell 7.2 or later. Installing the package alone does not supply the game.
 
 ## Supply your game
 
@@ -43,6 +49,8 @@ To carry forward progress, export the latest complete profile after quitting. Fr
 Adjust the SD card path. The importer creates a verified backup and refuses to overwrite existing progress. Keep the original installation and export until the copied progress has loaded in-game.
 
 ## Runtime and logs
+
+When reporting a problem, include the testing-build version or ZIP checksum, device, firmware/version, resolution, and GPU backend if known. Describe the first failure and how to reproduce it. Check startup, combat, menus, audio, save/reload and both quit methods during ordinary play, and mark anything you did not test. Review logs for personal paths before sharing them. Do not attach purchased game files or saves publicly.
 
 The launcher uses firmware core libraries, SDL and EGL, plus the separately supplied WestonPack. It writes `log.txt` and a bounded `runtime.log` in the game folder; these logs may contain private session information. The modified Ruffle runtime SHA256 is `29735ea9dc077bf8e1253da74bde1cb9c71906cde18334d5e4ef6434bfe7f3ab`.
 
