@@ -16,7 +16,7 @@ You need your own purchased Windows copy of [Deep Dungeons of Doom](https://stor
    ```
 
    Adjust the game path. The output directory must be new and outside the game and tools directories. Preparation checks the supported original revision and leaves the purchased installation unchanged.
-3. Copy only the resulting `ddd.swf` into the port's `deepdungeonsofdoom` folder. Keep the prepared movie and intermediate files private. The expected SHA256 is `df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804`.
+3. Copy only the resulting `ddd.swf` into the port's `deepdungeonsofdoom` folder. Keep the prepared movie and intermediate files private. The expected SHA256 is `a2700be5d4bdc8c7cd2a9443024af2795b4fd40bc13eede4ce3abef25c876d44`.
 4. Install WestonPack 0.2 through PortMaster, then launch the port from the Ports menu. WestonPack is supplied separately.
 
 ## Controls on the Brick
@@ -26,6 +26,8 @@ You need your own purchased Windows copy of [Deep Dungeons of Doom](https://stor
 - Hold Start and press Select: quit using gptokeyb.
 
 Consult the in-game prompts for other actions. In the stash, select an occupied slot and confirm to open its action panel. Back closes the panel, and discard uses the game's confirmation screen.
+
+Steam achievements and leaderboards are unavailable. Honor's Trophies and Hi-score buttons are dimmed and skipped during navigation. Local Missions still work.
 
 ## Saves and updates
 

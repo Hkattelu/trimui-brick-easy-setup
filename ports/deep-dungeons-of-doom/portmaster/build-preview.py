@@ -30,7 +30,7 @@ PREPARATION = [
         'Prepare-MenuUpWrapProbe', 'Prepare-SilentLogoProbe',
         'Prepare-EncyclopediaBackProbe', 'Prepare-StartupSaveProbe',
         'Prepare-StashDiscardProbe', 'Prepare-AttackConditionGuard',
-        'Prepare-AltarButtons', 'Prepare-StashActions')]]
+        'Prepare-AltarButtons', 'Prepare-StashActions', 'Prepare-OfflineExtras')]]
 
 
 def sha(path):

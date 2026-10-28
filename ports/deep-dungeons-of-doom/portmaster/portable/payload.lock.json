@@ -4,7 +4,7 @@
   "upstreamCommit": "159d7dbbca40bd475c8693df011b3dbf66213844",
   "runtimeBuildProfile": "dist; Focal sysroot; GCC 13.2.1; Rust 1.99.1",
   "saveOrigin": "file:///ddd-offline/ddd-offline.swf",
-  "gameVariant": "private offline preparation df2b4af6",
+  "gameVariant": "OfflineMenus a2700be5",
   "files": [
     {
       "path": "alsa/alsa.conf",

@@ -19,6 +19,7 @@ does not contain the game. No Steam client runs on the handheld.
 
    ```powershell
    ./Prepare-GameCandidate.ps1 `
+     -Candidate StashActions `
      -GameFile 'C:/Program Files (x86)/Steam/steamapps/common/deepdungeonsofdoom/ddd-0.1-SNAPSHOT.swf' `
      -OutputDirectory 'C:/private-ddd-prepared'
    ```

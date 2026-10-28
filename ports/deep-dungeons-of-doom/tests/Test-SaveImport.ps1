@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory)][string]$ProfileDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [ValidateSet('9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1','29735ea9dc077bf8e1253da74bde1cb9c71906cde18334d5e4ef6434bfe7f3ab')]
-    [string]$RuntimeHash='9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1'
+    [string]$RuntimeHash='9df2b904c7e5ffbb31c189ba9431d3197a15c131c7844546994c25fbcbbd85d1',
+    [ValidateSet('df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804','a2700be5d4bdc8c7cd2a9443024af2795b4fd40bc13eede4ce3abef25c876d44')]
+    [string]$GameHash='df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804'
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -17,7 +19,7 @@ $testRoot=(Resolve-Path -LiteralPath $OutputDirectory).Path
 function New-TestPort([string]$Name){
     $target=Join-Path $testRoot $Name
     $null=[IO.Directory]::CreateDirectory($target)
-    @("$RuntimeHash  ruffle",'df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804  ddd.swf') |
+    @("$RuntimeHash  ruffle","$GameHash  ddd.swf") |
         Set-Content (Join-Path $target 'manifest.sha256')
     return $target
 }

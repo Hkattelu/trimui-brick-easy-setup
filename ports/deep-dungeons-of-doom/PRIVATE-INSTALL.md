@@ -8,7 +8,7 @@ private.
 
 ## Current build
 
-The preparer accepts both `StashActions` (`df2b4af6...`, the default movie-preparation
+The preparer accepts both `StashActions` (`df2b4af6...`, the previous movie-preparation
 output) and the previous `AcceptedMenus` (`0dbeb95b...`). Both require the exact
 accepted runtime `4db2a603...`, source checkpoint `d3978ccb...`, and the tested
 quick-quit, log-drain and ALSA recovery helpers. The build report must identify the

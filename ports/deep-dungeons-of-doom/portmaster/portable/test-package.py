@@ -54,7 +54,7 @@ def check(preview, output):
         pins = {r['path']: r['sha256'] for r in json.loads((HERE / 'payload.lock.json').read_text())['files']}
         manifest = dict((line.split('  ', 1)[1], line.split('  ', 1)[0])
                         for line in z.read(folder + '/manifest.sha256').decode().splitlines())
-        assert manifest == {**pins, 'ddd.swf': builder.preview.GAME_HASH}
+        assert manifest == {**pins, 'ddd.swf': builder.GAME_HASH}
         for name, expected in pins.items():
             assert hashlib.sha256(z.read(folder + '/' + name)).hexdigest() == expected
         binaries = {n[len(folder) + 1:] for n in names if z.read(n)[:4] == b'\x7fELF'}
