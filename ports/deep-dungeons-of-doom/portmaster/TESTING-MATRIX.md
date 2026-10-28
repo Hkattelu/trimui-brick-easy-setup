@@ -1,10 +1,10 @@
 # Testing matrix
 
-Record actual results before claiming device, firmware or display support. This matrix covers the portable `29735ea9...` runtime. It passed silent native checks on the original TrimUI Brick with NX Redux at 1024×768; ordinary-play audio and performance review is pending. Himan accepted the earlier `9df2b904...` PortMaster Test, including buttons and in-game Exit. That acceptance does not establish the rebuilt runtime's audible quality or performance.
+Record actual results before claiming device, firmware or display support. This matrix covers the portable `29735ea9...` runtime. On October 27, 2026, after the NX staging correction, Himan confirmed that it starts normally on the original TrimUI Brick with NX Redux, feels even better than the previous build, and has working buttons. This is ordinary-play acceptance with subjective performance feedback, not an FPS measurement. Audio quality, save/reload and in-game Exit were not separately described in this latest feedback. Earlier acceptance of `9df2b904...` remains evidence for that earlier build.
 
 | Device | Firmware | Resolution | Status |
 | --- | --- | --- | --- |
-| Original TrimUI Brick | NX Redux | 1024×768 | Portable candidate: silent menu/input/Exit/underrun checks passed; ordinary play pending |
+| Original TrimUI Brick | NX Redux | 1024×768 | Ordinary startup, playability and buttons accepted by Himan; feels faster. Silent menu/input/Exit/underrun checks also passed. |
 | Not yet available | Rocknix (Wayland/Sway, Panfrost or libmali) | Not tested | Not tested |
 | Not yet available | muOS (fbdev, libmali) | Not tested | Not tested |
 | Not yet available | dArkOS (kmsdrm, current libmali) | Not tested | Not tested |
@@ -15,4 +15,4 @@ Only the A133P has hardware evidence. RK3326, RK3566, H700, Snapdragon 865/662 a
 
 The contribution candidate still needs tests on the relevant supported firmware and hardware combinations and their native resolutions. Record launch, controls, gameplay, audio, save/reload and Exit results for each combination; do not infer a pass from architecture or display size alone.
 
-The separate Focal candidate has silent native checks on the original Brick with NX Redux using both NX and catalogue Weston. Menu, Adventure, Back and Exit were exercised with NX Weston; a forced underrun, menu input and Start+Select were exercised with catalogue Weston. These checks do not establish audible quality, performance or user acceptance. Other firmware and hardware remain untested.
+The Focal runtime also has silent native checks on the original Brick with NX Redux using both NX and catalogue Weston. Menu, Adventure, Back and Exit were exercised with NX Weston; a forced underrun, menu input and Start+Select were exercised with catalogue Weston. Those silent checks establish mechanical coverage only. The later ordinary-play result is recorded above. Other firmware and hardware remain untested.
