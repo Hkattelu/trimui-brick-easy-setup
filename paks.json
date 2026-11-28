@@ -1,25 +1,9 @@
 {
-  "platform": "tg5040",
-  "comment": "Source of truth for what the setup scripts install. All fetched from the authors' latest GitHub releases at setup time; nothing is rehosted here.",
-  "nextui": {
-    "repo": "LoveRetro/NextUI",
-    "asset_match": "-all.zip",
-    "install": "extract to SD card root; leave the inner MinUI.zip zipped"
-  },
-  "emulators": [
-    { "name": "Nintendo DS (DraStic)",      "repo": "josegonzalez/minui-nintendo-ds-pak", "asset": "NDS.pak.zip", "folder": "Emus/tg5040/NDS.pak", "roms": "Roms/Nintendo DS (NDS)" },
-    { "name": "Nintendo 64 (mupen64plus)",  "repo": "josegonzalez/minui-n64-pak",         "asset": "N64.pak.zip", "folder": "Emus/tg5040/N64.pak", "roms": "Roms/Nintendo 64 (N64)" },
-    { "name": "PSP (PPSSPP)",               "repo": "ben16w/minui-psp",                   "asset": "PSP.pak.zip", "folder": "Emus/tg5040/PSP.pak", "roms": "Roms/Sony PSP (PSP)" }
-  ],
-  "tools": [
-    { "name": "Theme Manager",   "repo": "Leviathanium/NextUI-Theme-Manager",        "asset": "Theme.Manager.pak.zip",    "folder": "Tools/tg5040/Theme-Manager.pak" },
-    { "name": "Artwork Scraper", "repo": "josegonzalez/minui-artwork-scraper-pak",    "asset": "Artwork.Scraper.pak.zip",  "folder": "Tools/tg5040/Artwork Scraper.pak" },
-    { "name": "TrimPod Classic", "repo": "tyrannotorus/c-trimui-trimpod-classic-pak", "asset": "Trimpod.pak.zip",          "folder": "Tools/tg5040/Trimpod.pak" },
-    { "name": "Fontleroy",       "repo": "ericreinsmidt/nextui-fontleroy",            "asset": "Fontleroy.tg5040.pak.zip", "folder": "Tools/tg5040/Fontleroy.pak" }
-  ],
-  "recommended_theme": {
-    "name": "Consolized",
-    "by": "Gamnrd",
-    "install": "on-device: Tools -> Theme Manager -> Sync Catalog -> Download Themes -> Consolized"
+  "purpose": "Fresh NX Redux installation for the original TrimUI Brick; bundled emulators and tools come from the official release.",
+  "device": "brick",
+  "firmware": {
+    "repo": "nx-redux/nx-handheld",
+    "asset_pattern": "NXRedux-v*-brick.zip",
+    "install": "Extract the release to an empty card root; leave MinUI.zip zipped."
   }
 }
