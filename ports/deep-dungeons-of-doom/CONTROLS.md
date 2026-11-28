@@ -9,6 +9,10 @@ on a disposable profile. Human feedback on that revision is still open. See
 
 ## Main controls
 
+Honor's Trophies and Hi-score buttons require unavailable Steam services. The
+current portable candidate dims them and skips them during navigation. Local
+Missions remains available under its original unlock condition.
+
 | Ruffle logical control | Keyboard input | Action |
 | --- | --- | --- |
 | Left trigger / L shoulder | Left | Defend; previous choice where applicable |

@@ -66,10 +66,26 @@ def collect(binary_indexes, output):
             raise ValueError('Unexpected Source field.')
         name, version = match[1], match[2] or lock['version']
         wanted.setdefault((name, version), []).append(lock['package'])
+    collect_records(wanted, ('noble', 'noble-updates', 'noble-security'), output)
+
+
+def collect_requirements(lock_path, output):
+    locks = json.loads(lock_path.read_text(encoding='utf-8'))['packages']
+    wanted, suites = {}, set()
+    for lock in locks:
+        key = (lock['sourcePackage'], lock['sourceVersion'])
+        wanted.setdefault(key, []).append(lock['package'])
+        suites.update(lock['sourceSuites'])
+    if not wanted or not suites <= {'focal', 'focal-updates', 'focal-security', 'noble', 'noble-updates', 'noble-security'}:
+        raise ValueError('Invalid source requirements.')
+    collect_records(wanted, sorted(suites), output)
+
+
+def collect_records(wanted, suites, output):
     output.mkdir(exist_ok=False)
     sources = {}
     index_evidence = []
-    for suite in ('noble', 'noble-updates', 'noble-security'):
+    for suite in suites:
         release = output / (suite + '-InRelease')
         download(BASE + 'dists/' + suite + '/InRelease', release)
         text = release.read_text(encoding='utf-8')
@@ -114,7 +130,12 @@ def collect(binary_indexes, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary-indexes', type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument('--binary-indexes', type=Path)
+    inputs.add_argument('--requirements-lock', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    collect(args.binary_indexes, args.output)
+    if args.requirements_lock:
+        collect_requirements(args.requirements_lock, args.output)
+    else:
+        collect(args.binary_indexes, args.output)

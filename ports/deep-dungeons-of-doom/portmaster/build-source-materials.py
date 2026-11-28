@@ -17,13 +17,13 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def build(native, runtime, output, weston_egl=None):
+def build(native, runtime, output, weston_egl=None, portable=False):
     if output.exists() or not output.parent.is_dir():
         raise ValueError('Use a new source archive path with an existing parent.')
     entries = {}
 
     def add(root, name, destination, expected=None):
-        if not re.fullmatch('[a-zA-Z0-9_./+~-]+', name) or any(x in ('', '.', '..') for x in name.split('/')):
+        if not re.fullmatch('[a-zA-Z0-9_./+~ -]+', name) or any(x in ('', '.', '..') for x in name.split('/')):
             raise ValueError('Invalid source material path.')
         path = root / name
         if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink() or not path.is_file():
@@ -41,7 +41,15 @@ def build(native, runtime, output, weston_egl=None):
         entries[destination] = (path, actual)
 
     native_report = json.loads((native / 'sources.json').read_text(encoding='utf-8'))
-    if len(native_report['sources']) != 16:
+    if portable:
+        if weston_egl:
+            raise ValueError('The portable candidate does not bundle EGL.')
+        required = json.loads((HERE / 'toolchain/required-libraries.json').read_text())['packages']
+        expected = {(p['sourcePackage'], p['sourceVersion']) for p in required}
+        actual = [(p['package'], p['version']) for p in native_report['sources']]
+        if set(actual) != expected or len(actual) != len(expected):
+            raise ValueError('Portable native sources do not match the required-library lock.')
+    elif len(native_report['sources']) != 16:
         raise ValueError('Expected the complete 16-source-package set.')
     add(native, 'sources.json', 'native/sources.json')
     for source in native_report['sources']:
@@ -61,14 +69,27 @@ def build(native, runtime, output, weston_egl=None):
         add(runtime, name, 'runtime/' + name)
     for item in runtime_report['crateSources']:
         add(runtime, item['file'], 'runtime/' + item['file'], item['sha256'])
-    for name in ('launcher/ddd-log-drain.c', 'diagnostics/brick/ddd-exit-watch.c', 'diagnostics/brick/alsa-poll-recovery.c',
-                 'diagnostics/brick/egl-shutdown.c', 'diagnostics/brick/build-egl-shutdown.sh', 'diagnostics/brick/EGL-SHUTDOWN.md'):
-        add(HERE.parent, name, 'helpers/' + Path(name).name)
-    add(HERE.parent.parent.parent, 'LICENSE', 'helpers/LICENSE')
-    add(HERE, 'RUNTIME-SOURCE.md', 'README.md')
-    add(HERE, 'WESTON-COMPATIBILITY.md', 'WESTON-COMPATIBILITY.md')
-    add(HERE, 'MODIFYING-RUNTIME.md', 'MODIFYING-RUNTIME.md')
-    add(HERE, 'refresh-runtime-manifest.py', 'refresh-runtime-manifest.py')
+    if portable:
+        for name in ('launcher/ddd-log-drain.c', 'diagnostics/brick/alsa-poll-recovery.c',
+                     'diagnostics/brick/egl-shutdown.c', 'diagnostics/brick/test-alsa-recovery.sh'):
+            add(HERE.parent, name, 'port/' + name)
+        for name in ('build-alsa.sh', 'build-focal-runtime.sh', 'build-freetype.sh', 'build-helpers.sh',
+                     'cross-cxx.sh', 'cross-link.sh', 'fetch-focal-sysroot.py', 'README.md',
+                     'required-libraries.json', 'LICENSE.OpenSSL.txt', 'LICENSE.Zlib.txt', 'LICENSE.ALSA.txt'):
+            add(HERE, 'toolchain/' + name, 'port/portmaster/toolchain/' + name)
+        for name in ('Deep Dungeons of Doom.sh', 'run-game.sh', 'payload.lock.json'):
+            add(HERE, 'portable/' + name, 'port/portmaster/portable/' + name)
+        add(HERE.parent.parent.parent, 'LICENSE', 'port/LICENSE')
+        add(HERE, 'portable/RUNTIME-SOURCE.md', 'README.md')
+    else:
+        for name in ('launcher/ddd-log-drain.c', 'diagnostics/brick/ddd-exit-watch.c', 'diagnostics/brick/alsa-poll-recovery.c',
+                     'diagnostics/brick/egl-shutdown.c', 'diagnostics/brick/build-egl-shutdown.sh', 'diagnostics/brick/EGL-SHUTDOWN.md'):
+            add(HERE.parent, name, 'helpers/' + Path(name).name)
+        add(HERE.parent.parent.parent, 'LICENSE', 'helpers/LICENSE')
+        add(HERE, 'RUNTIME-SOURCE.md', 'README.md')
+        add(HERE, 'WESTON-COMPATIBILITY.md', 'WESTON-COMPATIBILITY.md')
+        add(HERE, 'MODIFYING-RUNTIME.md', 'MODIFYING-RUNTIME.md')
+        add(HERE, 'refresh-runtime-manifest.py', 'refresh-runtime-manifest.py')
     add(HERE, 'common-licenses/Minerva-ISC', 'runtime/Minerva-ISC')
     add(HERE, 'common-licenses/Minerva-SOURCE.json', 'runtime/Minerva-SOURCE.json')
     if weston_egl:
@@ -108,5 +129,6 @@ if __name__ == '__main__':
     parser.add_argument('--runtime-sources', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--weston-egl', type=Path)
+    parser.add_argument('--portable', action='store_true')
     args = parser.parse_args()
-    build(args.native_sources, args.runtime_sources, args.output, args.weston_egl)
+    build(args.native_sources, args.runtime_sources, args.output, args.weston_egl, args.portable)

@@ -1,6 +1,12 @@
 # PortMaster adapter and save migration
 
-This unpublished preview targets the original TrimUI Brick with NX Redux. Himan accepted combat, audio, quick quit and menus in the earlier private playtest. The isolated candidate has since passed copied-profile save, Exit and reload checks. It has not replaced the human playtest. Final candidate audio listening remains open. The rebuilt player preview passed the archive checks recorded in [HOST-VALIDATION.md](HOST-VALIDATION.md). Other devices and firmware are untested. See [the release plan](../PORTMASTER-PLAN.md) for current evidence and limits.
+The current contribution candidate is in [`portable/`](portable/). Its [player guide](portable/PLAYER-README.md), [source and license notes](portable/SOURCE-AND-LICENSES.md), and [runtime reconstruction guide](portable/RUNTIME-SOURCE.md) describe the portable route. The local player and source archives passed their focused checks; the upstream reader and packager matched all 641 files with zero errors and one generic warning for the internal run-game.sh helper. The original Brick/NX Redux predecessor has human playability acceptance; the current offline menu change has focused agent checks. Specific audio/save-reload reports, broader firmware and resolution tests, and an offline-bootstrap policy answer remain open. Use the [community testing guide](TESTER-GUIDE.md) for volunteer setup and reports. See [the release plan](../PORTMASTER-PLAN.md).
+
+The material below describes the earlier adapter and archive. It is retained as historical build and migration context, not instructions for the current portable package. That earlier route bundled core libraries; the portable candidate uses firmware core libraries, SDL and EGL.
+
+## Earlier adapter and save migration
+
+This unpublished preview targets the original TrimUI Brick with NX Redux. Himan accepted combat, audio, quick quit and menus in the earlier private playtest, then reported that the installed PortMaster Test played well, with all buttons and in-game Exit working. The obsolete playtest menu entry is archived. Its original installation and save are preserved. The uninstalled layout-only preview passed the archive checks recorded in [HOST-VALIDATION.md](HOST-VALIDATION.md). Other devices and firmware are untested. See [the release plan](../PORTMASTER-PLAN.md) for current evidence and limits.
 
 The conventional layout places `Deep Dungeons of Doom.sh` alongside `deepdungeonsofdoom/`. PortMaster supplies the ports directory and WestonPack. The adapter accepts these pinned archives:
 
@@ -59,4 +65,4 @@ python3 build-source-materials.py --native-sources /private/native-sources \
 
 The source archive is separate from the player ZIP. See [runtime source instructions](RUNTIME-SOURCE.md), [source and license review](SOURCE-AND-LICENSES.md), and [runtime modification instructions](MODIFYING-RUNTIME.md). Corresponding sources must be made available alongside any eventual binary publication.
 
-`test-preview.py` checks an actual built ZIP using a private prepared movie, a tested Weston archive and a fresh output directory. It tests extraction, contents, modes, integrity refusals and update preservation. It does not start Ruffle or contact the handheld. The current rebuilt player preview passed these archive checks. Neither archive has been published.
+`test-preview.py` checks an actual built ZIP using a private prepared movie, a tested Weston archive and a fresh output directory. It tests extraction, contents, modes, integrity refusals and update preservation. It does not start Ruffle or contact the handheld. The layout-only preview passed these archive checks, but retains the working runtime and dependencies and has not been installed or hardware-tested. It is not yet contribution-compliant. Neither archive has been published.

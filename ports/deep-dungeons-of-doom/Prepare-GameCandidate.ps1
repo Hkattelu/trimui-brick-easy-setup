@@ -9,7 +9,7 @@ Keep the output private: it contains the purchased game and AIR bytecode.
 param(
     [Parameter(Mandatory)][string]$GameFile,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [ValidateSet('Legacy','AcceptedMenus','StashActions')][string]$Candidate = 'StashActions'
+    [ValidateSet('Legacy','AcceptedMenus','StashActions','OfflineMenus')][string]$Candidate = 'OfflineMenus'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -93,8 +93,11 @@ if ($Candidate -ne 'Legacy') {
     $chain += ,@('attack-condition-guard','Prepare-AttackConditionGuard.ps1','PrivateGameFile','4cdeab5be90ba006031a30d38a31cb513658e1239e1d61c1279e2138e428bb16','8952b8ca7b5da2be30c18d6eab2bf33c757a9528d17e6bf6270a6413253c551e')
     $chain += ,@('altar-buttons','Prepare-AltarButtons.ps1','PrivateGameFile','8ba0a7ef083cd7fe744cc59d6b5ce1a05de50ca62fed2d84b8ed261c12087f5d','0dbeb95bea2ad0d64cfb6617a79ff210c15a13183d17e05fc88bcde573fe0b91')
 }
-if ($Candidate -eq 'StashActions') {
+if ($Candidate -in @('StashActions','OfflineMenus')) {
     $chain += ,@('stash-actions','Prepare-StashActions.ps1','PrivateGameFile','52d28dd6cc1cf7ee65966f038bc640ab1cb24f8a2f482b73eb8d55322fd782aa','df2b4af61a382e112eab5fd7e02db17f562325068621b6bb598fa0e9e9029804')
+}
+if ($Candidate -eq 'OfflineMenus') {
+    $chain += ,@('offline-extras','Prepare-OfflineExtras.ps1','PrivateGameFile','c0f37427594e8b1811d6653c7c1fcc8a1173f8d3c9c545e53b0269a48caeeefa','a2700be5d4bdc8c7cd2a9443024af2795b4fd40bc13eede4ce3abef25c876d44')
 }
 $helperPins = @([pscustomobject]@{
     path = 'Prepare-AirLibraryProbe.ps1'; canonicalSha256 = '79a21e17dc15a4b7b17beacc1f6a8dd06d317387ee22cf1f1a41e80a267b19c8'; rawSha256 = ''
@@ -187,6 +190,7 @@ try {
         status = 'private-candidate-prepared'; startedAt = $started.ToString('o'); finishedAt = [DateTimeOffset]::Now.ToString('o')
         candidate = 'ddd.swf'; candidateVariant = $Candidate; candidateSha256 = $currentHash; candidateBytes = (Get-Item -LiteralPath $candidatePath).Length
         candidateEvidence = $(switch ($Candidate) {
+            'OfflineMenus' {'Adds disabled Trophies/Hi-score buttons to StashActions. Muted copied-profile Brick checks verified focus, navigation, Missions and Back with portable runtime 29735ea9...; human feedback on this menu change is pending.'}
             'Legacy' {'Historical movie; predates the accepted combat and menu fixes.'}
             'AcceptedMenus' {'Movie used with runtime 4db2a603... in accepted combat/audio/menu playtests; full-game coverage is not established.'}
             'StashActions' {'Stash actions, transfers, equipment swap, discard, full-chest handling and save/reload passed copied-profile Brick checks with runtime 4db2a603...; installed for private play. Human stash feedback and full-game coverage are not established.'}

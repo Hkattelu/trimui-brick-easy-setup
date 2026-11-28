@@ -56,7 +56,9 @@ def check(preview, movie, runtime, output):
         assert {x['path'] for x in contents['files']} == set(names) - {FOLDER + '/PACKAGE-CONTENTS.json'}
         for row in contents['files']:
             assert checksum(ports / row['path']) == row['sha256']
-        assert (ports / MENU).stat().st_mode & 0o111
+        assert not (ports / MENU).stat().st_mode & 0o111
+        assert all(not ((info.external_attr >> 16) & 0o111)
+                   for info in z.infolist() if info.filename.endswith('.sh'))
         assert (game / 'ruffle').stat().st_mode & 0o111
         assert (game / 'portable/lib/ld-linux-aarch64.so.1').stat().st_mode & 0o111
         metadata = json.loads(z.read(FOLDER + '/port.json'))
@@ -68,10 +70,22 @@ def check(preview, movie, runtime, output):
         assert (ports / gameinfo.findtext('path')).is_file()
         assert (ports / gameinfo.findtext('image')).is_file()
         assert FOLDER + '/README.md' not in names
+        license_names = [name for name in names if name.startswith(FOLDER + '/licenses/')]
+        assert license_names and all(len(name.split('/')) == 3 for name in license_names)
+        assert all(name.split('/')[-1].startswith('LICENSE.') and name.endswith('.txt') for name in license_names)
+        license_index = json.loads(z.read(FOLDER + '/license-inventory.json'))
+        assert {FOLDER + '/licenses/' + row['path'] for row in license_index['files']} == set(license_names)
+        for row in license_index['files']:
+            data = z.read(FOLDER + '/licenses/' + row['path'])
+            assert hashlib.sha256(data).hexdigest() == row['sha256']
+            for section in row['sections']:
+                original = data[section['offset']:section['offset'] + section['bytes']]
+                assert hashlib.sha256(original).hexdigest() == section['sha256']
         with zipfile.ZipFile(io.BytesIO(z.read(FOLDER + '/setup/ddd-preparation-tools.zip'))) as setup:
             spec = importlib.util.spec_from_file_location('builder', HERE / 'build-preview.py')
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
+            assert module.jpeg_size(game / 'screenshot.jpg') == (640, 480)
             assert set(setup.namelist()) == set(module.PREPARATION) | {'README.md', 'LICENSE'}
             assert not any(n.lower().endswith(('.swf', '.sol', '.dll', '.ane')) for n in setup.namelist())
             for name in module.PREPARATION:
