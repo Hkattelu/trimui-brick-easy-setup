@@ -1,125 +1,66 @@
 #Requires -Version 5.1
-<#
-.SYNOPSIS
-    One-shot NextUI setup for the TrimUI Brick (tg5040).
-    Downloads the latest NextUI + emulator/tool paks and lays them onto an
-    already-exFAT-formatted SD card. It installs only free, open-source software;
-    you add your own ROMs / BIOS / music afterward.
-
-.PARAMETER Drive
-    The SD card's drive letter, e.g. E
-
-.PARAMETER Yes
-    Skip the confirmation prompt.
-
-.EXAMPLE
-    .\setup.ps1 -Drive E
-#>
-[CmdletBinding()]
+<# Prepare an EMPTY SD card for NX Redux on the original TrimUI Brick.
+   Example: .\scripts\setup.ps1 -Drive E
+   The card is never formatted by this script. #>
+[CmdletBinding(DefaultParameterSetName = 'Drive')]
 param(
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $true, ParameterSetName = 'Drive')]
     [ValidatePattern('^[A-Za-z]$')]
     [string]$Drive,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Path')]
+    [string]$Destination,
     [switch]$Yes
 )
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = 'SilentlyContinue'
+$root = if ($PSCmdlet.ParameterSetName -eq 'Drive') { "${Drive}:\" } else { $Destination }
+if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw "Destination not found: $root" }
+$root = (Resolve-Path -LiteralPath $root).Path
 
-$Root     = "${Drive}:\"
-$Platform = 'tg5040'
-$UA       = @{ 'User-Agent' = 'trimui-brick-easy-setup' }
-
-function Info($m) { Write-Host "==> $m" -ForegroundColor Cyan }
-function Ok($m)   { Write-Host "    OK  $m" -ForegroundColor Green }
-function Warn($m) { Write-Host "    !!  $m" -ForegroundColor Yellow }
-
-# ---------------------------------------------------------------- safety checks
-if (-not (Test-Path $Root)) {
-    throw "Drive $Root not found. Insert the SD card and format it exFAT first."
+function Assert-EmptyDestination {
+    # Some operating systems create these folders automatically on a fresh card.
+    $ignored = @('System Volume Information', '$RECYCLE.BIN', '.Spotlight-V100', '.Trashes', '.fseventsd')
+    $items = @(Get-ChildItem -LiteralPath $root -Force | Where-Object { $_.Name -notin $ignored })
+    if ($items.Count -gt 0) {
+        throw "Destination is not empty: $root. This installer is for a fresh card only; it cannot update or migrate an existing card."
+    }
 }
-$vol = Get-Volume -DriveLetter $Drive -ErrorAction SilentlyContinue
-if ($vol -and $vol.DriveType -ne 'Removable') {
-    Warn "Drive $Drive reports as '$($vol.DriveType)', NOT removable."
-    Warn "Make ABSOLUTELY sure this is your SD card and not an internal disk."
+Assert-EmptyDestination
+if ($PSCmdlet.ParameterSetName -eq 'Drive') {
+    $volume = Get-Volume -DriveLetter $Drive -ErrorAction SilentlyContinue
+    if ($volume -and $volume.DriveType -ne 'Removable') {
+        Write-Warning "Drive $Drive reports as $($volume.DriveType). Confirm it is the SD card."
+    }
 }
 if (-not $Yes) {
-    $label = if ($vol) { $vol.FileSystemLabel } else { '' }
-    $size  = if ($vol) { [math]::Round($vol.Size / 1GB, 1) } else { '?' }
-    $ans = Read-Host "Install NextUI onto ${Root} (label '$label', $size GB)? [y/N]"
-    if ($ans -notmatch '^(y|yes)$') { Info 'Aborted.'; return }
+    $answer = Read-Host "Install NX Redux for the original Brick to empty destination '$root'? [y/N]"
+    if ($answer -notmatch '^(y|yes)$') { Write-Host 'Cancelled.'; return }
 }
 
-$Work = Join-Path $env:TEMP ("nextui-setup-" + (Get-Random))
-New-Item -ItemType Directory -Force -Path $Work | Out-Null
-
-function Get-Latest($repo) {
-    Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers $UA
+$work = Join-Path ([IO.Path]::GetTempPath()) ('nxredux-setup-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+try {
+    $headers = @{ 'User-Agent' = 'trimui-brick-easy-setup' }
+    $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/nx-redux/nx-handheld/releases/latest' -Headers $headers
+    $assets = @($release.assets | Where-Object { $_.name -match '^NXRedux-v[^/]+-brick\.zip$' })
+    if ($assets.Count -ne 1) { throw 'Could not identify exactly one official original-Brick release archive.' }
+    $asset = $assets[0]
+    $zip = Join-Path $work $asset.name
+    Write-Host "Downloading NX Redux $($release.tag_name) for Brick..."
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing -Headers $headers
+    if ((Get-Item -LiteralPath $zip).Length -ne [long]$asset.size) { throw 'Download size does not match the release metadata.' }
+    $unpacked = Join-Path $work 'release'
+    Expand-Archive -LiteralPath $zip -DestinationPath $unpacked
+    if (-not (Test-Path -LiteralPath (Join-Path $unpacked 'MinUI.zip') -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $unpacked 'trimui') -PathType Container)) {
+        throw 'The release archive is missing MinUI.zip or trimui/; nothing was copied to the card.'
+    }
+    Assert-EmptyDestination
+    Write-Host "Copying NX Redux $($release.tag_name) to $root..."
+    Get-ChildItem -LiteralPath $unpacked -Force | Copy-Item -Destination $root -Recurse
+    Write-Host 'Done. Safely eject the card, put it in the Brick, and power on. Leave MinUI.zip zipped.'
+} finally {
+    if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 }
-function Fetch($url, $out) {
-    Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing -Headers $UA
-}
-function Install-Pak($repo, $asset, $destDir, $folder) {
-    $zip = Join-Path $Work $asset
-    Fetch "https://github.com/$repo/releases/latest/download/$asset" $zip
-    $target = Join-Path $destDir $folder
-    New-Item -ItemType Directory -Force -Path $target | Out-Null
-    Expand-Archive -LiteralPath $zip -DestinationPath $target -Force
-}
-
-# ---------------------------------------------------------------- 1. NextUI OS
-Info 'Fetching latest NextUI release...'
-$rel = Get-Latest 'LoveRetro/NextUI'
-$all = $rel.assets | Where-Object { $_.name -like '*-all.zip' } | Select-Object -First 1
-if (-not $all) { throw 'Could not find the NextUI *-all.zip asset.' }
-$nz = Join-Path $Work $all.name
-Info "Downloading $($all.name) ($([math]::Round($all.size / 1MB, 0)) MB)..."
-Fetch $all.browser_download_url $nz
-Info 'Extracting NextUI to the card root...'
-Expand-Archive -LiteralPath $nz -DestinationPath $Root -Force
-Ok "NextUI $($rel.tag_name)"
-
-# ---------------------------------------------------------------- 2. emulators
-$emus = @(
-    @{ name = 'Nintendo DS (DraStic)';     repo = 'josegonzalez/minui-nintendo-ds-pak'; asset = 'NDS.pak.zip'; folder = 'NDS.pak'; roms = 'Nintendo DS (NDS)' }
-    @{ name = 'Nintendo 64 (mupen64plus)'; repo = 'josegonzalez/minui-n64-pak';         asset = 'N64.pak.zip'; folder = 'N64.pak'; roms = 'Nintendo 64 (N64)' }
-    @{ name = 'PSP (PPSSPP)';              repo = 'ben16w/minui-psp';                   asset = 'PSP.pak.zip'; folder = 'PSP.pak'; roms = 'Sony PSP (PSP)' }
-)
-$emuDir = Join-Path $Root "Emus\$Platform"
-New-Item -ItemType Directory -Force -Path $emuDir | Out-Null
-foreach ($e in $emus) {
-    Info "Emulator: $($e.name)"
-    Install-Pak $e.repo $e.asset $emuDir $e.folder
-    New-Item -ItemType Directory -Force -Path (Join-Path $Root ("Roms\" + $e.roms)) | Out-Null
-    Ok "$($e.folder)  (+ Roms\$($e.roms))"
-}
-
-# ---------------------------------------------------------------- 3. tools
-$tools = @(
-    @{ name = 'Theme Manager';   repo = 'Leviathanium/NextUI-Theme-Manager';        asset = 'Theme.Manager.pak.zip';    folder = 'Theme-Manager.pak' }
-    @{ name = 'Artwork Scraper'; repo = 'josegonzalez/minui-artwork-scraper-pak';    asset = 'Artwork.Scraper.pak.zip';  folder = 'Artwork Scraper.pak' }
-    @{ name = 'TrimPod Classic'; repo = 'tyrannotorus/c-trimui-trimpod-classic-pak'; asset = 'Trimpod.pak.zip';          folder = 'Trimpod.pak' }
-    @{ name = 'Fontleroy';       repo = 'ericreinsmidt/nextui-fontleroy';            asset = 'Fontleroy.tg5040.pak.zip'; folder = 'Fontleroy.pak' }
-)
-$toolDir = Join-Path $Root "Tools\$Platform"
-New-Item -ItemType Directory -Force -Path $toolDir | Out-Null
-foreach ($t in $tools) {
-    Info "Tool: $($t.name)"
-    Install-Pak $t.repo $t.asset $toolDir $t.folder
-    Ok $t.folder
-}
-
-# ---------------------------------------------------------------- 4. music folder
-New-Item -ItemType Directory -Force -Path (Join-Path $Root 'Music') | Out-Null
-
-Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
-
-Info 'DONE.'
-Write-Host ''
-Write-Host 'Next steps:' -ForegroundColor Cyan
-Write-Host '  1. Add your own ROMs to the matching folder under Roms\ (a console appears once its folder has a game).'
-Write-Host '  2. (PS1, optional) put your own psxonpsp660.bin in Bios\PS\ if a game misbehaves.'
-Write-Host '  3. Add .mp3 files to Music\ for TrimPod Classic.'
-Write-Host '  4. Eject the card SAFELY, put it in the Brick, power on -> NextUI self-installs on first boot.'
-Write-Host '  5. Theme: Tools -> Theme Manager -> Sync Catalog -> Download -> Consolized.'
